@@ -33,8 +33,8 @@ LABEL org.opencontainers.image.version="${UBEROS_VERSION}" \
 
 # procps provides pgrep for the health check. The gz-launch websocket server
 # plugin is expected to be present in the `-full` image used by this service.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+RUN apt-get -o Acquire::Retries=5 update \
+    && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
         procps \
         curl \
         gnupg2 \
@@ -65,8 +65,8 @@ RUN . /etc/os-release \
     # HTTP works reliably for apt index retrieval.
     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu ${UBUNTU_CODENAME} main" \
         > /etc/apt/sources.list.d/ros2.list \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends \
+    && apt-get -o Acquire::Retries=5 update \
+    && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
         ros-${ROS_DISTRO}-ros-gz-bridge \
     && rm -rf /var/lib/apt/lists/*
 

@@ -26,8 +26,8 @@ LABEL org.opencontainers.image.version="${UBEROS_VERSION}" \
 # Note: the stack's own gz sim still runs co-located with the bridge in the
 # gazebo container (Theme E, FR-E6); the ros_gz packages here exist so a
 # TurtleBot3 SLAM launch can spawn its own simulator inside this container.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+RUN apt-get -o Acquire::Retries=5 update \
+    && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
         python3-colcon-common-extensions \
         python3-rosdep \
         python3-vcstool \

@@ -26,8 +26,8 @@ LABEL org.opencontainers.image.version="${UBEROS_VERSION}" \
 # turtlesim + the VNC toolchain (Xvfb framebuffer, openbox window manager,
 # x11vnc export, novnc/websockify browser bridge). x11-utils provides xdpyinfo
 # for the framebuffer readiness probe; curl is used by the container health check.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+RUN apt-get -o Acquire::Retries=5 update \
+    && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
         ros-${ROS_DISTRO}-turtlesim \
         xvfb \
         x11-utils \

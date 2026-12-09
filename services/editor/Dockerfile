@@ -11,8 +11,8 @@ LABEL org.opencontainers.image.version="${UBEROS_VERSION}" \
       org.opencontainers.image.source="https://github.com/jmservera/UbeROS"
 
 USER root
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+RUN apt-get -o Acquire::Retries=5 update \
+    && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
         python3-pip \
     && rm -rf /var/lib/apt/lists/*
 
@@ -60,8 +60,8 @@ USER coder
 # This makes the curated baseline appear on fresh volumes and on upgrades with
 # pre-existing `editor-data`, while preserving user-installed extensions.
 USER root
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+RUN apt-get -o Acquire::Retries=5 update \
+    && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
         clangd \
         cmake \
     && rm -rf /var/lib/apt/lists/*
