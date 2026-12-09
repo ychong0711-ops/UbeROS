@@ -10,6 +10,7 @@
   GET  /api/results   저장된 실험 목록 + metrics
   GET  /api/log       현재/마지막 실행의 runner.log 꼬리
   POST /api/runs/<run_id>/evaluate  bag 오프라인 재평가 (bag_eval)
+  GET/PUT /api/runs/<run_id>/note   실험 노트 조회/저장
 
 보안: 임의 명령 실행 없음. duration 은 10..600 으로 제한되고 스크립트 경로는 고정.
 run_id 는 타임스탬프 형식만 허용되어 경로 탈출이 불가능하다.
@@ -47,6 +48,9 @@ MAX_RESULT_BYTES = max(0, int(float(os.environ.get('EXPERIMENT_MAX_RESULT_GB', '
 # 결과 보존 나이(일): 마지막 수정 후 이 기간이 지난 실행은 삭제한다 (0 이하면 비활성).
 MAX_RESULT_AGE_SECONDS = max(
     0, int(float(os.environ.get('EXPERIMENT_MAX_RESULT_AGE_DAYS', '30')) * 86400))
+# 실험 노트: 실행 디렉터리에 고정 파일명으로 저장하고 크기를 제한한다.
+NOTE_FILE = 'note.md'
+NOTE_MAX_BYTES = 8 * 1024
 
 
 def read_metrics(run_dir):
@@ -132,6 +136,19 @@ def prune_results(results_dir, keep, max_bytes=0, max_age_seconds=0, active_run_
     return removed
 
 
+def note_template(run_id, duration):
+    """새 실행에 대해 생성되는 구조화 노트 골격 (가설 → 설정 → 해석 → 다음)."""
+    domain = os.environ.get('EXPERIMENT_ROS_DOMAIN_ID', '77')
+    return (
+        f'# 실험 노트 {run_id}\n\n'
+        '## 가설 / 목표\n\n\n'
+        '## 설정\n'
+        f'- duration: {duration}s\n'
+        f'- ROS_DOMAIN_ID: {domain}\n\n'
+        '## 결과 해석\n\n\n'
+        '## 다음 실험\n\n')
+
+
 class ExperimentManager:
     """단일 실험 프로세스의 생명주기를 직렬화한다."""
 
@@ -180,6 +197,10 @@ class ExperimentManager:
             self.run_id = datetime.now().strftime('%Y%m%d-%H%M%S')
             run_dir = os.path.join(RESULTS_DIR, self.run_id)
             os.makedirs(run_dir, exist_ok=True)
+            note_path = os.path.join(run_dir, NOTE_FILE)
+            if not os.path.exists(note_path):
+                with open(note_path, 'w', encoding='utf-8') as handle:
+                    handle.write(note_template(self.run_id, duration))
             env = dict(os.environ)
             for key in ('ROS_DISCOVERY_SERVER', 'FASTDDS_DEFAULT_PROFILES_FILE'):
                 env.pop(key, None)
@@ -280,8 +301,39 @@ class ExperimentManager:
                     'run_id': name,
                     'metrics': read_metrics(run_dir),
                     'offline_metrics': read_metrics(os.path.join(run_dir, 'offline')),
+                    'has_note': os.path.exists(os.path.join(run_dir, NOTE_FILE)),
                 })
         return runs
+
+    @staticmethod
+    def _run_note_path(run_id):
+        if not RUN_ID_RE.match(run_id):
+            raise RuntimeError('잘못된 실행 ID 입니다')
+        run_dir = os.path.join(RESULTS_DIR, run_id)
+        if not os.path.isdir(run_dir):
+            raise RuntimeError('실행 결과가 없습니다')
+        return os.path.join(run_dir, NOTE_FILE)
+
+    def read_note(self, run_id):
+        path = self._run_note_path(run_id)
+        if not os.path.exists(path):
+            return {'run_id': run_id, 'note': ''}
+        with open(path, encoding='utf-8') as handle:
+            return {'run_id': run_id, 'note': handle.read()}
+
+    def write_note(self, run_id, note):
+        """노트를 저장한다 (크기 제한 + 원자적 교체)."""
+        if not isinstance(note, str):
+            raise ValueError('note 는 문자열이어야 합니다')
+        data = note.encode('utf-8')
+        if len(data) > NOTE_MAX_BYTES:
+            raise ValueError(f'note too large (max {NOTE_MAX_BYTES} bytes)')
+        path = self._run_note_path(run_id)
+        tmp = path + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as handle:
+            handle.write(note)
+        os.replace(tmp, path)
+        return {'run_id': run_id, 'bytes': len(data)}
 
     def evaluate(self, run_id, delta=1.0, max_dt=0.05):
         """저장된 bag 을 bag_eval 로 재평가해 <run>/offline 에 지표를 남긴다."""
@@ -401,6 +453,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {'runs': self.manager.results()})
         if path == '/api/log':
             return self._json(200, {'log': self.manager.log_tail()})
+        note = re.match(r'^/api/runs/([0-9]{8}-[0-9]{6})/note$', path)
+        if note:
+            try:
+                return self._json(200, self.manager.read_note(note.group(1)))
+            except RuntimeError as err:
+                return self._json(409, {'error': str(err)})
         return self._json(404, {'error': 'not found'})
 
     def do_POST(self):
@@ -424,6 +482,20 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(409, {'error': str(err)})
         except ValueError as err:
             code = 413 if 'payload too large' in str(err) else 400
+            return self._json(code, {'error': str(err)})
+
+    def do_PUT(self):
+        path = self._path()
+        try:
+            note = re.match(r'^/api/runs/([0-9]{8}-[0-9]{6})/note$', path)
+            if not note:
+                return self._json(404, {'error': 'not found'})
+            body = self._read_json()
+            return self._json(200, self.manager.write_note(note.group(1), body.get('note', '')))
+        except RuntimeError as err:
+            return self._json(409, {'error': str(err)})
+        except ValueError as err:
+            code = 413 if 'too large' in str(err) else 400
             return self._json(code, {'error': str(err)})
 
     def _read_json(self):

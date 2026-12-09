@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>rbot 참고 AMR 프로젝트 완성 가이드 (UbeROS)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#1e66f5; --line:#d5dbe3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.65; font-size:10.5pt; }
+  h1 { font-size:22pt; margin:0 0 .2rem; }
+  h2 { font-size:15pt; margin:1.6rem 0 .5rem; padding-left:.5rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12pt; margin:1.1rem 0 .3rem; color:#24324a; page-break-after:avoid; }
+  h4 { font-size:10.5pt; margin:.8rem 0 .2rem; color:#32425e; }
+  p { margin:.35rem 0 .7rem; }
+  .cover { text-align:center; padding:5rem 0 4rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .cover .meta { margin-top:2rem; font-size:9pt; color:var(--muted); }
+  .tag { display:inline-block; font-size:7.5pt; padding:0 .4rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .ok { color:#0a7d3f; border-color:#9fd6b5; }
+  .ref { color:#8a5a00; border-color:#e5c98e; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.3rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eef3fa; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.6pt; line-height:1.45; overflow-wrap:anywhere; white-space:pre-wrap; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .callout { border-left:4px solid var(--accent); background:#f2f6fd; padding:.5rem .8rem; margin:.7rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .step { border:1px solid var(--line); border-radius:8px; padding:.9rem 1rem; margin:1rem 0; page-break-inside:avoid; }
+  .step h3 { margin-top:0; }
+  .goal { color:var(--muted); font-size:9.5pt; }
+  ul, ol { margin:.3rem 0 .7rem; padding-left:1.4rem; }
+  li { margin:.15rem 0; }
+  .toc ol { columns:2; column-gap:2rem; font-size:9.5pt; }
+  .toc { border:1px solid var(--line); border-radius:8px; padding:.6rem 1rem; page-break-after:always; }
+  .tree { font-family:Consolas,monospace; font-size:8.6pt; white-space:pre-wrap; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.5pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>rbot 참고 AMR 프로젝트 완성 가이드</h1>
+  <p>UbeROS에서 단계별로 따라 하는 자율주행 로봇 실습</p>
+  <p style="font-size:9.5pt">참고: <a href="https://github.com/rlxai/rbot">github.com/rlxai/rbot</a> (Apache 2.0, Robolabs AI)</p>
+  <div class="meta">대상: ROS 2 Jazzy · Gazebo Harmonic · UbeROS SLAM Lab<br>버전 1.0 · 2026-12-09</div>
+</div>
+
+<div class="toc">
+<strong>목차</strong>
+<ol>
+  <li><a href="#about">이 가이드와 rbot 소개</a></li>
+  <li><a href="#compare">UbeROS와 rbot 비교</a></li>
+  <li><a href="#principles">rbot에서 배우는 설계 원칙</a></li>
+  <li><a href="#ready">준비: 환경 확인</a></li>
+  <li><a href="#step1">STEP 1 — 시뮬레이션 기동</a></li>
+  <li><a href="#step2">STEP 2 — SLAM으로 지도 작성</a></li>
+  <li><a href="#step3">STEP 3 — 지도 저장·확인</a></li>
+  <li><a href="#step4">STEP 4 — 실험으로 정량 평가</a></li>
+  <li><a href="#step5">STEP 5 — bag 재평가로 조건 비교</a></li>
+  <li><a href="#step6">STEP 6 — AMCL 로컬라이제이션</a></li>
+  <li><a href="#step7">STEP 7 — Nav2 자율 주행</a></li>
+  <li><a href="#step8">STEP 8 — Foxglove 3D 시각화</a></li>
+  <li><a href="#step9">STEP 9 — 나만의 확장</a></li>
+  <li><a href="#done">완료 체크리스트</a></li>
+  <li><a href="#trouble">트러블슈팅</a></li>
+  <li><a href="#appendix">부록: rbot 저장소 읽기 지도·용어</a></li>
+</ol>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="about">1. 이 가이드와 rbot 소개</h2>
+<p>
+<strong>rbot</strong>은 ROS 2 Jazzy와 Gazebo Harmonic 기반의 오픈소스 <strong>AMR(자율 이동 로봇) 참조 스택</strong>입니다.
+로봇 설명(URDF/Xacro), Gazebo 시뮬레이션, <code>ros2_control</code>, 텔레옵, 센서 처리, EKF 로컬라이제이션,
+SLAM Toolbox 매핑, AMCL, Nav2 내비게이션을 하나의 워크스페이스에 통합하고, Docker·Dev Container·CI를 갖춘
+"실무형 기준선"을 제공합니다.
+</p>
+<p>
+이 가이드는 rbot의 <em>문서화된 워크플로(매핑 → 지도 저장 → 로컬라이제이션 → 내비게이션 → 평가)</em>를
+<strong>UbeROS</strong>에서 단계별로 재현하며 프로젝트를 완성합니다. 각 단계에는 실행 위치와 검증 여부를 표시했습니다.
+</p>
+<table>
+  <tr><th>배지</th><th>의미</th></tr>
+  <tr><td><span class="tag ok">검증됨</span></td><td>이 가이드 작성 시 UbeROS 환경(ROS 2 Jazzy, Gazebo Harmonic 컨테이너)에서 실제 실행으로 확인한 절차·명령</td></tr>
+  <tr><td><span class="tag ref">rbot 문서 기반</span></td><td>rbot README/docs의 표준 절차를 UbeROS 명령으로 옮긴 것 (환경에 따라 결과가 다를 수 있음)</td></tr>
+</table>
+
+<!-- ================================================================ -->
+<h2 id="compare">2. UbeROS와 rbot 비교</h2>
+<table>
+  <tr><th>항목</th><th>rbot</th><th>UbeROS</th></tr>
+  <tr><td>목적</td><td>AMR 참조 스택 (매핑→내비게이션 전체 경로)</td><td>브라우저 기반 ROS 개발·시뮬레이션 환경 + SLAM 실험/평가</td></tr>
+  <tr><td>ROS / Gazebo</td><td>ROS 2 Jazzy / Gazebo Harmonic</td><td>ROS 2 Jazzy / Gazebo Harmonic(실험) · Ionic(서비스 뷰어)</td></tr>
+  <tr><td>미들웨어(RMW)</td><td>CycloneDDS</td><td>Fast DDS (+ Discovery Server)</td></tr>
+  <tr><td>실행 방식</td><td>Docker Compose 또는 native Ubuntu 24.04</td><td>Docker Compose, 브라우저 UI</td></tr>
+  <tr><td>로봇 모델</td><td>자체 AMR (diff drive, 다양한 센서)</td><td>TurtleBot3 waffle (실험) · Turtlesim</td></tr>
+  <tr><td>시각화</td><td>RViz2</td><td>Foxglove (ROS 데이터) · gzweb (서비스 Gazebo)</td></tr>
+  <tr><td>강점</td><td>완성된 AMR 통합·ros2_control·Nav2 설정</td><td>지표 기반 평가(ATE/RPE), bag 재평가, 접속성(브라우저)</td></tr>
+</table>
+<div class="callout warn">
+<strong>주의:</strong> 두 프로젝트의 RMW가 다릅니다(CycloneDDS vs Fast DDS). 같은 ROS 그래프에서 섞으면 발견이 되지 않으니,
+rbot을 UbeROS와 함께 쓸 때는 한쪽 RMW로 통일해야 합니다.
+</div>
+
+<!-- ================================================================ -->
+<h2 id="principles">3. rbot에서 배우는 설계 원칙</h2>
+<table>
+  <tr><th>원칙</th><th>내용</th><th>UbeROS에서 적용</th></tr>
+  <tr><td>TF 소유권 분리</td><td>EKF: <code>odom→base_footprint</code>, AMCL/SLAM: <code>map→odom</code>, robot_state_publisher: 나머지 링크</td><td>SLAM과 AMCL을 동시에 켜지 않는다 (<code>map→odom</code> 이중 발행 방지)</td></tr>
+  <tr><td>속도 명령 경로</td><td>teleop/Nav2 → <code>/cmd_vel</code> → velocity_smoother → 컨트롤러</td><td>내 노드는 <code>/cmd_vel</code>에만 발행</td></tr>
+  <tr><td>브리지 설정 단일화</td><td>Gazebo↔ROS 토픽 매핑을 <code>ros_gz_bridge.yaml</code> 한 곳에서 관리</td><td><code>/clock</code> 등 브리지 설정 확인</td></tr>
+  <tr><td>시각화는 분리</td><td>RViz는 표시만, 로직은 노드</td><td>Foxglove/RViz는 관찰용</td></tr>
+  <tr><td>재현성</td><td>고정 커밋·CI·테스트</td><td>bag 저장 + ATE/RPE + 재평가</td></tr>
+</table>
+
+<!-- ================================================================ -->
+<h2 id="ready">4. 준비: 환경 확인</h2>
+<p><span class="tag ok">검증됨</span> UbeROS 스택이 실행 중이어야 합니다.</p>
+<pre><code># Windows PowerShell
+wsl -d Ubuntu -- bash -lc "docker ps --format 'table {{.Names}}\t{{.Status}}'"</code></pre>
+<p>9개 컨테이너가 모두 <code>healthy</code>인지 확인한 뒤 브라우저에서 <code>http://localhost:8080</code>을 엽니다.</p>
+<p>이 가이드의 모든 명령은 <strong>UbeROS Terminal 패널</strong>(ROS 컨테이너)에서 실행합니다. 터미널은 <strong>여러 개</strong> 필요합니다
+(패널의 <code>+</code> 버튼 또는 Add terminal).</p>
+
+<!-- ================================================================ -->
+<h2 id="step1">5. STEP 1 — 시뮬레이션 기동 <span class="tag ok">검증됨</span></h2>
+<div class="step">
+<h3>목표: TB3 + Nav2 + SLAM을 실험 도메인에서 실행한다</h3>
+<p class="goal">rbot: <code>bash scripts/run_sim.sh --headless --rviz-mapping</code></p>
+<p>UbeROS 스택과 격리하기 위해 도메인 77을 사용합니다. <strong>터미널 A</strong>에서:</p>
+<pre><code>unset ROS_DISCOVERY_SERVER FASTDDS_DEFAULT_PROFILES_FILE
+export ROS_DOMAIN_ID=77
+source /opt/ros/jazzy/setup.bash
+source /ros_ws/install/setup.bash
+
+ros2 launch nav2_bringup tb3_simulation_launch.py \
+  slam:=True use_rviz:=False headless:=True \
+  world:=/ros_ws/src/uberos_slam_tools/worlds/tb3_sandbox_gt.sdf.xacro</code></pre>
+<h4>확인 (터미널 B)</h4>
+<pre><code>export ROS_DOMAIN_ID=77
+source /opt/ros/jazzy/setup.bash
+ros2 topic list | grep -E "clock|scan|odom|map|tf"
+ros2 topic hz /scan</code></pre>
+<p>/clock, /scan, /odom, /tf 가 보이고 /scan 주기가 출력되면 성공입니다.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="step2">6. STEP 2 — SLAM으로 지도 작성 <span class="tag ok">검증됨</span></h2>
+<div class="step">
+<h3>목표: 로봇을 스스로 주행시켜 지도를 넓힌다</h3>
+<p class="goal">rbot: 텔레옵(<code>docker compose ... run --rm teleop</code>)으로 주행하며 SLAM Toolbox 매핑</p>
+<p><strong>터미널 B</strong>에서 장애물 회피 주행 노드를 실행합니다.</p>
+<pre><code>export ROS_DOMAIN_ID=77
+source /opt/ros/jazzy/setup.bash
+source /ros_ws/install/setup.bash
+ros2 run uberos_slam_tools wander</code></pre>
+<p>약 30~60초 주행 후 <code>Ctrl+C</code>. 지도 크기 변화를 관찰하려면:</p>
+<pre><code>ros2 topic echo /map --field info --once</code></pre>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="step3">7. STEP 3 — 지도 저장·확인 <span class="tag ok">검증됨</span></h2>
+<div class="step">
+<h3>목표: 지도를 파일로 저장해 다음 단계(AMCL/Nav2)에 사용한다</h3>
+<p class="goal">rbot: <code>docker exec -it rlai_sim_mapping ros2 run nav2_map_server map_saver_cli -f /ros2_ws/maps/my_map</code></p>
+<pre><code>ros2 run nav2_map_server map_saver_cli -f /ros_ws/results/my_map \
+  --ros-args -p use_sim_time:=true</code></pre>
+<p>생성 파일: <code>/ros_ws/results/my_map.pgm</code>, <code>my_map.yaml</code>. yaml에는 해상도와 원점이 들어 있습니다.</p>
+<pre><code>cat /ros_ws/results/my_map.yaml</code></pre>
+<div class="callout">지도가 비어 있거나 이상하면 STEP 2 주행을 더 오래 하고 다시 저장하세요. SLAM이 아직 지도를 만들지 않았다면 <code>/map</code>이 없습니다.</div>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="step4">8. STEP 4 — 실험으로 정량 평가 <span class="tag ok">검증됨</span></h2>
+<div class="step">
+<h3>목표: 주행·기록·평가를 자동화하고 ATE/RPE를 읽는다</h3>
+<p>STEP 1~2의 수동 절차는 SLAM Lab 패널이 한 번에 수행합니다.</p>
+<ol>
+  <li><strong>Panels → SLAM Lab</strong> 패널을 엽니다.</li>
+  <li>길이(초) <code>30</code> 입력 → <strong>Start</strong>.</li>
+  <li><code>running</code> → <code>finished</code> 전환 후 지표 확인.</li>
+</ol>
+<table>
+  <tr><th>지표</th><th>의미</th></tr>
+  <tr><td><code>ate_rmse_m</code></td><td>정렬 후 위치 오차 RMSE [m] — 낮을수록 좋음</td></tr>
+  <tr><td><code>rpe_trans_rmse_m</code></td><td>1초 구간 상대 이동 오차 [m]</td></tr>
+  <tr><td><code>rpe_rot_rmse_deg</code></td><td>1초 구간 상대 회전 오차 [deg]</td></tr>
+  <tr><td><code>matched_poses</code></td><td>비교에 사용된 포즈 쌍 수 (많을수록 안정)</td></tr>
+</table>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="step5">9. STEP 5 — bag 재평가로 조건 비교 <span class="tag ok">검증됨</span></h2>
+<div class="step">
+<h3>목표: 같은 데이터, 다른 평가 조건의 차이를 확인한다</h3>
+<pre><code>source /opt/ros/jazzy/setup.bash
+source /ros_ws/install/setup.bash
+
+# SLAM Lab의 실행 이력에서 RUN_ID 확인 (또는 API)
+curl -s http://localhost:8080/experiment/api/results | head -c 300
+
+ros2 run uberos_slam_tools bag_eval \
+  --bag /results/&lt;RUN_ID&gt;/bag --out /results/&lt;RUN_ID&gt;/offline-d1 \
+  --gt /results/&lt;RUN_ID&gt;/gt.tum --delta 1.0
+
+ros2 run uberos_slam_tools bag_eval \
+  --bag /results/&lt;RUN_ID&gt;/bag --out /results/&lt;RUN_ID&gt;/offline-d05 \
+  --gt /results/&lt;RUN_ID&gt;/gt.tum --delta 0.5</code></pre>
+<p>두 <code>metrics.md</code>의 <code>rpe_trans_rmse_m</code>를 비교하세요. 평가 구간이 다르면 값이 달라집니다.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="step6">10. STEP 6 — AMCL 로컬라이제이션 <span class="tag ref">rbot 문서 기반</span></h2>
+<div class="step">
+<h3>목표: 저장한 지도 위에서 로봇 위치를 추정한다</h3>
+<p class="goal">rbot: <code>ros2 launch rlai_bringup simulation.launch.py use_amcl:=true map_yaml_file:=/absolute/path/to/map.yaml</code></p>
+<div class="callout warn"><strong>중요:</strong> SLAM과 AMCL은 둘 다 <code>map→odom</code>을 발행합니다. <strong>동시에 켜지 마세요</strong> (rbot 문서의 TF 소유권 원칙).</div>
+<p>터미널 A를 <code>Ctrl+C</code>로 종료하고 <code>slam:=False</code> + 저장 지도로 다시 실행합니다.</p>
+<pre><code>export ROS_DOMAIN_ID=77
+source /opt/ros/jazzy/setup.bash
+source /ros_ws/install/setup.bash
+ros2 launch nav2_bringup tb3_simulation_launch.py \
+  slam:=False map:=/ros_ws/results/my_map.yaml \
+  use_rviz:=False headless:=True \
+  world:=/ros_ws/src/uberos_slam_tools/worlds/tb3_sandbox_gt.sdf.xacro</code></pre>
+<p>초기 위치를 지정합니다(스폰 위치 근처).</p>
+<pre><code>ros2 topic pub --once /initialpose geometry_msgs/msg/PoseWithCovarianceStamped \
+  "{header: {frame_id: map}, pose: {pose: {position: {x: -2.0, y: -0.5}, orientation: {w: 1.0}}}}"</code></pre>
+<p>확인:</p>
+<pre><code>ros2 topic echo /amcl_pose --once</code></pre>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="step7">11. STEP 7 — Nav2 자율 주행 <span class="tag ref">rbot 문서 기반</span></h2>
+<div class="step">
+<h3>목표: 목표 지점을 보내 로봇이 스스로 이동하게 한다</h3>
+<p class="goal">rbot: <code>ros2 run rlai_navigation nav_client --ros-args -p x:=3.0 -p y:=2.0 -p yaw:=0.0</code></p>
+<p>STEP 6 스택이 실행 중인 상태에서:</p>
+<pre><code>ros2 action list | grep navigate_to_pose
+
+ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
+  "{pose: {header: {frame_id: map}, pose: {position: {x: 1.0, y: 0.5}, orientation: {w: 1.0}}}}" \
+  --feedback</code></pre>
+<p>피드백의 <code>distance_remaining</code>이 줄고, 완료 시 결과 상태가 <code>SUCCEEDED</code>인지 확인합니다.</p>
+<div class="callout">장애물·비용지도 때문에 실패하면 목표를 더 가깝게(예: x:=0.0, y:=0.0) 바꿔 재시도하세요.</div>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="step8">12. STEP 8 — Foxglove 3D 시각화 <span class="tag ok">검증됨</span></h2>
+<div class="step">
+<h3>목표: 지도·스캔·TF·로봇 모델을 3D로 본다</h3>
+<ol>
+  <li>SLAM Lab 또는 실험 중이면 <code>foxglove_bridge</code>가 <code>:8765</code>에 실행됩니다(수동 실행 시 직접 실행: <code>ros2 run foxglove_bridge foxglove_bridge</code>).</li>
+  <li><a href="https://studio.foxglove.dev">studio.foxglove.dev</a> 접속 → Open connection → WebSocket → <code>ws://localhost:8080/foxglove</code>.</li>
+  <li>패널 추가: <strong>3D</strong>(Map, LaserScan, TF, RobotModel 표시), <strong>Raw Messages</strong>, <strong>Plot</strong>.</li>
+</ol>
+<p>RViz 대신 Foxglove를 쓰는 이유는 브라우저만 있으면 되기 때문입니다(rbot은 RViz2를 사용).</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="step9">13. STEP 9 — 나만의 확장</h2>
+<div class="step">
+<h3>목표: rbot의 구성 요소를 UbeROS에서 직접 구현해 본다</h3>
+<table>
+  <tr><th>rbot 구성</th><th>내 프로젝트 확장</th></tr>
+  <tr><td>teleop + 소프트웨어 정지 서비스(<code>/e_stop</code>)</td><td><code>/cmd_vel</code>을 0으로 만드는 정지 서비스 노드 작성</td></tr>
+  <tr><td><code>rlai_lidar_processing</code></td><td><code>/scan</code>을 받아 전방 최소 거리를 지표로 발행하는 노드</td></tr>
+  <tr><td>EKF 로컬라이제이션</td><td><code>/odom</code>과 <code>/imu</code>를 비교해 노이즈 특성 측정</td></tr>
+  <tr><td>Nav2 파라미터 튜닝</td><td>속도·여유거리 변경 후 ATE/RPE 비교 (SLAM Lab)</td></tr>
+  <tr><td>맵 워크플로</td><td>여러 월드/속도로 지도를 만들고 bag 재평가로 품질 비교</td></tr>
+</table>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="done">14. 완료 체크리스트</h2>
+<ul>
+  <li>☐ 시뮬레이터 기동 후 /scan·/odom·/map·/tf 확인</li>
+  <li>☐ SLAM으로 지도 작성 및 <code>map_saver_cli</code>로 저장</li>
+  <li>☐ SLAM Lab 실험 완료 및 ATE/RPE 기록</li>
+  <li>☐ 동일 bag을 두 조건(<code>--delta</code>)으로 재평가해 비교</li>
+  <li>☐ AMCL로 저장 지도에서 위치 추정 확인(<code>/amcl_pose</code>)</li>
+  <li>☐ Nav2 목표 전송 후 SUCCEEDED 확인</li>
+  <li>☐ Foxglove에서 3D 지도·스캔 확인</li>
+  <li>☐ 확장 노드 1개 직접 작성·실행</li>
+</ul>
+
+<!-- ================================================================ -->
+<h2 id="trouble">15. 트러블슈팅</h2>
+<table>
+  <tr><th>증상</th><th>원인</th><th>해결</th></tr>
+  <tr><td>로봇이 움직이지 않음</td><td>터미널 간 도메인 불일치</td><td>모든 터미널에 <code>export ROS_DOMAIN_ID=77</code></td></tr>
+  <tr><td>/scan 이 안 보임</td><td>시뮬레이터 미기동 또는 다른 도메인</td><td>터미널 A 로그 확인, <code>ros2 node list</code></td></tr>
+  <tr><td>AMCL과 SLAM 동시 실행으로 TF 충돌</td><td><code>map→odom</code> 이중 발행</td><td>하나만 실행 (<code>slam:=False</code> 또는 <code>True</code>)</td></tr>
+  <tr><td>Nav2 목표 실패</td><td>초기 위치 미설정, 지도 불일치, 경로 불가</td><td><code>/initialpose</code> 지정, 가까운 목표로 재시도</td></tr>
+  <tr><td>DDS로 서로 안 보임</td><td>RMW 불일치(Fast DDS ↔ CycloneDDS)</td><td>한쪽 RMW로 통일</td></tr>
+  <tr><td>자원 부족/OOM</td><td>시뮬레이터 중복 실행</td><td>Gazebo 1개만, 필요 시 <code>wsl --shutdown</code></td></tr>
+  <tr><td>SLAM Lab Start 409</td><td>이미 실행 중 또는 워크스페이스 미빌드</td><td>Stop 후 재시도, <code>colcon build</code></td></tr>
+</table>
+
+<!-- ================================================================ -->
+<h2 id="appendix">16. 부록: rbot 저장소 읽기 지도·용어</h2>
+<h3>rbot에서 읽어볼 곳</h3>
+<div class="tree">rbot/
+├── scripts/run_sim.sh          # 시뮬레이션 실행 진입점 (--headless, --rviz-mapping, --rviz-nav)
+├── docker/                     # Dockerfile, compose, entrypoint
+├── maps/                       # 예제 점유 지도(.yaml/.pgm)
+├── src/
+│   ├── bringup/                # 최상위 launch (simulation.launch.py)
+│   ├── control/                # ros2_control, teleop, e-stop
+│   ├── localization/           # EKF, AMCL
+│   ├── mapping/                # SLAM Toolbox
+│   ├── navigation/             # Nav2 params, behavior tree, nav_client
+│   ├── perception/             # LiDAR/카메라 처리
+│   └── robot/                  # URDF/Xacro, 메시
+└── docs/                       # 아키텍처·센서·튜토리얼 문서</div>
+<h3>용어</h3>
+<table>
+  <tr><th>용어</th><th>설명</th></tr>
+  <tr><td>AMR</td><td>Autonomous Mobile Robot — 자율 이동 로봇</td></tr>
+  <tr><td>SLAM</td><td>동시 위치 추정·지도 작성</td></tr>
+  <tr><td>AMCL</td><td>저장 지도 기반 몬테카를로 위치 추정</td></tr>
+  <tr><td>EKF</td><td>확장 칼만 필터 (오도메트리+IMU 융합)</td></tr>
+  <tr><td>TF</td><td>좌표계 변환 트리 (map→odom→base_footprint→링크)</td></tr>
+  <tr><td>ros2_control</td><td>하드웨어 인터페이스·컨트롤러 프레임워크</td></tr>
+  <tr><td>Nav2</td><td>ROS 2 내비게이션 스택 (경로 계획·제어·행동)</td></tr>
+  <tr><td>bag</td><td>토픽 녹화 파일 (MCAP 등)</td></tr>
+  <tr><td>ATE / RPE</td><td>절대 궤적 오차 / 상대 포즈 오차</td></tr>
+</table>
+
+<footer>
+참고 자료: rbot (github.com/rlxai/rbot, Apache 2.0) · ROS 2 Jazzy 문서 · Gazebo Harmonic 문서 · Nav2 문서.<br>
+UbeROS 실습 가이드 · 2026-12-09
+</footer>
+
+</body>
+</html>

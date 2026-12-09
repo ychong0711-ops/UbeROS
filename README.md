@@ -222,6 +222,9 @@ curl -s -X POST http://localhost:8080/experiment/api/runs/<run_id>/evaluate
 
 The runner lives in the ROS workspace at `uberos_slam_tools/scripts/slam_experiment.sh`;
 offline re-evaluation of a recorded bag is `ros2 run uberos_slam_tools bag_eval`.
+Each run also gets a structured `note.md` (hypothesis → settings → interpretation →
+next), editable from the SLAM Lab panel or via
+`GET/PUT /experiment/api/runs/<run_id>/note`.
 
 Resource guards: only one experiment runs at a time (a second start is rejected
 with 409); a run is force-stopped after `duration + EXPERIMENT_TIMEOUT_GRACE`

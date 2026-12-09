@@ -144,6 +144,29 @@ class ExperimentApiTest(unittest.TestCase):
         code, _ = self.request('POST', '/api/start', raw=b'{not json')
         self.assertEqual(code, 400)
 
+    def test_note_roundtrip(self):
+        run_id = '20260101-000000'
+        os.makedirs(os.path.join(server.RESULTS_DIR, run_id), exist_ok=True)
+        code, body = self.request('PUT', f'/api/runs/{run_id}/note', {'note': '# hello\n'})
+        self.assertEqual(code, 200, body)
+        code, body = self.request('GET', f'/api/runs/{run_id}/note')
+        self.assertEqual(code, 200)
+        self.assertEqual(json.loads(body)['note'], '# hello\n')
+        code, body = self.request('GET', '/api/results')
+        run = [r for r in json.loads(body)['runs'] if r['run_id'] == run_id][0]
+        self.assertTrue(run['has_note'])
+
+    def test_note_unknown_run_409(self):
+        self.assertEqual(self.request('GET', '/api/runs/20200101-000000/note')[0], 409)
+        self.assertEqual(
+            self.request('PUT', '/api/runs/20200101-000000/note', {'note': 'x'})[0], 409)
+
+    def test_note_too_large_413(self):
+        run_id = '20260101-000001'
+        os.makedirs(os.path.join(server.RESULTS_DIR, run_id), exist_ok=True)
+        code, _ = self.request('PUT', f'/api/runs/{run_id}/note', {'note': 'x' * 9000})
+        self.assertEqual(code, 413)
+
     def test_evaluate_unknown_run_409(self):
         self.wait_idle()
         code, _ = self.request('POST', '/api/runs/20200101-000000/evaluate', {})

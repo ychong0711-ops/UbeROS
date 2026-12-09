@@ -25,6 +25,10 @@
   let duration = $state(45);
   let busy = $state(false);
   let evaluating = $state('');
+  let noteRun = $state('');
+  let noteText = $state('');
+  let noteSaving = $state(false);
+  let noteError = $state('');
 
   const running = $derived(status.state === 'running');
   const maxAte = $derived(
@@ -99,6 +103,39 @@
 
   function fmt(value, digits = 4) {
     return typeof value === 'number' ? value.toFixed(digits) : (value ?? '–');
+  }
+
+  async function toggleNote(runId) {
+    if (noteRun === runId) {
+      noteRun = '';
+      return;
+    }
+    noteRun = runId;
+    noteText = '';
+    noteError = '';
+    try {
+      const { note } = await call(`/runs/${runId}/note`);
+      noteText = note ?? '';
+    } catch (err) {
+      noteError = err.message;
+    }
+  }
+
+  async function saveNote() {
+    noteSaving = true;
+    try {
+      await call(`/runs/${noteRun}/note`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note: noteText }),
+      });
+      noteError = '';
+      refresh();
+    } catch (err) {
+      noteError = err.message;
+    } finally {
+      noteSaving = false;
+    }
   }
 
   function barWidth(ate) {
@@ -183,12 +220,32 @@
             >
               {evaluating === run.run_id ? '재평가 중…' : 'bag 재평가'}
             </button>
+            <button
+              class="run-note"
+              class:has-note={run.has_note}
+              onclick={() => toggleNote(run.run_id)}
+            >
+              {run.has_note ? '노트 ●' : '노트'}
+            </button>
             {#if run.offline_metrics?.ate_rmse_m !== undefined}
               <span class="run-offline">offline ATE {fmt(run.offline_metrics.ate_rmse_m)} m</span>
             {/if}
           </div>
           {#if run.metrics?.ate_rmse_m !== undefined}
             <div class="run-bar"><span style="width: {barWidth(run.metrics.ate_rmse_m)}"></span></div>
+          {/if}
+          {#if noteRun === run.run_id}
+            <div class="note-editor">
+              <textarea bind:value={noteText} rows="8"
+                placeholder="가설 / 설정 / 결과 해석 / 다음 실험"></textarea>
+              <div class="note-actions">
+                <button onclick={saveNote} disabled={noteSaving}>
+                  {noteSaving ? '저장 중…' : '저장'}
+                </button>
+                <button onclick={() => (noteRun = '')}>닫기</button>
+                {#if noteError}<span class="slam-error">{noteError}</span>{/if}
+              </div>
+            </div>
           {/if}
         </li>
       {/each}
@@ -339,6 +396,38 @@
   .run-eval {
     padding: 0.1rem 0.5rem;
     font-size: 0.78rem;
+  }
+  .run-note {
+    padding: 0.1rem 0.5rem;
+    font-size: 0.78rem;
+    border-color: var(--uberos-muted);
+    color: var(--uberos-muted);
+  }
+  .run-note.has-note {
+    border-color: var(--uberos-ok);
+    color: var(--uberos-ok);
+  }
+  .note-editor {
+    margin-top: 0.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .note-editor textarea {
+    width: 100%;
+    resize: vertical;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--uberos-muted);
+    border-radius: 5px;
+    background: var(--uberos-bg);
+    color: var(--uberos-text);
+    font-family: Consolas, monospace;
+    font-size: 0.8rem;
+  }
+  .note-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
   .run-bar {
     height: 4px;
