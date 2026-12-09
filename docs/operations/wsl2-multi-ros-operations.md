@@ -93,6 +93,23 @@ docker desktop start     # 필요할 때 시작 (restart: unless-stopped 컨테�
 Docker Desktop의 "Start Docker Desktop when you sign in" 옵션은 꺼져 있어, 재부팅 후에는 필요할 때만 `docker desktop start`로 띄운다.
 두 엔진의 WSL2 VM이 동시에 뜨면 호스트 16GB에서 메모리가 중복 사용되므로, UbeROS만 쓸 때는 Desktop을 꺼 두는 것이 원칙이다.
 
+### WSLg GUI 창 (RViz2 등)
+
+`compose.override.wsl.yaml`이 `ros` 서비스에 `/tmp/.X11-unix`, `/mnt/wslg`와 `DISPLAY=:0`을 연결하므로, Windows 데스크톱 창으로 RViz를 띄울 수 있다(브라우저 패널 아님).
+
+```bash
+# UbeROS 스택(도메인 42) 보기
+docker exec -e LIBGL_ALWAYS_SOFTWARE=1 uberos-ros-1 bash -lc \
+  "source /opt/ros/jazzy/setup.bash && rviz2 -d /opt/ros/jazzy/share/nav2_bringup/rviz/nav2_default_view.rviz"
+
+# SLAM 실험(도메인 77) 보기 - 실험 실행 중에만
+docker exec -e LIBGL_ALWAYS_SOFTWARE=1 -e ROS_DOMAIN_ID=77 \
+  -e FASTDDS_DEFAULT_PROFILES_FILE= -e ROS_DISCOVERY_SERVER= \
+  uberos-ros-1 bash -lc "source /opt/ros/jazzy/setup.bash && rviz2"
+```
+
+원격·태블릿에서는 WSLg 창을 볼 수 없으므로 Foxglove(`/foxglove`)를 사용한다.
+
 ## 8. 버전 정책
 
 - UbeROS `.env`: `ROS_DISTRO=jazzy`, `GZ_RELEASE=ionic`으로 고정되어 있다.
