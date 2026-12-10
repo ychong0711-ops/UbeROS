@@ -110,9 +110,14 @@ PIDS+=("$!")
 ros2 run uberos_slam_tools gt_logger --output "$OUT/gt.tum" --model "$ROBOT_NAME" \
     > "$OUT/gt.log" 2>&1 &
 PIDS+=("$!")
-ros2 run uberos_slam_tools wander > "$OUT/wander.log" 2>&1 &
-WANDER_PID=$!
-PIDS+=("$WANDER_PID")
+# 주행 정책: 기본은 규칙 기반 wander, EXPERIMENT_DRIVER=rl 이면 학습된 PPO 정책.
+if [ "${EXPERIMENT_DRIVER:-wander}" = "rl" ]; then
+    ros2 run rl_policy drive_policy > "$OUT/driver.log" 2>&1 &
+else
+    ros2 run uberos_slam_tools wander > "$OUT/driver.log" 2>&1 &
+fi
+DRIVER_PID=$!
+PIDS+=("$DRIVER_PID")
 
 # Foxglove 시각화: /foxglove (proxy) → :8765. 실험 도메인(77)의 /map·/scan·TF 를
 # 브라우저의 Foxglove Studio 에서 3D 로 볼 수 있다.
@@ -139,7 +144,7 @@ kill -9 "$BAG_PID" 2>/dev/null || true
 
 # 3) 주행 정지 + 지도 저장
 echo "[3/5] 주행 정지 + 지도 저장"
-kill -TERM "$WANDER_PID" 2>/dev/null || true
+kill -TERM "$DRIVER_PID" 2>/dev/null || true
 pkill -TERM -f "/ros_ws/install/uberos_slam_tools/lib/uberos_slam_tools/wander" 2>/dev/null || true
 sleep 1
 ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist "{}" >/dev/null 2>&1 || true

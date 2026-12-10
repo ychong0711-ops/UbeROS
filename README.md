@@ -226,6 +226,9 @@ Each run also gets a structured `note.md` (hypothesis → settings → interpret
 next), editable from the SLAM Lab panel or via
 `GET/PUT /experiment/api/runs/<run_id>/note`.
 
+`EXPERIMENT_DRIVER=rl` swaps the rule-based `wander` driver for the learned
+`rl_policy` driver (a workspace package; requires the exported policy weights).
+
 Resource guards: only one experiment runs at a time (a second start is rejected
 with 409); a run is force-stopped after `duration + EXPERIMENT_TIMEOUT_GRACE`
 (default 180s, TERM then KILL); and results are kept within `EXPERIMENT_MAX_RESULTS`
