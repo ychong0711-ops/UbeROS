@@ -48,6 +48,7 @@ RUN apt-get -o Acquire::Retries=5 update \
         ros-${ROS_DISTRO}-joint-state-broadcaster \
         ros-${ROS_DISTRO}-gz-ros2-control \
         ros-${ROS_DISTRO}-ros2-control-test-assets \
+        ros-${ROS_DISTRO}-robot-localization \
         procps \
         tmux \
         curl \
