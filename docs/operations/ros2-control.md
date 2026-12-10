@@ -43,11 +43,32 @@ docker exec uberos-ros-1 bash /tmp/ros2_control_demo/run_demo.sh
 4. **mock 하드웨어 적분**: `<param name="calculate_dynamics">true</param>`가 없으면 velocity 명령이 position으로 적분되지 않는다.
 5. **xacro 경로**: launch에서 `FindExecutable(name="xacro")`로 실행해야 한다.
 
-## Gazebo 시뮬레이션 통합
+## Gazebo 시뮬레이션 통합 (검증됨)
 
-`gz_ros2_control`이 설치되어 있으므로, 로봇 SDF의 `<ros2_control>` 태그에
-`<plugin>gz_ros2_control/GazeboSimSystem</plugin>`을 지정하고 controller_manager를 띄우면
-Gazebo 안의 바퀴를 ros2_control 컨트롤러로 제어할 수 있다.
+`gz_ros2_control`이 설치되어 있으므로, Gazebo 안의 TB3 바퀴를 ros2_control 컨트롤러로 제어할 수 있다.
+
+데모 파일: `~/uberos-workspace/gzcontrol_demo/`
+(`world.sdf`, `waffle_ros2control.sdf.xacro`, `waffle_ros2control.urdf`, `controllers.yaml`, `rsp.launch.py`, `prepare_robot.py`, `run_demo.sh`)
+
+```bash
+docker cp ~/uberos-workspace/gzcontrol_demo uberos-ros-1:/tmp/gzcontrol_demo
+docker exec uberos-ros-1 bash /tmp/gzcontrol_demo/run_demo.sh
+```
+
+### 검증 결과
+
+- `joint_state_broadcaster` **active**, `diff_drive_controller` **active**
+- 하드웨어 `GazeboSimSystem` **active**
+- `/diff_drive_controller/cmd_vel` (`TwistStamped`) 발행 →
+  바퀴 위치 18.42 rad, **odom x=0.70m** (시뮬레이터 로봇이 실제로 주행)
+
+### 함정 (실제로 확인됨)
+
+1. `gz_ros2_control-system` 플러그인은 **월드가 아니라 로봇 모델 안**에 넣어야 한다
+   (월드에 붙이면 `[default] is not a model` 오류).
+2. controller_manager는 `/robot_description`(URDF) 토픽을 기다린다 →
+   `robot_state_publisher`로 URDF를 발행해야 초기화된다. URDF에도 `<ros2_control>` 정의가 있어야 한다.
+3. xacro로 생성한 SDF를 `ros_gz_sim create`로 스폰한다.
 
 ## 실물 모터 제어
 
