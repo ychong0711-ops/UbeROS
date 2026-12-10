@@ -43,6 +43,11 @@ RUN apt-get -o Acquire::Retries=5 update \
         ros-${ROS_DISTRO}-ros-gz-sim \
         ros-${ROS_DISTRO}-teleop-twist-keyboard \
         ros-${ROS_DISTRO}-foxglove-bridge \
+        ros-${ROS_DISTRO}-ros2-control \
+        ros-${ROS_DISTRO}-ros2-controllers \
+        ros-${ROS_DISTRO}-joint-state-broadcaster \
+        ros-${ROS_DISTRO}-gz-ros2-control \
+        ros-${ROS_DISTRO}-ros2-control-test-assets \
         procps \
         tmux \
         curl \
