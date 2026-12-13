@@ -7,9 +7,13 @@ after a concrete incident on a development machine.
 
 ## 1. Authentication — required
 
-- The default is `UBEROS_AUTH=off` (`.env.example`, compose defaults). **Set
-  `UBEROS_AUTH=basic` in `.env` before any network-exposed deployment** and
-  provision the single shared credential for the Nginx proxy.
+- Authentication is **on by default** (`UBEROS_AUTH=basic` in the template
+  and compose defaults). `install.sh` generates the credential file
+  automatically when missing (interactive prompt, or a generated password
+  printed once and saved mode-600 to `config/.initial-credentials`).
+  The proxy **refuses to start** if basic auth is on but the credential
+  file is missing. `UBEROS_AUTH=off` remains an explicit opt-out for
+  disposable localhost-only sessions — never use it on a shared host.
 - Basic auth is a *single shared password*, not per-user accounts. Treat the
   stack as one trust zone: put it behind the lab VPN / SSH tunnel / reverse
   proxy with SSO if users are mutually untrusted, and never expose port 8080
