@@ -37,6 +37,15 @@ jobs:
       - name: Build images
         run: docker compose build
 
+      - name: Provision proxy credentials (secure-by-default auth)
+        # The stack now defaults to UBEROS_AUTH=basic and the proxy refuses
+        # to start without a credential file; create CI-only credentials
+        # and share them with smoke/acceptance via the environment.
+        run: |
+          printf 'ciadmin:%s\n' "$(openssl passwd -apr1 ci-smoke-pass)" > config/nginx/.htpasswd
+          echo "UBEROS_SMOKE_USER=ciadmin" >> "$GITHUB_ENV"
+          echo "UBEROS_SMOKE_PASS=ci-smoke-pass" >> "$GITHUB_ENV"
+
       - name: Start services
         run: docker compose up --detach
 
@@ -62,7 +71,7 @@ jobs:
       - name: Smoke test — SLAM Lab experiment API
         # The proxy must route /experiment/ to the API the ros entrypoint
         # starts; a bare status call exercises both the route and the server.
-        run: curl -sf http://localhost:8080/experiment/api/status
+        run: curl -sf -u "$UBEROS_SMOKE_USER:$UBEROS_SMOKE_PASS" http://localhost:8080/experiment/api/status
 
       # ── Playwright acceptance tests (core + expanded integration slice) ──
       - name: Set up Node.js

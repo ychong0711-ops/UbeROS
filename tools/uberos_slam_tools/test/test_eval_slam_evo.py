@@ -49,7 +49,10 @@ def run_eval(tmp):
     values = {}
     for line in (tmp / 'out' / 'metrics.csv').read_text(encoding='utf-8').splitlines()[1:]:
         key, _, value = line.partition(',')
-        values[key] = float(value)
+        try:
+            values[key] = float(value)
+        except ValueError:
+            continue  # non-numeric rows (valid / invalid_reason)
     return values
 
 
