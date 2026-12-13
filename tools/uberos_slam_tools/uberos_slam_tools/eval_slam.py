@@ -188,6 +188,17 @@ def main():
         print('WARN: RPE 간격(delta)을 만족하는 포즈 쌍이 없음 — rpe_* 는 nan', file=sys.stderr)
 
     duration = float(t_m[-1] - t_m[0]) if len(t_m) > 1 else 0.0
+
+    def _path_length(xy):
+        if len(xy) <= 1:
+            return 0.0
+        return float(np.sum(np.linalg.norm(np.diff(xy, axis=0), axis=1)))
+
+    est_path_length = _path_length(xy_e_m)
+    ref_path_length = _path_length(xy_r_m)
+    # A static estimate (driver crashed / never moved) aligns onto a static
+    # reference with ~0 error: near-zero ATE then is an artifact, not accuracy.
+    static_estimate = est_path_length < 0.05
     metrics = [
         ('matched_poses', int(mask.sum())),
         ('est_poses', int(len(t_e))),
@@ -203,7 +214,12 @@ def main():
         ('align_theta_deg', round(math.degrees(theta), 6)),
         ('align_tx_m', round(float(trans[0]), 6)),
         ('align_ty_m', round(float(trans[1]), 6)),
+        ('est_path_length_m', round(est_path_length, 6)),
+        ('ref_path_length_m', round(ref_path_length, 6)),
+        ('valid', 'false' if static_estimate else 'true'),
     ]
+    if static_estimate:
+        metrics.append(('invalid_reason', 'static_estimate_path_length_lt_0.05m'))
 
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, 'metrics.csv'), 'w', newline='', encoding='utf-8') as f:
@@ -214,7 +230,11 @@ def main():
         f.write('# SLAM experiment metrics\n\n')
         f.write(f'- estimate: `{args.est}`\n')
         f.write(f'- reference: `{args.ref}` ({args.ref_label})\n')
-        f.write(f'- RPE delta: {args.delta}s\n\n')
+        f.write(f'- RPE delta: {args.delta}s\n')
+        if static_estimate:
+            f.write('- **INVALID**: estimate path length < 0.05 m (static trajectory); '
+                    'near-zero ATE/RPE is an artifact, not accuracy.\n')
+        f.write('\n')
         f.write('| metric | value |\n|---|---|\n')
         for key, value in metrics:
             f.write(f'| {key} | {value} |\n')
