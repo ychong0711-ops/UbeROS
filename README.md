@@ -18,6 +18,40 @@ standard web browser with no local install beyond Docker.
 
 ![Screenshot of the UbeROS window manager canvas with four panels: Simulator, Terminal, Code Editor, and ROS Status](docs/images/screenshot.png)
 
+## About this fork
+
+This repository is a fork of [jmservera/UbeROS](https://github.com/jmservera/UbeROS)
+(MIT License, (c) Juan Manuel Servera et al.) — the browser-accessible ROS 2
+development and simulation environment this stack is built on. The upstream code,
+service architecture, and design are by the upstream authors; please see the
+upstream repository for the base system.
+
+Extensions and experiments maintained in this fork by
+[@ychong0711-ops](https://github.com/ychong0711-ops):
+
+- **SLAM Lab** — isolated, repeatable SLAM experiments (`ROS_DOMAIN_ID=77`) with
+  ground-truth ATE/RPE scoring, offline MCAP bag re-evaluation, and a selectable
+  exploration driver (rule-based `wander` or a learned PPO policy).
+- **EKF sensor fusion** — `robot_localization` integration with a verified
+  odometry+IMU fusion experiment ([docs/operations/ekf-fusion.md](docs/operations/ekf-fusion.md)).
+- **ros2_control** — controller-manager stack with a verified mock-hardware demo
+  and a Gazebo TurtleBot3 driven by `diff_drive_controller`
+  ([docs/operations/ros2-control.md](docs/operations/ros2-control.md)).
+- **Unity / physical-robot bridges** — ROS-TCP-Endpoint integration and a shared
+  Fast DDS discovery path for physical robots
+  ([docs/operations/unity-integration.md](docs/operations/unity-integration.md),
+  [docs/operations/physical-robot.md](docs/operations/physical-robot.md)).
+
+Upstream contributions from this fork: [PR #64](https://github.com/jmservera/UbeROS/pull/64)
+(Docker API v1.44 default for the control plane),
+[PR #65](https://github.com/jmservera/UbeROS/pull/65) (Fast DDS discovery profile
+selected by ROS distro), and
+[PR #66](https://github.com/jmservera/UbeROS/pull/66) (ignore local `.env` backups).
+
+A fuller account, including a controlled wander-vs-learned-policy SLAM benchmark
+and a trajectory-validity guard added to the evaluator, is in the
+[technical report](docs/technical-report.md).
+
 ## Quick start
 
 The installer generates `.env`, creates a ROS workspace outside the checkout, and
