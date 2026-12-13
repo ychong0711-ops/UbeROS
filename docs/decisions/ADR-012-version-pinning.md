@@ -63,6 +63,30 @@ observed:
   recorded as development-only until CI validates it or it is moved to a
   validated pair.
 
+## Implementation (2026-12-13)
+
+Decision 3 implemented: every base image is now pinned by manifest digest in
+its Dockerfile (fixed images) or via a build-arg image ref defaulting to the
+validated-pair digest (distro images, whose tag must vary with the distro):
+
+| Image | Pinned ref |
+|---|---|
+| `node:20-alpine` | `node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293` |
+| `nginx:1.27-alpine` | `nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10` |
+| `codercom/code-server:4.129.0` | `codercom/code-server:4.129.0@sha256:49d5e176224523b0c924ee35b05c51e9a87f9c170f650ee0f7da05a4581a79ff` |
+| `ros:kilted-ros-base` | `ros:kilted-ros-base@sha256:25f70fee3c39a09385cdd25d9007ec14445609f943a73cf72b95000fbb7325f1` |
+| `ros:jazzy-ros-base` | `ros:jazzy-ros-base@sha256:c7f97b40c5f31c00622bad14535a1fda6cc4d650f3c4c1b21e898cb68e68f75c` |
+| `gazebo:ionic-full` | `ghcr.io/openrobotics/gazebo:ionic-full@sha256:4348352517a94f9ea8588eaee03d5c04f06edfd2ef2a32b4e5b55b756ec4b1a7` |
+| `gazebo:harmonic-full` | `ghcr.io/openrobotics/gazebo:harmonic-full@sha256:82843834f1aca32fe832c16a96a87440e9908f39277f7de1e9ae33c53f907703` |
+
+Digests are manifest-list digests resolved from the registries (verified
+against locally pulled `ros:jazzy-ros-base`). To bump a pin: resolve the new
+digest (`docker buildx imagetools inspect <ref>` or the registry manifest
+API), update the Dockerfile/compose default and the table above in one PR,
+and re-run the upgrade protocol in decision 5. `ROS_IMAGE_REF` /
+`GZ_IMAGE_REF` must match `ROS_DISTRO` / `GZ_RELEASE`; a mismatch fails the
+build at the `ros-<distro>-*` apt layer by design.
+
 ## References
 
 - ADR-007 (Fast DDS discovery per distro) — the immediate motivation for
