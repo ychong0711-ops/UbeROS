@@ -44,6 +44,7 @@ a PR lands (or removes) the code that realizes an ADR, update that ADR's
 | [009](ADR-009-display-transport.md) | Simulator Display Transport & GPU Rejection | Implemented | Gazebo via gzweb (`services/gazebo` WebsocketServer → `services/gazebo/client` Three.js client run as the `gzweb-client` service, `/gzweb/` + `/gzweb/ws/`); Turtlesim via noVNC (`services/turtlesim`, `/sim/turtlesim/novnc/`); GPU rejected for interactive path; retired `simulator`+`vnc` noVNC-for-Gazebo path |
 | [010](ADR-010-persistence.md) | Persistence & Volume Strategy | Partially implemented | editor volumes done; server-side config store (Theme C) done via `control` GET/PUT `/config/settings` → `control-data` volume; backup/restore (AE-R2) & migration (AE-O2) pending |
 | [011](ADR-011-release-signing.md) | Release Artifact Signing | Implemented | `release.yml` keyless image attestations + `cosign` bundle signatures (new-bundle-format) + `verify-signing` gate; `install.sh` verifies in-bundle signature (issue #15) |
+| [012](ADR-012-version-pinning.md) | Version Pinning for Base Images & Distro Pairs | Implemented | digest pins in `services/*/Dockerfile` + `ROS_IMAGE_REF`/`GZ_IMAGE_REF` build args; validated-pair table in `.env.example` |
 
 ## Adding a new ADR
 

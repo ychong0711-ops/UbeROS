@@ -1,11 +1,36 @@
 // Cross-platform Layer-1 smoke runner (WP-15) — a curl-equivalent using fetch.
 // Mirrors smoke.sh for environments without bash/curl (e.g. Windows dev hosts).
 import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const PORT = process.env.UBEROS_PORT || '8080';
 const BASE = process.env.UBEROS_BASE_URL || `http://localhost:${PORT}`;
 
 let failed = false;
+
+// Secure-by-default stacks (UBEROS_AUTH=basic) challenge unauthenticated
+// requests with 401. Use env credentials when provided, else the
+// installer-generated config/.initial-credentials, so the same smoke
+// passes against both auth-off (local dev) and auth-on (default) stacks.
+let authHeader = null;
+{
+  const envUser = process.env.UBEROS_SMOKE_USER;
+  const envPass = process.env.UBEROS_SMOKE_PASS;
+  if (envUser && envPass) {
+    authHeader = `Basic ${Buffer.from(`${envUser}:${envPass}`).toString('base64')}`;
+  } else {
+    const credsPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'config', '.initial-credentials');
+    if (existsSync(credsPath)) {
+      const text = readFileSync(credsPath, 'utf8');
+      const user = text.match(/^user: (.+)$/m)?.[1];
+      const pass = text.match(/^password: (.+)$/m)?.[1];
+      if (user && pass) authHeader = `Basic ${Buffer.from(`${user}:${pass}`).toString('base64')}`;
+    }
+  }
+}
+if (authHeader) console.log('== proxy auth: using credentials for route checks ==');
 
 function log(ok, msg) {
   console.log(`${ok ? 'OK  ' : 'FAIL'} ${msg}`);
@@ -39,11 +64,19 @@ const routes = [
 console.log('== proxy routing ==');
 for (const [path, expected] of routes) {
   try {
-    const res = await fetch(`${BASE}${path}`, { redirect: 'manual' });
+    const res = await fetch(`${BASE}${path}`, {
+      redirect: 'manual',
+      headers: authHeader ? { Authorization: authHeader } : {},
+    });
     log(expected.includes(res.status), `${path} -> ${res.status} (expected ${expected.join('/')})`);
   } catch (err) {
     log(false, `${path} -> error ${err.message}`);
   }
+}
+
+if (authHeader) {
+  const anon = await fetch(`${BASE}/`, { redirect: 'manual' });
+  log(anon.status === 401, `/ unauthenticated -> ${anon.status} (expected 401 when auth is on)`);
 }
 
 if (failed) {

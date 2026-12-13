@@ -1,6 +1,7 @@
 # ADR-012: Version pinning policy for base images and distro pairs
 
-- Status: Accepted
+- Status: Implemented
+- Implementation: digest pins in `services/*/Dockerfile`, `compose.yaml` build args, `.env.example` ref table (2026-12-13)
 - Date: 2026-12-13
 - Context: fork lab-deployment hardening (see `docs/operations/lab-deployment.md`)
 
