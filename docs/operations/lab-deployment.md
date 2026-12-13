@@ -76,8 +76,63 @@ bags, maps, and metrics. Losing the Docker volumes loses the data.
   so a timed experiment never perturbs the interactive session. Keep this
   split; never run experiments on the desktop domain.
 - One stack = one trust/domain zone. For multiple simultaneous users, run
-  one stack per user (separate compose project + workspace + domain), not
-  one shared stack with shared credentials and a shared workspace.
+  one stack per user (see below), not one shared stack with shared
+  credentials and a shared workspace.
+
+### Per-user stacks on a shared host (recommended)
+
+A single stack has one proxy port, one shared basic-auth credential, one
+bind-mounted workspace, and one ROS domain — i.e. one trust zone, suitable
+for one user. For simultaneous lab users, run **one independent stack per
+user**, separated in every dimension that matters:
+
+| Dimension | Alice | Bob | Why |
+|---|---|---|---|
+| Compose project | `alice` | `bob` | control-plane container lookup is project-scoped |
+| Proxy port (`UBEROS_PORT`) | 8081 | 8082 | host-port collision |
+| Workspace (`UBEROS_WORKSPACE`) | `~/labs/alice/ws` | `~/labs/bob/ws` | code, build artifacts, experiment results |
+| Credential (`config/nginx/.htpasswd`) | Alice only | Bob only | offboarding = delete one user's file |
+| `ROS_DOMAIN_ID` | 42 | 43 | DDS graph isolation (experiments stay on 77) |
+| Resource limits (§3) | per-stack caps | per-stack caps | one user cannot starve the host |
+
+Recommended layout: **one git worktree (or clone) per user**. This matters
+because `.env` and `config/nginx/.htpasswd` live in the checkout — stacks
+run from a single checkout would share the credential file mount.
+
+```bash
+# once, from the fork checkout:
+git worktree add ~/labs/alice/uberos main
+git worktree add ~/labs/bob/uberos   main
+
+# per user (example: alice):
+cd ~/labs/alice/uberos
+./install.sh --non-interactive --workspace ~/labs/alice/ws --port 8081 --gpu none
+# in alice's .env: ROS_DOMAIN_ID=42 (bob: 43), COMPOSE_PROJECT_NAME=alice (bob: bob)
+docker compose -p alice up -d
+```
+
+Notes:
+
+- **Images are shared, not duplicated.** All stacks build/reuse the same
+  `uberos-*` images; per-user cost is containers + volumes only.
+- **`COMPOSE_PROJECT_NAME` must equal the `-p` project name.** The control
+  plane reads `UBEROS_PROJECT=${COMPOSE_PROJECT_NAME:-uberos}` (compose.yaml)
+  and filters containers by the `com.docker.compose.project` label. If the
+  two disagree, service reset / simulator launch silently find nothing.
+- **Budget the host before adding users.** Sum the §3 limits of concurrent
+  stacks against host CPU/RAM (defaults: ~7.5 CPU / 12 GiB of caps per stack
+  if every service peaks at once). On an 8-core/16 GiB host, three
+  simultaneous stacks with on-demand simulators is a sane ceiling; the
+  interactive parts (frontend/proxy/editor) are light.
+- **GPU is effectively single-user.** Two `gazebo` containers on one GPU
+  overlay will contend and halve frame rates; coordinate who runs GPU
+  simulation when, or give GPU users the `nvidia` overlay and others
+  software rendering (`--gpu none`).
+- **Updates are per stack.** Pull/rebuild in each worktree independently
+  (§6); stacks may temporarily run different commits during rollout.
+- **Offboarding:** back up the user's workspace/volumes (§4), then
+  `docker compose -p alice down` from her worktree and remove the worktree.
+  Her credential dies with her checkout; nobody else's state changes.
 
 ## 6. Updates and versioning
 
