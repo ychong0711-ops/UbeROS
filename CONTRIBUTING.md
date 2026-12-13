@@ -33,7 +33,7 @@ docker compose logs -f <service>
   proxy (see the INV-04 note in `compose.yaml`).
 - **Distro pairs are coupled.** Change `ROS_DISTRO`/`GZ_RELEASE` only to a
   validated pair, or teach CI the new pair in the same PR
-  (see `docs/decisions/ADR-008-version-pinning.md` on the fork;
+  (see `docs/decisions/ADR-012-version-pinning.md` on the fork;
   upstream: `.env.example`).
 - **No secrets, ever.** `.env` and `.env.*` backups are gitignored; templates
   (`.env.example`, `.env.template`) must never contain real credentials.

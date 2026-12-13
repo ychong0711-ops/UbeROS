@@ -1,4 +1,4 @@
-# ADR-008: Version pinning policy for base images and distro pairs
+# ADR-012: Version pinning policy for base images and distro pairs
 
 - Status: Accepted
 - Date: 2026-12-13

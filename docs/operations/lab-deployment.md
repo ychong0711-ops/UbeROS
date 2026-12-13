@@ -79,7 +79,7 @@ bags, maps, and metrics. Losing the Docker volumes loses the data.
 
 - Pin the distro pair in `.env` (`ROS_DISTRO` + `GZ_RELEASE`); validated
   combinations and the upgrade procedure are in
-  [ADR-008](decisions/ADR-008-version-pinning.md).
+  [ADR-008](decisions/ADR-012-version-pinning.md).
 - Update path: `git pull` → rebuild only affected services
   (`docker compose up -d --build <svc>`) → run `tests/smoke.sh` (or
   `node tests/smoke.mjs`) → spot-check the browser panels.
