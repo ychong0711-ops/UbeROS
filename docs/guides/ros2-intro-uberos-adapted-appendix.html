@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 입문 실습·해설서 — UbeROS 적응판 (부록 A~F)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:5rem 0 4rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .answer { margin:.15rem 0 .55rem; padding-left:1.2rem; }
+  .answer strong { color:#0a6e5e; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:24pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 입문 · 부록 A~F</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">정답과 해설 · 치트시트 · FAQ · 용어집 · 원본 분석 · 다음 단계</p>
+  <p style="margin-top:2rem">UbeROS 적응판 (WSL2 Ubuntu 24.04 · ROS 2 Jazzy · 브라우저 UI)</p>
+  <p style="font-size:9pt">2026-12-14 · 원본 부록 A~F</p>
+</div>
+
+<!-- ================= A ================= -->
+<div class="chapter-head">
+  <span class="no">A</span>
+  <h2>부록 A. 확인 문제 정답과 해설</h2>
+  <p class="meta">정답만 보지 말고 “왜 그런지”까지 확인하기 · 본문 1~19장 완독</p>
+</div>
+<p>먼저 빈 종이에 답을 쓴 뒤 이 페이지를 펼치세요. 맞힌 문제도 해설을 읽어 보면, 외웠던 것과 이해한 것이 구분됩니다. 틀린 문제는 괄호 안의 장 번호로 돌아가 해당 실습을 한 번 더 실행해 보는 것이 가장 빠릅니다.</p>
+
+<h3>A.1 1~5장 정답과 해설</h3>
+<h4>1장</h4>
+<div class="answer"><strong>1.</strong> 아닙니다. Ubuntu 같은 OS 위에서 돌아가는 로봇 소프트웨어 개발용 프레임워크(통신 약속 + 라이브러리)입니다. 이름만 Operating System일 뿐 설치해서 부팅하는 OS가 아닙니다.</div>
+<div class="answer"><strong>2.</strong> 계속 반복되는 센서 값은 토픽, 한 번 요청해 즉시 끝나는 순간이동은 서비스입니다. 중간 진행 상황이 필요하면 액션입니다.</div>
+<div class="answer"><strong>3.</strong> ROS 2가 DDS를 써서 같은 네트워크의 노드를 자동 발견하기 때문입니다. ROS_DOMAIN_ID를 각자 다른 값으로 설정해 통신 그룹을 분리합니다. (UbeROS 스택 42 / 실습 77)</div>
+<div class="answer"><strong>4.</strong> 예: C++(rclcpp), 패키지 빌드(colcon), 커스텀 메시지 정의, URDF, SLAM, Navigation 중 두 가지. 이 책은 Part 1 기초만 다룹니다.</div>
+
+<h4>2장</h4>
+<div class="answer"><strong>1.</strong> 원본: Ubuntu 22.04 LTS / ROS 2 Humble / Python 3.10. <strong>UbeROS: Ubuntu 24.04 / ROS 2 Jazzy / Python 3.12.</strong></div>
+<div class="answer"><strong>2.</strong> ROS 배포판이 특정 Ubuntu 버전(과 그 Python·시스템 라이브러리 버전)에 맞춰 빌드되기 때문입니다. OS를 올리면 그 조합이 깨집니다.</div>
+<div class="answer"><strong>3.</strong> 도메인 ID는 “같은 번호끼리만 통신”이므로 모두 13이면 아무 그룹도 분리되지 않아 미설정과 동일해집니다.</div>
+<div class="answer"><strong>4.</strong> 구독자(Subscriber), 발행자(Publisher), 서비스 클라이언트(Client). 타이머와 콜백도 함께 다룹니다.</div>
+
+<h4>3장</h4>
+<div class="answer"><strong>1.</strong> 한글을 시스템 언어로 쓰면 폴더 경로가 한글이 되어 일부 개발 도구에서 오류가 나는 경우가 있기 때문입니다. 기본 언어는 영어로 두고 한글 입력기만 추가합니다.</div>
+<div class="answer"><strong>2.</strong> 최소 25GB 이상, 넉넉하게 35GB 정도를 권장합니다(강사는 70GB 할당).</div>
+<div class="answer"><strong>3.</strong> Windows에서 미리 만들어 둔 “할당되지 않음” 공간에 마운트 포인트 /를 직접 지정하기 위해서입니다. 어디에 설치되는지 눈으로 확인할 수 있어 안전합니다.</div>
+<div class="answer"><strong>4.</strong> USB 안의 모든 파일이 삭제되므로 중요한 파일을 미리 백업합니다.</div>
+<div class="answer"><strong>5.</strong> Settings → Region &amp; Language → Manage Installed Languages에서 Korean 언어 팩을 설치하고, Input Sources의 +로 Korean (Hangul)을 추가합니다. 전환은 Shift + Space. <em>(UbeROS/WSL2에서는 Windows 입력기를 사용하므로 불필요)</em></div>
+
+<h4>4장</h4>
+<div class="answer"><strong>1.</strong> <code>cd ..</code> 는 한 단계 상위 폴더, <code>cd ~</code> 는 현재 위치와 무관하게 홈 폴더로 이동합니다.</div>
+<div class="answer"><strong>2.</strong> 그 글자로 시작하는 후보가 여럿이라 셸이 하나를 고를 수 없는 상황입니다. Tab을 두 번 눌러 후보 목록을 보고, 구분되는 글자를 더 입력한 뒤 다시 Tab.</div>
+<div class="answer"><strong>3.</strong> <code>Ctrl + Shift + V</code>. (<code>Ctrl + V</code>가 아닙니다)</div>
+<div class="answer"><strong>4.</strong> <code>~</code> 는 홈 경로(<code>/home/사용자명</code>)의 줄임 표기, <code>$</code> 는 일반 사용자 프롬프트(root는 #)입니다.</div>
+<div class="answer"><strong>5.</strong> 두 단계 위로 올라갑니다. <code>~/Documents/test</code>라면 <code>~</code>까지 이동합니다.</div>
+
+<h4>5장</h4>
+<div class="answer"><strong>1.</strong> 모듈마다 요구하는 다른 모듈의 버전(의존성)이 달라 한 환경에서 동시에 만족시킬 수 없기 때문에, 프로젝트별로 독립된 환경을 만들어 충돌을 막습니다.</div>
+<div class="answer"><strong>2.</strong> Conda 환경과 ROS가 충돌할 수 있어서입니다. Python 기본 제공 venv를 쓰기로 합니다.</div>
+<div class="answer"><strong>3.</strong> 명령 모드에서 <code>M</code>. 편집 모드로 돌아오려면 <code>Enter</code> (명령 모드는 <code>Esc</code>).</div>
+<div class="answer"><strong>4.</strong> 설치 명령 줄을 일부만 복사했기 때문입니다. <code>wget</code>부터 맨 끝 <code>/dev/null</code>까지 한 줄 전체를 붙여넣어야 합니다.</div>
+<div class="answer"><strong>5.</strong> <code>./</code>가 없으면 apt가 로컬 파일이 아니라 저장소의 패키지 이름으로 해석해 찾기 때문입니다. <code>.</code>는 “현재 폴더”입니다.</div>
+
+<h3>A.2 6~12장 정답과 해설</h3>
+<h4>6장</h4>
+<div class="answer"><strong>1.</strong> 첫 번째는 패키지 이름(<code>demo_nodes_cpp</code>), 두 번째는 그 안의 노드(실행 파일) 이름(<code>talker</code>).</div>
+<div class="answer"><strong>2.</strong> ROS 환경을 source 하지 않았는지. <code>ros2: command not found</code>는 거의 항상 이 원인입니다.</div>
+<div class="answer"><strong>3.</strong> 무시합니다. Ubuntu 버전은 유지하고, 세부 패키지만 <code>apt upgrade</code> 합니다.</div>
+<div class="answer"><strong>4.</strong> 공식 문서 경고대로 일부 시스템 패키지가 제거될 수 있기 때문입니다. 반드시 <code>apt update → apt upgrade → ROS 설치</code> 순서를 지킵니다.</div>
+<div class="answer"><strong>5.</strong> 터미널을 열 때마다(분할 창 각각) 다시 source 해야 한다는 불편입니다. 7장의 .bashrc/alias로 자동화합니다.</div>
+
+<h4>7장</h4>
+<div class="answer"><strong>1.</strong> 터미널이 열릴 때(새 bash가 시작될 때) 한 번 읽습니다. 즉시 적용하려면 <code>source ~/.bashrc</code>(또는 sb) 또는 터미널 재시작.</div>
+<div class="answer"><strong>2.</strong> <code>=</code> 양쪽에 공백을 넣는 것(<code>alias a = 'ls'</code> ✗). 따옴표 중첩 처리 실수도 흔합니다.</div>
+<div class="answer"><strong>3.</strong> source는 파일을 다시 읽어 추가/변경만 할 뿐, 이미 현재 셸 메모리에 등록된 alias를 삭제하지 않습니다. 터미널을 껐다 켜야 합니다.</div>
+<div class="answer"><strong>4.</strong> 같은 네트워크의 다른 사람 노드·토픽과 섞여 노드가 중복으로 보이고, listener 숫자가 4, 100, 101…처럼 튀는 현상이 생깁니다.</div>
+<div class="answer"><strong>5.</strong> ① 환경 source(원본: humble alias)를 실행하지 않음 ② 변수 이름 오타 ③ .bashrc 수정 후 재시작/source 안 함 — 이 중 두 가지.</div>
+
+<h4>8장</h4>
+<div class="answer"><strong>1.</strong> ROS에서 실행 가능한 최소 단위 = 실행 중인 프로그램 하나. <code>ros2 run &lt;패키지명&gt; &lt;노드명&gt;</code>.</div>
+<div class="answer"><strong>2.</strong> Subscribers / Publishers / Service Servers / Action Servers.</div>
+<div class="answer"><strong>3.</strong> 타원은 노드, 사각형은 토픽, 화살표는 데이터 흐름입니다. (rqt_graph는 실행 후 Refresh 필요)</div>
+<div class="answer"><strong>4.</strong> ROS_DOMAIN_ID가 옆 사람과 같거나 미설정이어서 혼선이 난 것입니다. 본인만의 번호로 바꾸고 모든 ROS 터미널을 다시 엽니다.</div>
+
+<h4>9장</h4>
+<div class="answer"><strong>1.</strong> 클라이언트가 요청을 보내고 서버가 처리 후 응답하는 1:1 양방향 통신. 토픽은 1:N 단방향이며 발행자가 구독자를 알 필요가 없습니다.</div>
+<div class="answer"><strong>2.</strong> ① 데이터를 중괄호 <code>{}</code>로 감싸고 <code>키: 값</code>(콜론 뒤 공백)으로 쓴다 ② 전체를 따옴표로 묶는다.</div>
+<div class="answer"><strong>3.</strong> .srv는 1개로 Request/Response 두 영역. .action은 2개로 Goal/Result/Feedback 세 영역.</div>
+<div class="answer"><strong>4.</strong> ROS 각도 단위가 라디안이기 때문입니다. 90° = π/2 ≈ 1.57. 90을 넣으면 약 14바퀴를 돕니다.</div>
+<div class="answer"><strong>5.</strong> 네임스페이스 덕분입니다. <code>/turtle1/...</code>, <code>/turtle2/...</code> 처럼 이름이 구분되어 같은 코드를 여러 로봇에 재사용할 수 있습니다.</div>
+<div class="answer"><strong>6.</strong> 요청도 응답도 비어 있는 <code>std_srvs/srv/Empty</code>. 호출하면 turtlesim 전체가 초기 상태로 리셋됩니다.</div>
+
+<h4>10장</h4>
+<div class="answer"><strong>1.</strong> 토픽은 1:N(나아가 N:M) 단방향 흐름, 서비스는 1:1 요청-응답입니다.</div>
+<div class="answer"><strong>2.</strong> <code>angular.z</code>에 값을 넣고 <code>linear.x</code>는 0으로 둡니다.</div>
+<div class="answer"><strong>3.</strong> <code>--once</code>는 한 번만 발행, <code>--rate 1</code>은 1 Hz로 계속 발행(Ctrl + C로 중지). 실제 로봇은 명령이 끊기면 정지하는 안전 장치가 있어 1회 발행만으로는 거의 움직이지 않습니다 → 15장의 타이머로 계속 보냅니다.</div>
+<div class="answer"><strong>4.</strong> <code>geometry_msgs/Twist</code>가 ROS 공용 표준 메시지라서, 거북이에서 익힌 코드를 TurtleBot3 같은 실제 로봇에 그대로 쓸 수 있기 때문입니다.</div>
+<div class="answer"><strong>5.</strong> x, y, theta, linear_velocity, angular_velocity.</div>
+
+<h4>11장</h4>
+<div class="answer"><strong>1.</strong> Goal과 Result는 “요청 → 응답”이라는 서비스적 성격이고, 도중에 계속 오는 Feedback은 토픽적 성격입니다.</div>
+<div class="answer"><strong>2.</strong> .srv = <code>---</code> 1개(Request/Response), .action = <code>---</code> 2개(Goal/Result/Feedback).</div>
+<div class="answer"><strong>3.</strong> 화살표 키는 cmd_vel 토픽 발행, GBVCDERT는 rotate_absolute 액션 목표 전송입니다.</div>
+<div class="answer"><strong>4.</strong> 서비스는 응답이 올 때까지 중간 상태를 알 수 없고, 취소·진행률 전달도 어렵습니다. 액션은 피드백과 결과를 분리해 제공합니다.</div>
+<div class="answer"><strong>5.</strong> 회전하는 동안 remaining(남은 각도) 값이 점점 줄어들며 여러 번 출력되는 것을 볼 수 있습니다.</div>
+
+<h4>12장</h4>
+<div class="answer"><strong>1.</strong> 센서 값 = 토픽, 초기화 = 서비스, 목적지까지 주행 = 액션.</div>
+<div class="answer"><strong>2.</strong> ① <code>ros2 service list -t</code> 로 이름·타입 확인 → ② <code>ros2 interface show &lt;타입&gt;</code> 으로 필드 구조 확인 → ③ <code>ros2 service call &lt;이름&gt; &lt;타입&gt; "{데이터}"</code> 로 호출. (토픽·액션도 같은 3단계)</div>
+<div class="answer"><strong>3.</strong> .msg = 토픽 메시지 필드만 / .srv = 요청·응답을 <code>---</code> 1개로 구분 / .action = 목표·결과·피드백을 <code>---</code> 2개로 구분.</div>
+<div class="answer"><strong>4.</strong> Subscribers·Publishers = 토픽, Service Servers = 서비스, Action Servers = 액션.</div>
+<div class="answer"><strong>5.</strong> <code>/turtle1/teleport_absolute</code> → <code>/turtle2/teleport_absolute</code> 로 서비스 이름만 바꿉니다(타입은 동일).</div>
+
+<h3>A.3 13~19장 정답과 해설</h3>
+<h4>13장</h4>
+<div class="answer"><strong>1.</strong> Jupyter 커널은 실행된 시점의 환경 변수를 물려받기 때문입니다. PYTHONPATH, AMENT_PREFIX_PATH 등이 없어 <code>import rclpy</code>가 실패합니다. 종료 후 환경 source → 재실행. (<code>.py</code> 파일도 터미널에서 source 후 실행)</div>
+<div class="answer"><strong>2.</strong> <code>rp.init()</code>은 rclpy와 DDS 통신을 초기화, <code>rp.create_node('이름')</code>은 이름표가 붙은 Node 인스턴스(노드 객체)를 생성해 반환합니다.</div>
+<div class="answer"><strong>3.</strong> <code>from turtlesim.srv import Spawn</code>. (가운데 /가 .로 바뀝니다)</div>
+<div class="answer"><strong>4.</strong> 이전에 등록된 콜백·구독 객체가 커널 메모리에 남아 있어서입니다. Kernel → Restart &amp; Clear Output 후 init부터 다시 실행합니다.</div>
+
+<h4>14장</h4>
+<div class="answer"><strong>1.</strong> <code>spin_once()</code>는 이벤트를 한 번 처리하고 반환, <code>spin()</code>은 중단할 때까지 계속 처리합니다.</div>
+<div class="answer"><strong>2.</strong> ① 토픽 이름 ② 메시지 타입 ③ 데이터가 올 때 실행할 콜백 함수. (+ 큐 크기 10)</div>
+<div class="answer"><strong>3.</strong> <code>spin</code>(rclpy 이벤트 루프)이 호출합니다. 작성자는 <code>callback(data)</code>를 직접 실행하지 않습니다.</div>
+<div class="answer"><strong>4.</strong> 함수 밖에 카운터 변수를 두고, 콜백 안에서 <code>global cnt</code>로 선언해 증가시킨 뒤, 원하는 횟수에서 <code>raise Exception(...)</code>으로 spin을 빠져나옵니다.</div>
+<div class="answer"><strong>5.</strong> 수신 큐 크기(QoS depth). 처리 속도보다 메시지가 빨리 들어올 때 잠시 쌓아 둘 개수입니다.</div>
+
+<h4>15장</h4>
+<div class="answer"><strong>1.</strong> <code>Twist</code> 클래스로부터 기본값(모두 0.0)이 채워진 메시지 객체를 만드는 코드입니다. 결과물을 인스턴스, 과정을 인스턴스화라고 부릅니다.</div>
+<div class="answer"><strong>2.</strong> 10 Hz(0.1초 주기). 10장의 <code>ros2 topic pub --rate 10</code>과 같은 개념입니다.</div>
+<div class="answer"><strong>3.</strong> 모든 필드가 0인 <code>Twist()</code>를 한 번 더 발행합니다. 마지막 속도 명령이 남아 있는 것처럼 동작할 수 있기 때문입니다.</div>
+<div class="answer"><strong>4.</strong> 1회 발행합니다. 계속 보내려면 <code>create_timer(주기, 콜백)</code>로 주기마다 publish 하는 타이머가 필요합니다.</div>
+<div class="answer"><strong>5.</strong> 이미 만든 타이머가 커널에 남아 있으므로 (Jupyter라면) 재시작 후 처음부터, <code>.py</code>는 프로세스를 재실행합니다.</div>
+
+<h4>16장</h4>
+<div class="answer"><strong>1.</strong> <code>.srv</code> 정의에서 <code>---</code> 위쪽의 요청(Request) 영역(x, y, theta)입니다.</div>
+<div class="answer"><strong>2.</strong> 서비스 서버가 아직 준비되지 않았을 때 요청이 그냥 사라지는 것을 막기 위해서입니다. 실제 로봇에서는 노드 실행 순서가 뒤바뀔 수 있습니다.</div>
+<div class="answer"><strong>3.</strong> 응답이 나중에 채워질 상자입니다. <code>call_async</code>는 기다리지 않고 future를 돌려주고, <code>spin_until_future_complete</code>로 기다린 뒤 <code>future.result()</code>로 꺼냅니다.</div>
+<div class="answer"><strong>4.</strong> 필드가 float32라 실수여야 하며, 환경에 따라 정수 대입에서 타입 오류가 날 수 있기 때문입니다.</div>
+<div class="answer"><strong>5.</strong> service_name을 <code>/turtle2/teleport_absolute</code>로 바꿉니다(네임스페이스).</div>
+
+<h4>17장</h4>
+<div class="answer"><strong>1.</strong> <code>rclpy.node.Node</code> 클래스의 인스턴스입니다. 그래서 Node의 메서드들을 점(.)으로 호출합니다.</div>
+<div class="answer"><strong>2.</strong> 메서드 목록은 Tab, 도움말 팝업은 Shift + Tab.</div>
+<div class="answer"><strong>3.</strong> 상속입니다. Node를 부모로 삼아 그 변수·메서드를 물려받는다는 뜻(18장).</div>
+<div class="answer"><strong>4.</strong> <code>ros2 run</code>은 ROS 패키지에 등록된 실행 파일을 찾는 명령인데, 지금은 패키지가 아닌 단독 <code>.py</code> 파일이기 때문입니다. <code>python3 파일명.py</code>로 실행합니다.</div>
+<div class="answer"><strong>5.</strong> 실행할 때마다 새 프로세스가 시작되어, 코드를 고치면 Ctrl + C 후 다시 실행하면 됩니다(Jupyter의 커널 재시작 문제가 없습니다).</div>
+
+<h4>18장</h4>
+<div class="answer"><strong>1.</strong> 그 객체를 담은 변수 <code>tmp</code> 입니다. 그래서 <code>self.amp</code>는 곧 <code>tmp.amp</code>.</div>
+<div class="answer"><strong>2.</strong> 부모 클래스의 변수·함수가 전부 자식에게 들어오는 상속이 일어납니다. <code>__init__</code>도 물려받습니다.</div>
+<div class="answer"><strong>3.</strong> 상속: 부모의 기능을 그대로 물려받음. 오버라이딩: 물려받은 함수를 같은 이름으로 다시 정의해 내용을 바꿈.</div>
+<div class="answer"><strong>4.</strong> 부모의 <code>__init__</code>이 덮어써져 <code>amp, frequency, bias, end_time</code> 같은 변수가 사라집니다. <code>super().__init__(...)</code>으로 부모 초기화를 먼저 실행하면 해결됩니다.</div>
+<div class="answer"><strong>5.</strong> 최댓값 3, 최솟값 -1, 주기 2초 (A=2, B=1 → 1±2, f=0.5 Hz → T=2).</div>
+<div class="answer"><strong>6.</strong> Node는 부모 클래스(ROS 노드의 기본 기능), <code>super().__init__('이름')</code>은 부모 초기화를 실행해 노드 이름을 등록하는 호출입니다.</div>
+
+<h4>19장</h4>
+<div class="answer"><strong>1.</strong> <code>spin()</code>은 스스로 끝나지 않아 별도 종료 처리가 필요한 반면, <code>spin_once()</code> 반복문은 타이머·구독 이벤트를 처리하면서 cnt 조건으로 원할 때 빠져나올 수 있기 때문입니다.</div>
+<div class="answer"><strong>2.</strong> 이전 실습에서 이미 turtle2가 있으면 응답이 turtle3이 될 수 있으므로, 실제 생성된 이름을 받아 <code>/&lt;name&gt;/teleport_absolute</code>처럼 네임스페이스를 동적으로 구성해야 하기 때문입니다.</div>
+<div class="answer"><strong>3.</strong> 마지막으로 보낸 속도 명령이 남아 계속 움직이는 것처럼 보일 수 있어, 모든 값이 0인 메시지로 명시적으로 정지시키기 위해서입니다.</div>
+<div class="answer"><strong>4.</strong> <code>self.cnt</code> 로 객체 변수에 저장합니다. global도 [0] 트릭도 필요 없습니다(18장).</div>
+<div class="answer"><strong>5.</strong> ① turtlesim 창이 살아 있는지 ② 서비스 이름(/spawn) 철자 ③ 모든 터미널의 ROS_DOMAIN_ID가 같은지 (+ ROS 환경 source 여부).</div>
+
+<!-- ================= B ================= -->
+<div class="chapter-head">
+  <span class="no">B</span>
+  <h2>부록 B. 명령어 치트시트</h2>
+  <p class="meta">터미널에 붙여 놓고 쓰는 한 장 요약</p>
+</div>
+<h3>B.1 리눅스 · 터미널</h3>
+<table>
+  <tr><th>명령</th><th>설명</th></tr>
+  <tr><td><code>ls / pwd / cd &lt;경로&gt;</code></td><td>목록 / 현재 경로 / 이동</td></tr>
+  <tr><td><code>cd .. / cd ../.. / cd ~</code></td><td>상위 / 두 단계 위 / 홈</td></tr>
+  <tr><td><code>mkdir &lt;이름&gt; / rm -r &lt;폴더&gt;</code></td><td>폴더 생성 / 삭제</td></tr>
+  <tr><td><code>clear / exit</code></td><td>화면 지움 / 터미널 종료</td></tr>
+  <tr><td><code>sudo apt update</code></td><td>저장소 목록 갱신</td></tr>
+  <tr><td><code>sudo apt upgrade</code></td><td>설치된 패키지 업그레이드</td></tr>
+  <tr><td><code>sudo apt install &lt;패키지&gt;</code></td><td>패키지 설치</td></tr>
+  <tr><td><code>sudo apt install ./파일.deb</code></td><td>로컬 .deb 설치 (<code>./</code> 필수)</td></tr>
+  <tr><td><code>source &lt;파일&gt;</code></td><td>설정을 현재 터미널에 적용</td></tr>
+  <tr><td><code>alias 이름='내용' / alias</code></td><td>별칭 만들기 / 목록 보기</td></tr>
+  <tr><td><code>echo "문장" / echo $변수</code></td><td>출력 / 환경 변수 값 확인</td></tr>
+  <tr><td><code>export 변수=값</code></td><td>환경 변수 설정</td></tr>
+  <tr><td><code>&lt;명령&gt; | grep &lt;단어&gt;</code></td><td>출력 중 특정 단어가 있는 줄만</td></tr>
+  <tr><td><code>wget &lt;URL&gt; / cat &lt;파일&gt;</code></td><td>파일 내려받기 / 내용 출력</td></tr>
+</table>
+<h3>B.2 ROS 2 기본</h3>
+<table>
+  <tr><th>목적</th><th>명령</th></tr>
+  <tr><td>환경 활성화</td><td><code>source /opt/ros/jazzy/setup.bash</code> (원본: <code>humble</code> alias)</td></tr>
+  <tr><td>설정 다시 읽기</td><td><code>source ~/.bashrc</code> (또는 sb)</td></tr>
+  <tr><td>도메인 확인</td><td><code>echo $ROS_DOMAIN_ID</code></td></tr>
+  <tr><td>노드 실행</td><td><code>ros2 run &lt;패키지&gt; &lt;노드&gt;</code></td></tr>
+  <tr><td>노드 목록 / 정보</td><td><code>ros2 node list</code> / <code>ros2 node info /&lt;노드&gt;</code></td></tr>
+  <tr><td>토픽</td><td><code>ros2 topic list [-t] [-v]</code>, <code>info</code>, <code>type</code>, <code>echo</code>, <code>pub</code></td></tr>
+  <tr><td>서비스</td><td><code>ros2 service list [-t]</code>, <code>type</code>, <code>call &lt;서비스&gt; &lt;타입&gt; "{데이터}"</code></td></tr>
+  <tr><td>액션</td><td><code>ros2 action list [-t]</code>, <code>send_goal [--feedback] &lt;액션&gt; &lt;타입&gt; "{데이터}"</code></td></tr>
+  <tr><td>데이터 구조</td><td><code>ros2 interface show &lt;타입&gt;</code></td></tr>
+  <tr><td>연결 그래프</td><td><code>rqt_graph</code> (또는 <code>ros2 node info</code>)</td></tr>
+  <tr><td>설치 확인</td><td><code>ros2 run demo_nodes_cpp talker</code> + <code>ros2 run demo_nodes_py listener</code></td></tr>
+</table>
+<div class="callout"><strong>공통 3단계 패턴</strong>
+<pre><code>1) ros2 &lt;topic|service|action&gt; list -t
+2) ros2 interface show &lt;타입&gt;
+3) ros2 &lt;topic pub|service call|action send_goal&gt; &lt;이름&gt; &lt;타입&gt; "&lt;데이터&gt;"</code></pre></div>
+<h3>B.3 turtlesim 한 장 요약</h3>
+<pre><code>ros2 run turtlesim turtlesim_node
+ros2 run turtlesim turtle_teleop_key    # 화살표=토픽, G-T=액션, F=취소
+
+ros2 service call /turtle1/teleport_absolute turtlesim/srv/TeleportAbsolute "{x: 2, y: 2, theta: 1.57}"
+ros2 service call /reset std_srvs/srv/Empty
+ros2 service call /spawn turtlesim/srv/Spawn "{x: 1, y: 1, theta: 0, name: ''}"
+
+ros2 topic echo /turtle1/pose
+ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0}, angular: {z: 1.8}}"
+ros2 topic pub --rate 10 /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0}, angular: {z: 1.0}}"
+
+ros2 action send_goal /turtle1/rotate_absolute turtlesim/action/RotateAbsolute "{theta: 3.14}"</code></pre>
+<table>
+  <tr><th>기호</th><th>값</th></tr>
+  <tr><td>초기 위치</td><td>약 (5.54, 5.54), theta = 0</td></tr>
+  <tr><td>각도 단위</td><td>라디안 — 90° ≈ 1.57, 180° ≈ 3.14, 360° ≈ 6.28</td></tr>
+  <tr><td>단위계</td><td>MKS (m, kg, s), 속도 m/s, 각속도 rad/s</td></tr>
+  <tr><td>Twist 2D 핵심 필드</td><td>linear.x (직진), angular.z (회전)</td></tr>
+  <tr><td>네임스페이스</td><td>/turtle1/..., /turtle2/...</td></tr>
+</table>
+<h3>B.4 rclpy 뼈대</h3>
+<pre><code>import rclpy as rp
+from turtlesim.msg import Pose
+from geometry_msgs.msg import Twist
+from turtlesim.srv import TeleportAbsolute, Spawn
+
+rp.init()                       # 프로세스당 1번만!
+node = rp.create_node('my_node')
+
+node.create_subscription(Pose, '/turtle1/pose', callback, 10)   # 구독
+pub = node.create_publisher(Twist, '/turtle1/cmd_vel', 10)      # 발행
+timer = node.create_timer(0.1, timer_callback)                  # 10 Hz
+cli = node.create_client(TeleportAbsolute, '/turtle1/teleport_absolute')
+
+req = TeleportAbsolute.Request()   # .srv 의 요청 영역
+req.x, req.y, req.theta = 9.0, 9.0, 3.14
+while not cli.wait_for_service(timeout_sec=1.0):
+    print('waiting...')
+future = cli.call_async(req)
+rp.spin_until_future_complete(node, future)
+print(future.result())
+
+rp.spin_once(node)   # 또는 rp.spin(node)
+node.destroy_node(); rp.shutdown()</code></pre>
+<table>
+  <tr><th>터미널 타입</th><th>Python import</th></tr>
+  <tr><td>turtlesim/msg/Pose</td><td><code>from turtlesim.msg import Pose</code></td></tr>
+  <tr><td>geometry_msgs/msg/Twist</td><td><code>from geometry_msgs.msg import Twist</code></td></tr>
+  <tr><td>turtlesim/srv/TeleportAbsolute</td><td><code>from turtlesim.srv import TeleportAbsolute</code></td></tr>
+  <tr><td>turtlesim/srv/Spawn</td><td><code>from turtlesim.srv import Spawn</code></td></tr>
+  <tr><td>turtlesim/action/RotateAbsolute</td><td><code>from turtlesim.action import RotateAbsolute</code></td></tr>
+</table>
+<h3>B.5 Jupyter · 편집기</h3>
+<table>
+  <tr><th>동작</th><th>단축키 / 명령</th></tr>
+  <tr><td>셀 실행</td><td>Shift + Enter</td></tr>
+  <tr><td>편집 ↔ 명령 모드</td><td>Enter / Esc</td></tr>
+  <tr><td>Markdown / Code 셀</td><td>M / Y (명령 모드)</td></tr>
+  <tr><td>도움말 / 자동 완성</td><td>Shift + Tab / . 뒤 Tab</td></tr>
+  <tr><td>커널 재시작</td><td>Kernel → Restart &amp; Clear Output</td></tr>
+  <tr><td>실행 중단</td><td>Kernel → Interrupt ([*] 일 때)</td></tr>
+  <tr><td>Jupyter 실행 / 종료</td><td>jupyter notebook / Ctrl + C</td></tr>
+  <tr><td>명령 팔레트</td><td>Ctrl + Shift + P (VS Code · Sublime 공통)</td></tr>
+  <tr><td>멀티 커서</td><td>Ctrl + D 반복 (Sublime)</td></tr>
+  <tr><td>저장</td><td>Ctrl + S (탭의 ● 사라졌는지 확인)</td></tr>
+</table>
+
+<!-- ================= C ================= -->
+<div class="chapter-head">
+  <span class="no">C</span>
+  <h2>부록 C. 문제 해결(FAQ)</h2>
+  <p class="meta">증상 → 원인 → 해결, 그리고 진단 순서</p>
+</div>
+<h3>C.1 증상별 표</h3>
+<table>
+  <tr><th>증상</th><th>원인 / 해결</th></tr>
+  <tr><td>ros2: command not found</td><td>ROS 환경을 안 불러옴 → <code>source /opt/ros/jazzy/setup.bash</code></td></tr>
+  <tr><td>import rclpy 실패</td><td>ROS 환경 source 전에 실행 → 다시 source 후 실행</td></tr>
+  <tr><td>노드·거북이가 여러 개 중복</td><td>ROS_DOMAIN_ID가 같거나 미설정 → 고유 번호, 철자, alias 포함 여부 확인</td></tr>
+  <tr><td>listener 숫자가 4, 100, 101처럼 튐</td><td>같은 네트워크의 다른 사람과 혼선 → 도메인 ID</td></tr>
+  <tr><td>.bashrc를 고쳤는데 반영 안 됨</td><td>저장했는지(●) 확인 → <code>source ~/.bashrc</code> 또는 터미널 재시작</td></tr>
+  <tr><td>지운 alias가 계속 남음</td><td>source로는 안 지워짐 → 터미널 껐다 켜기</td></tr>
+  <tr><td>echo $ROS_DOMAIN_ID가 빈 줄</td><td>환경 source 미실행 또는 변수명 오타(대문자·언더스코어)</td></tr>
+  <tr><td>sudo 암호 입력해도 아무것도 안 보임</td><td>정상. Ubuntu는 *를 표시하지 않음</td></tr>
+  <tr><td>Tab 눌러도 반응 없음</td><td>후보가 여러 개 → Tab 두 번, 글자 더 입력</td></tr>
+  <tr><td>Ctrl + V가 안 됨</td><td>터미널 붙여넣기는 Ctrl + Shift + V</td></tr>
+  <tr><td>화살표 키로 거북이가 안 움직임</td><td>turtle_teleop_key를 실행한 터미널을 클릭해 포커스</td></tr>
+  <tr><td>Qt 관련 경고</td><td>거북이 창이 떴다면 무시 가능</td></tr>
+  <tr><td>service not available 무한 대기</td><td>turtlesim(서버) 꺼짐 / 서비스명 오타 / 도메인 불일치</td></tr>
+  <tr><td>Waiting for an action server</td><td>액션 서버(=turtlesim) 미실행</td></tr>
+  <tr><td>rp.init() 두 번째 실행 에러</td><td>프로세스(또는 커널) 재시작</td></tr>
+  <tr><td>콜백·타이머를 고쳤는데 동작 그대로</td><td>이전 객체가 남음 → 재시작 후 처음부터</td></tr>
+  <tr><td>실행이 끝나지 않음 ([*])</td><td>spin() 실행 중 → Ctrl+C / Interrupt (KeyboardInterrupt는 정상)</td></tr>
+  <tr><td>topic echo에 아무것도 안 나옴</td><td>turtlesim 꺼짐 / 토픽명 오타 / 도메인 불일치</td></tr>
+  <tr><td>--once 후 거북이가 잠깐만 움직임</td><td>정상. 계속 보내려면 --rate 10 또는 타이머</td></tr>
+  <tr><td>발행 멈췄는데 계속 움직임</td><td>0 메시지(Twist()) 한 번 더 발행</td></tr>
+  <tr><td>Sublime 설치 중 Permission denied</td><td>명령 줄을 wget부터 /dev/null까지 전부 복사했는지 확인</td></tr>
+  <tr><td>apt update에서 특정 저장소 경고</td><td>/etc/apt/sources.list.d/의 해당 파일 삭제 후 재등록</td></tr>
+  <tr><td>설치 저장소 서명 오류</td><td>옛 curl + ros.key 방식 → 공식 문서의 ros2-apt-source .deb 방식 사용</td></tr>
+  <tr><td>NameError: pub is not defined</td><td>재시작 후 생성 셀을 다시 실행하지 않음</td></tr>
+  <tr><td>float32 필드 타입 오류</td><td>9 대신 9.0</td></tr>
+  <tr><td>ros2 run ... pose_listener 안 됨</td><td>단독 .py는 패키지가 아님 → <code>python3 pose_listener.py</code></td></tr>
+  <tr><td>VS Code 실행 결과가 예전 그대로</td><td>저장 안 함 → Ctrl + S</td></tr>
+  <tr><td>Ubuntu 업그레이드 안내가 뜸</td><td>무시. 버전 유지, 패키지만 apt upgrade</td></tr>
+  <tr><td>브라우저 :8080 접속 불가</td><td>WSL/스택 종료 → PowerShell에서 <code>wsl -d Ubuntu -- docker ps</code>로 상태 확인</td></tr>
+  <tr><td>Nav2 목표 실패 (ABORTED, error 203)</td><td>시작 위치가 지도 범위 밖 → 지도 안 빈 공간에서 스폰(<code>x_pose/y_pose</code>) + 초기 위치 일치</td></tr>
+</table>
+<h3>C.2 3분 진단 순서</h3>
+<pre><code>1) 터미널을 새로 연다 → ROS 환경 source → echo $ROS_DOMAIN_ID
+2) ros2 node list 로 대상 노드가 "하나만" 보이는지 확인
+3) (Jupyter라면) Kernel → Restart &amp; Clear Output → init 셀부터 재실행
+4) 편집기에서 고쳤다면 Ctrl + S (● 확인) → source ~/.bashrc
+5) 그래도 안 되면 모든 ROS 관련 터미널 종료 → 다시 켜기 (도메인 값 초기화)</code></pre>
+<div class="callout"><strong>90%는 이 세 가지입니다</strong> ① ROS 환경 source 안 함 ② 도메인 ID 불일치/중복 ③ (Jupyter) 커널 재시작 안 함. 에러 메시지가 길어도 먼저 이 셋부터 확인하면 대부분 3분 안에 풀립니다.</div>
+
+<!-- ================= D ================= -->
+<div class="chapter-head">
+  <span class="no">D</span>
+  <h2>부록 D. 용어집</h2>
+  <p class="meta">책 전체에 나온 말을 한곳에</p>
+</div>
+<table>
+  <tr><th>용어</th><th>설명</th></tr>
+  <tr><td>ROS 2</td><td>Robot Operating System 2. 로봇 소프트웨어 개발 프레임워크(OS 아님)</td></tr>
+  <tr><td>Humble / Jazzy</td><td>ROS 2 배포판 이름. Humble = Ubuntu 22.04, <strong>Jazzy = Ubuntu 24.04 (이 PC)</strong></td></tr>
+  <tr><td>LTS</td><td>Long Term Support. Ubuntu는 2년마다 4월에 LTS 출시</td></tr>
+  <tr><td>DDS</td><td>ROS 2가 채택한 통신 미들웨어. 중앙 서버 없이 노드를 자동 발견</td></tr>
+  <tr><td>ROS_DOMAIN_ID</td><td>같은 네트워크에서 ROS 2 장치 그룹을 분리하는 환경 변수(권장 0~101). UbeROS 스택 42 / 실습 77</td></tr>
+  <tr><td>Node</td><td>ROS에서 실행 가능한 최소 단위 = 실행 중인 프로그램 하나</td></tr>
+  <tr><td>Package</td><td>노드·메시지 정의 등을 묶어 둔 배포 단위</td></tr>
+  <tr><td>Topic</td><td>발행-구독 방식의 단방향 데이터 통로. 이름 + 메시지 타입으로 식별</td></tr>
+  <tr><td>Publisher / Subscriber</td><td>토픽 발행자 / 구독자</td></tr>
+  <tr><td>Service</td><td>요청-응답 방식의 1:1 통신. 짧고 즉시 끝나는 작업</td></tr>
+  <tr><td>Client / Server</td><td>서비스(액션)의 요청 측 / 제공·응답 측</td></tr>
+  <tr><td>Action</td><td>목표(Goal)-피드백(Feedback)-결과(Result)로 구성된, 오래 걸리는 작업용 통신</td></tr>
+  <tr><td>Message (.msg)</td><td>토픽에서 주고받는 데이터 정의</td></tr>
+  <tr><td>.srv / .action</td><td>서비스 / 액션 정의 파일. 구분자 <code>---</code> 1개 / 2개</td></tr>
+  <tr><td>ros2 interface show</td><td>타입의 필드 구조를 출력하는 명령</td></tr>
+  <tr><td>Namespace</td><td>이름 앞 접두어(/turtle1). 같은 기능을 로봇별로 구분</td></tr>
+  <tr><td>QoS depth</td><td>구독/발행 큐 크기. <code>create_subscription(..., 10)</code>의 10</td></tr>
+  <tr><td>cmd_vel</td><td>command velocity. 모바일 로봇의 속도 명령 토픽</td></tr>
+  <tr><td>Twist</td><td>선속도(linear) 3축 + 각속도(angular) 3축 메시지</td></tr>
+  <tr><td>pose</td><td>2D 위치 x, y와 방향 theta, 직선/각속도를 담은 turtlesim 메시지</td></tr>
+  <tr><td>MKS</td><td>미터·킬로그램·초 단위계. 각도는 라디안</td></tr>
+  <tr><td>라디안</td><td>180° = π ≈ 3.14. ROS 각도의 기본 단위</td></tr>
+  <tr><td>Hz</td><td>초당 반복 횟수. 0.1초 주기 = 10 Hz</td></tr>
+  <tr><td>rqt_graph</td><td>노드·토픽 연결을 그림으로 보여 주는 도구</td></tr>
+  <tr><td>setup.bash</td><td>/opt/ros/&lt;distro&gt;/ 안의 환경 설정 스크립트</td></tr>
+  <tr><td>source</td><td>스크립트의 설정을 현재 터미널에 불러오는 명령</td></tr>
+  <tr><td>.bashrc</td><td>새 터미널이 열릴 때 실행되는 bash 설정 파일 (숨김 파일)</td></tr>
+  <tr><td>alias</td><td>긴 명령을 짧은 이름으로 만든 별칭</td></tr>
+  <tr><td>환경 변수</td><td>셸이 기억하는 이름표. <code>export NAME=value</code>, <code>$NAME</code>으로 참조</td></tr>
+  <tr><td>파이프 |</td><td>앞 명령 출력을 뒤 명령으로 넘김</td></tr>
+  <tr><td>rclpy</td><td>ROS 2의 Python 클라이언트 라이브러리 (C++은 rclcpp)</td></tr>
+  <tr><td>rclpy.init() / create_node()</td><td>라이브러리 초기화 / 노드 인스턴스 생성</td></tr>
+  <tr><td>Callback</td><td>이벤트(토픽 수신, 타이머 만료 등) 때 ROS가 대신 호출하는 함수</td></tr>
+  <tr><td>spin</td><td>노드가 콜백을 처리하도록 실행하는 함수 (spin_once / spin)</td></tr>
+  <tr><td>future</td><td>비동기 호출의 결과가 나중에 담길 객체</td></tr>
+  <tr><td>wait_for_service</td><td>서비스 서버가 준비될 때까지 기다리는 메서드</td></tr>
+  <tr><td>Timer</td><td>지정 주기마다 콜백을 실행하는 기능 (create_timer)</td></tr>
+  <tr><td>인스턴스 / 인스턴스화</td><td>클래스로부터 만든 객체 / 그 과정 (<code>Twist()</code> 등)</td></tr>
+  <tr><td>클래스 / 메서드</td><td>상태와 기능을 묶은 설계도 / 클래스 안의 함수</td></tr>
+  <tr><td>__init__</td><td>객체 생성 시 자동 호출되는 초기화 함수(“던더 이닛”)</td></tr>
+  <tr><td>self</td><td>객체 자신을 가리키는 메서드의 첫 번째 인자</td></tr>
+  <tr><td>상속 / 오버라이딩</td><td>부모 멤버를 물려받기 / 같은 이름 함수를 재정의</td></tr>
+  <tr><td>super()</td><td>부모 클래스를 가리킴. <code>super().__init__(...)</code>로 부모 초기화 실행</td></tr>
+  <tr><td>__dict__</td><td>객체가 가진 변수들을 보여 주는 딕셔너리</td></tr>
+  <tr><td>QoS</td><td>Quality of Service. 전송 신뢰도·큐 정책 등 DDS 통신 품질 설정</td></tr>
+  <tr><td>URDF</td><td>로봇 구조를 XML로 모델링하는 형식</td></tr>
+  <tr><td>SLAM / Navigation</td><td>지도 작성·자율 주행을 담당하는 ROS 패키지 영역</td></tr>
+  <tr><td>colcon</td><td>ROS 2 패키지를 빌드하는 도구</td></tr>
+  <tr><td>워크스페이스</td><td>내 코드·패키지가 있는 작업 폴더</td></tr>
+  <tr><td>컨테이너</td><td>격리된 실행 환경 (Docker)</td></tr>
+</table>
+
+<!-- ================= E ================= -->
+<div class="chapter-head">
+  <span class="no">E</span>
+  <h2>부록 E. 원본 문서 분석 기록</h2>
+  <p class="meta">어떤 자료를 어떻게 읽고 무엇을 보강했는가</p>
+</div>
+<h3>E.1 원본의 성격</h3>
+<table>
+  <tr><th>구분</th><th>내용</th></tr>
+  <tr><td>원본(이 적응판의 입력)</td><td>ROS2_입문_실습해설서 PDF (136쪽, Humble 기준)</td></tr>
+  <tr><td>그 원본의 출처</td><td>강의 자막(약 4시간 50분)을 정리한 ROS2_입문_학습교재.md (1,666행 · 약 86KB)를 재구성한 문서</td></tr>
+  <tr><td>기준 환경</td><td>Ubuntu 22.04 / ROS 2 Humble / Python 3</td></tr>
+  <tr><td>흐름</td><td>과정 소개 → Ubuntu → 터미널 → 개발 도구 → ROS 설치 → .bashrc/alias → 도메인 → turtlesim(노드·서비스·토픽·액션) → rclpy → Python 클래스</td></tr>
+</table>
+<h3>E.2 원본이 이미 처리해 둔 세 가지</h3>
+<ol>
+  <li><strong>STT 자막 보정</strong> — 용어가 많이 깨져 있어 문맥으로 복원.</li>
+  <li><strong>중복 수록 병합</strong> — 약 4시간 50분 지점부터 같은 강의가 한 번 더 반복. 한 번만 정리하고 깨진 부분은 교차 확인.</li>
+  <li><strong>【보충】 표시</strong> — 화면으로만 보여 준 코드·명령은 자막에 없어 공식 사양으로 보충한 뒤 표시.</li>
+</ol>
+<h3>E.3 STT 용어 보정표 (원본 0.3절)</h3>
+<table>
+  <tr><th>자막 표기</th><th>올바른 표기</th><th>비고</th></tr>
+  <tr><td>루스트, 로스트(명령), 로스2</td><td>ROS 2 / ros2</td><td>명령 맥락에서는 ros2</td></tr>
+  <tr><td>험불, 홈불</td><td>Humble (Hawksbill)</td><td>강사가 만든 alias 이름이기도 함</td></tr>
+  <tr><td>터뜰심, 터틀심, 터뜨림</td><td>turtlesim</td><td>ROS 입문용 거북이 시뮬레이터</td></tr>
+  <tr><td>오분투, 우분투, 우분2</td><td>Ubuntu</td><td></td></tr>
+  <tr><td>BACRC, 배시RC</td><td>.bashrc</td><td>홈 폴더의 숨김 파일</td></tr>
+  <tr><td>얼라이어스, ELLIAS</td><td>alias</td><td></td></tr>
+  <tr><td>슈두, 슈드</td><td>sudo</td><td></td></tr>
+  <tr><td>OPT</td><td>/opt</td><td>소프트웨어 설치 경로</td></tr>
+  <tr><td>셋업 점 배시</td><td>setup.bash</td><td></td></tr>
+  <tr><td>로스 도메인 ID</td><td>ROS_DOMAIN_ID</td><td>환경 변수</td></tr>
+  <tr><td>RQT 그래프</td><td>rqt_graph</td><td></td></tr>
+  <tr><td>텔레포트 앱솔루트</td><td>teleport_absolute</td><td>서비스 이름</td></tr>
+  <tr><td>로테이트 앱솔루트</td><td>rotate_absolute</td><td>액션 이름</td></tr>
+  <tr><td>텔레오프 키보드</td><td>turtle_teleop_key</td><td></td></tr>
+  <tr><td>크리에이트 서브스크립션 등</td><td>create_subscription 등</td><td>rclpy API</td></tr>
+  <tr><td>드로우 사인, 사이누소이드</td><td>DrawSign, DrawSinusoid</td><td>클래스 예제 이름</td></tr>
+  <tr><td>던디 이닛</td><td>__init__</td><td>언더스코어 2개</td></tr>
+  <tr><td>파이썬 버전 "3.11"</td><td>Ubuntu 22.04 기본은 3.10 (UbeROS는 3.12)</td><td>python3 --version으로 확인</td></tr>
+</table>
+<h3>E.4 【보충】 항목이 붙은 내용들</h3>
+<table>
+  <tr><th>내용</th><th>이 책의 위치</th></tr>
+  <tr><td>ROS_DOMAIN_ID 안전 범위 0~101</td><td>7장</td></tr>
+  <tr><td>turtlesim 별도 설치 명령</td><td>8장</td></tr>
+  <tr><td>RotateAbsolute의 delta / remaining 필드</td><td>11장</td></tr>
+  <tr><td>send_goal --feedback 옵션</td><td>11장</td></tr>
+  <tr><td>QoS depth 10</td><td>14장</td></tr>
+  <tr><td>float32 필드에 실수 대입</td><td>16장</td></tr>
+  <tr><td>클래스형 노드 예제, destroy_node() / shutdown()</td><td>17장</td></tr>
+</table>
+<h3>E.5 원본 영상 시간 지도 (복습용)</h3>
+<p>시간은 SRT 첫 번째 사본 기준의 대략적인 위치입니다. 두 번째 사본은 약 4시간 50분을 더하면 됩니다.</p>
+<table>
+  <tr><th>시간</th><th>주제</th><th>이 책</th></tr>
+  <tr><td>0:00</td><td>과정 소개, 목표, 커리큘럼</td><td>1장</td></tr>
+  <tr><td>0:05</td><td>환경 설정 소개, Ubuntu, ISO · USB</td><td>2·3장</td></tr>
+  <tr><td>0:15</td><td>멀티 부팅 (Rufus, 파티션, BIOS, 설치)</td><td>3장</td></tr>
+  <tr><td>0:25</td><td>한글 입력기 / 터미널 / Terminator</td><td>3·4장</td></tr>
+  <tr><td>0:30</td><td>터미널 명령어, Tab</td><td>4장</td></tr>
+  <tr><td>0:41</td><td>Chrome 설치, 기본 브라우저</td><td>5장</td></tr>
+  <tr><td>0:45</td><td>Python 가상 환경, pip</td><td>5장</td></tr>
+  <tr><td>0:50</td><td>Jupyter, Markdown</td><td>5장</td></tr>
+  <tr><td>0:58</td><td>VS Code</td><td>5장</td></tr>
+  <tr><td>1:05</td><td>Sublime Text</td><td>5장</td></tr>
+  <tr><td>1:14</td><td>ROS 2 Humble 설치, talker/listener, rqt_graph</td><td>6장</td></tr>
+  <tr><td>1:28</td><td>.bashrc, alias</td><td>7장</td></tr>
+  <tr><td>1:49</td><td>ROS 도메인 ID</td><td>7장</td></tr>
+  <tr><td>1:53</td><td>turtlesim, 노드</td><td>8장</td></tr>
+  <tr><td>2:04</td><td>서비스 (타입, call, spawn, namespace)</td><td>9장</td></tr>
+  <tr><td>2:30</td><td>토픽 (pose, cmd_vel, pub)</td><td>10장</td></tr>
+  <tr><td>2:52</td><td>액션 (teleop, rotate_absolute)</td><td>11장</td></tr>
+  <tr><td>3:00</td><td>Python 구독자</td><td>14장</td></tr>
+  <tr><td>3:19</td><td>Python 발행자, 타이머</td><td>15장</td></tr>
+  <tr><td>3:25</td><td>Python 서비스 클라이언트, 공식 문서</td><td>16·17장</td></tr>
+  <tr><td>3:50</td><td>사인 함수, 함수화</td><td>18장</td></tr>
+  <tr><td>4:10</td><td>클래스 기본, self</td><td>18장</td></tr>
+  <tr><td>4:25</td><td>상속, 오버라이딩, super()</td><td>18장</td></tr>
+</table>
+<h3>E.6 UbeROS 적응판 작업 기록</h3>
+<table>
+  <tr><th>항목</th><th>내용</th></tr>
+  <tr><td>입력</td><td>136쪽 Humble 기준 PDF</td></tr>
+  <tr><td>적응 방식</td><td>원본의 모든 장·절·표·실습·확인 문제·요약을 유지하고, 설치·터미널·도구 절차만 UbeROS(Jazzy, 브라우저 Terminal, Code Editor) 절차로 교체. 「원본」/「적응」 배지로 구분</td></tr>
+  <tr><td>Part 분할</td><td>I(읽는 법·1~2장) · II(3~7장) · III(8~12장) · IV(13~17장) · V(18~19장) · 부록 A~F</td></tr>
+  <tr><td>실제 검증 반영</td><td>turtlesim WSLg 실행, 19장 미션 코드 실행(수정판), STEP 6/7(AMCL/Nav2) 검증, ros2_control/EKF 결과는 연계 문서 참고</td></tr>
+  <tr><td>출력</td><td>각 Part HTML + PDF (Edge 인쇄, 한글 폰트 임베드)</td></tr>
+</table>
+
+<!-- ================= F ================= -->
+<div class="chapter-head">
+  <span class="no">F</span>
+  <h2>부록 F. 다음 학습 단계와 자기 점검</h2>
+  <p class="meta">여기서 끝이 아니라 출발선이라는 확인 · 약 20분 · 1~19장 완주</p>
+</div>
+<h3>F.1 강사가 안내한 이후 과정</h3>
+<pre><code>Part 1 (지금 이 책)     기초 · 노드/토픽/서비스/액션
+Part 2                 패키지 만들기 · 메시지 정의 · 빌드 · 배포
+Part 3                 로봇 만들기 · URDF · SLAM · Navigation</code></pre>
+<p><strong>최종 목표:</strong> 남이 만든 패키지를 쓰는 데 그치지 않고, 내 고민을 코드와 패키지로 만드는 힘.</p>
+<ol>
+  <li><strong>Part 2 — 패키지 만들기.</strong> 직접 메시지를 정의하고, 정의한 메시지로 토픽·서비스 코드를 작성합니다. <code>colcon build</code>, <code>setup.py</code>, 커스텀 <code>.msg/.srv</code>, 서비스 서버 구현, <code>ros2 run</code>으로 내 노드 실행이 포함됩니다.</li>
+  <li><strong>Part 3 — URDF와 모바일 로봇.</strong> URDF로 모바일 로봇을 모델링하고 SLAM과 Navigation 패키지를 직접 구성합니다.</li>
+  <li><strong>최종 목표.</strong> 실제 로봇이 있을 때 스스로 ROS 패키지를 구현하고 필요한 기능(차선 인식, 내비게이션 개선, 모니터링 GUI)을 만들어 내는 능력.</li>
+</ol>
+<div class="callout"><strong>i 2026년 이후에 공부한다면</strong> Humble 지원 종료(2027년 5월) 이후에는 Ubuntu 24.04 + Jazzy(2029년 5월까지) 또는 26.04 + Lyrical(2031년 5월까지)로 넘어가는 것이 일반적입니다. <strong>이 PC는 이미 Jazzy입니다.</strong></div>
+
+<h3>F.2 자기 점검 체크리스트</h3>
+<p>외우지 않고 할 수 있는지가 기준입니다.</p>
+<table>
+  <tr><th>#</th><th>점검 항목</th><th>확인</th></tr>
+  <tr><td>1</td><td>공식 설치 문서를 보며 ROS 2 환경을 다시 설명할 수 있다</td><td>☐</td></tr>
+  <tr><td>2</td><td>새 터미널에서 ROS 환경을 source 하고 도메인을 확인한다</td><td>☐</td></tr>
+  <tr><td>3</td><td><code>ros2 interface show</code>로 낯선 타입의 구조를 읽을 수 있다</td><td>☐</td></tr>
+  <tr><td>4</td><td><code>topic pub / service call / action send_goal</code>을 치트시트 없이 칠 수 있다</td><td>☐</td></tr>
+  <tr><td>5</td><td><code>--once</code>와 <code>--rate</code>의 차이, Ctrl + C로 멈추는 법을 안다</td><td>☐</td></tr>
+  <tr><td>6</td><td>Twist에서 2D에 필요한 두 필드를 말할 수 있다</td><td>☐</td></tr>
+  <tr><td>7</td><td>구독자·발행자·서비스 클라이언트를 각각 20줄 이내로 짤 수 있다</td><td>☐</td></tr>
+  <tr><td>8</td><td><code>spin_once / spin / spin_until_future_complete</code>의 쓰임을 구분한다</td><td>☐</td></tr>
+  <tr><td>9</td><td>막혔을 때 “재시작 → 환경 source → 도메인 확인” 순서를 떠올린다</td><td>☐</td></tr>
+  <tr><td>10</td><td><code>class X(Node)</code> 와 <code>super().__init__('이름')</code> 을 읽고 설명할 수 있다</td><td>☐</td></tr>
+  <tr><td>11</td><td>거북이를 0 메시지로 안전하게 정지시킬 수 있다</td><td>☐</td></tr>
+  <tr><td>12</td><td>19장 미션을 코드를 보지 않고 다시 설계할 수 있다</td><td>☐</td></tr>
+</table>
+<p>8개 이상 체크되면 다음 단계(패키지 만들기)로 가도 좋습니다. 5개 이하라면 8~16장 실습을 한 번 더 돌되, 이번에는 명령을 복사하지 않고 쳐 보세요.</p>
+
+<h3>F.3 학습 일지 마무리 템플릿</h3>
+<table>
+  <tr><th>항목</th><th>기록</th></tr>
+  <tr><td>완주 기간</td><td>____일 (시작 ____ / 종료 ____ )</td></tr>
+  <tr><td>가장 오래 막힌 지점</td><td></td></tr>
+  <tr><td>해결 방법</td><td></td></tr>
+  <tr><td>가장 이해가 잘 된 장</td><td></td></tr>
+  <tr><td>다시 해 보고 싶은 실습</td><td></td></tr>
+  <tr><td>내 ROS_DOMAIN_ID</td><td></td></tr>
+  <tr><td>다음에 만들고 싶은 ROS 패키지</td><td></td></tr>
+</table>
+
+<div class="callout ok"><strong>UbeROS에서 다음 단계</strong> 이 책을 마쳤다면:
+<ul>
+  <li><strong>SLAM Lab</strong>으로 실제 로봇 매핑/평가 실습 (ATE/RPE, bag 재평가)</li>
+  <li><strong>AMR 풀스택 프로젝트 가이드</strong> (ros2_control → EKF → AMCL → Nav2 → 벤치마크)</li>
+  <li><strong>rbot 참고 AMR 가이드</strong> + 해설서로 AMR 참조 스택 따라잡기</li>
+</ul>
+</div>
+
+<h2>수고하셨습니다</h2>
+<pre><code>◆
+
+수고하셨습니다
+
+거북이를 움직이는 데 성공했다면, 여러분은 이미 ROS 2의 핵심 네 가지
+노드, 토픽, 서비스, 액션을 모두 손으로 만져 본 것입니다.
+이제 남은 일은 같은 구조를 내 패키지로 옮겨 만드는 일뿐입니다.
+
+"환경 설정이 제일 어렵고, 이후로는 코딩 난이도가 점점 내려갑니다."
+
+다음 단계 → 패키지 만들기 · 메시지 정의 · URDF · SLAM · Navigation</code></pre>
+
+<footer>
+원본 「ROS2_입문_실습해설서」 기반 UbeROS 적응판 · 부록 A~F · 2026-12-14<br>
+전체 시리즈: Part I (읽는 법·1~2장) · II (3~7장) · III (8~12장) · IV (13~17장) · V (18~19장) · 부록 A~F
+</footer>
+
+</body>
+</html>

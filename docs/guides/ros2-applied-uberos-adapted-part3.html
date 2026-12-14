@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 응용 실습·해설서 — UbeROS 적응판 (Part III)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:6rem 0 5rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .toc { border:1px solid var(--line); border-radius:8px; padding:.7rem 1.2rem; page-break-after:always; }
+  .toc ol { font-size:9.6pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 응용 · Part III</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">멀티 토픽과 나만의 서비스 <strong>UbeROS 적응판</strong></p>
+  <p style="margin-top:2rem">원본 「ROS2_응용_실습해설서」를 <strong>현재 이 PC의 UbeROS 환경</strong>(Ubuntu 24.04 WSL2 · ROS 2 Jazzy · 브라우저 UI)에 맞게 수정한 판. 원본의 설명·실습·확인 문제·요약은 유지하고, 설치·경로·도구 절차 등 환경 종속 부분만 UbeROS 절차로 바꾼다.</p>
+  <p style="font-size:9pt">기준 환경: UbeROS (Docker Compose) · ROS 2 Jazzy Jalisco · turtlesim · rclpy · Python 3.12 · 컨테이너 <code>uberos-ros-1</code> · 워크스페이스 <code>/ros_ws</code>(호스트 <code>~/uberos-workspace/src</code>)</p>
+  <p style="font-size:9pt">원본 기준: Ubuntu 22.04 LTS · ROS 2 Humble · Python 3.10 · 워크스페이스 <code>~/ros2_study</code></p>
+  
+  <p style="font-size:9pt">Part III (6~8장) · 2026-12-14</p>
+</div>
+<div class="toc">
+  <strong>이 적응판에 대하여</strong>
+  <p>원본은 15장(0장 안내 포함) + 부록 A~F, 총 67쪽입니다. 이 적응판은 <strong>원본의 모든 장·실습·확인 문제를 유지</strong>하되 환경 종속 부분만 UbeROS(Jazzy, 브라우저 Terminal/Code Editor, 컨테이너 <code>/ros_ws</code>)에 맞게 바꿉니다. 분량이 크므로 Part 단위로 제공합니다. 각 장 앞의 <span class="tag adapt">적응</span> 상자가 바뀐 부분이고, 필요하면 <span class="tag orig">원본</span> 배지로 원본 유지 구간을 표시합니다.</p>
+  <ol><li>Part I — 읽는 법 · 1~2장</li>
+<li>Part II — 3~5장: 구독·발행·커스텀 메시지</li>
+<li>Part III (이 문서) — 6장 한 노드에서 여러 토픽 · 7장 나만의 서비스 정의와 서버 · 8장 원형 배치 실습</li>
+<li>Part IV — 9~11장: 액션 · 파라미터 · 로그</li>
+<li>Part V — 12~15장: rqt · rosbag · launch · 총정리</li>
+<li>부록 — A~F</li></ol>
+</div>
+<div class="chapter-head"><span class="no">6</span><h2 id="한-노드에서-여러-토픽-다루기-구독-2개-발행-1개">6. 한 노드에서 여러 토픽 다루기 (구독 2개 + 발행 1개)</h2></div>
+<div class="callout "><strong><span class="tag adapt">적응</span> UbeROS</strong> 다른 패키지의 메시지를 import하므로 노드 패키지 <code>package.xml</code>에 <code>&lt;depend&gt;my_first_package_msgs&lt;/depend&gt;</code>(또는 exec_depend)를 넣어 빌드 순서를 명시하세요. <code>rqt_graph</code>가 없으면 <code>ros2 topic list -t</code>와 <code>ros2 topic echo /cmd_and_pose</code>로 대체 확인합니다.</div>
+
+<p>초보자가 자주 묻는 질문: <strong>“한 노드가 토픽을 여러 개 구독하고 발행도 할 수 있나요?”</strong> → <strong>가능합니다.</strong></p>
+<h3 id="구독자-하나에-내-메시지-사용하기">6.1 구독자 하나에 내 메시지 사용하기</h3>
+<p><strong>1단계 — 틀만 잡기</strong> (<code>turtle_cmd_and_pose.py</code>)</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rclpy <span class="im">as</span> rp</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rclpy.node <span class="im">import</span> Node</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> turtlesim.msg <span class="im">import</span> Pose</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> CmdAndPose(Node):</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(<span class="st">&#39;turtle_cmd_pose&#39;</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.sub_pose <span class="op">=</span> <span class="va">self</span>.create_subscription(Pose, <span class="st">&#39;/turtle1/pose&#39;</span>, <span class="va">self</span>.callback_pose, <span class="dv">10</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> callback_pose(<span class="va">self</span>, msg):</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(msg)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main(args<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    rp.init(args<span class="op">=</span>args)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    node <span class="op">=</span> CmdAndPose()</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    rp.spin(node)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    node.destroy_node()</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    rp.shutdown()</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&#39;__main__&#39;</span>:</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div>
+<p>강사는 <strong>“한 줄 추가하고 확인, 한 줄 추가하고 확인”</strong> 하는 방식을 권합니다. 처음부터 길게 짜지 말고 이처럼 단계적으로 진행하세요. <code>setup.py</code>에도 <code>'turtle_cmd_and_pose = my_first_package.turtle_cmd_and_pose:main',</code> 등록.</p>
+<h3 id="내가-만든-메시지-가져다-쓰기">6.2 내가 만든 메시지 가져다 쓰기</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> my_first_package_msgs.msg <span class="im">import</span> CmdAndPoseVel     <span class="co"># 패키지이름.msg 에서 클래스 import</span></span></code></pre></div>
+<ul>
+<li><code>from &lt;패키지&gt;.msg import &lt;메시지 이름&gt;</code> 형식입니다. 터미널의 <code>my_first_package_msgs/msg/CmdAndPoseVel</code>이 이렇게 바뀝니다.</li>
+<li>다른 패키지의 인터페이스를 쓰므로 <code>my_first_package/package.xml</code>에 <strong><code>&lt;depend&gt;my_first_package_msgs&lt;/depend&gt;</code></strong> 를 추가해 빌드 순서와 의존성을 명시합니다. <strong>【보충】</strong></li>
+</ul>
+<p><code>__init__</code>에서 메시지 객체를 하나 만들어 두고, 콜백에서 <strong>받은 값을 복사</strong>해서 저장합니다.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> CmdAndPose(Node):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(<span class="st">&#39;turtle_cmd_pose&#39;</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.cmd_pose <span class="op">=</span> CmdAndPoseVel()                         <span class="co"># 내 메시지 객체</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.sub_pose <span class="op">=</span> <span class="va">self</span>.create_subscription(Pose, <span class="st">&#39;/turtle1/pose&#39;</span>, <span class="va">self</span>.callback_pose, <span class="dv">10</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> callback_pose(<span class="va">self</span>, msg):</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.cmd_pose.pos_x <span class="op">=</span> msg.x</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.cmd_pose.pos_y <span class="op">=</span> msg.y</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.cmd_pose.linear_vel <span class="op">=</span> msg.linear_velocity</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.cmd_pose.angular_vel <span class="op">=</span> msg.angular_velocity</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="va">self</span>.cmd_pose)</span></code></pre></div>
+<ul>
+<li>출력 형태가 <code>pose</code>와 비슷하지만 <strong>필드 이름이 내가 정의한 이름</strong>으로 나옵니다.</li>
+<li>실제로는 이렇게 받은 데이터를 <strong>가공/알고리즘 처리 → 결과를 새 토픽으로 발행</strong>합니다. 예제에서는 복사 후 출력만 합니다.</li>
+</ul>
+<h3 id="두-번째-구독-추가-cmd_vel">6.3 두 번째 구독 추가 (<code>cmd_vel</code>)</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> geometry_msgs.msg <span class="im">import</span> Twist</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># __init__ 에 추가</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.sub_cmd <span class="op">=</span> <span class="va">self</span>.create_subscription(Twist, <span class="st">&#39;/turtle1/cmd_vel&#39;</span>, <span class="va">self</span>.callback_cmd, <span class="dv">10</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> callback_cmd(<span class="va">self</span>, msg):</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.cmd_pose.cmd_vel_linear <span class="op">=</span> msg.linear.x</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.cmd_pose.cmd_vel_angular <span class="op">=</span> msg.angular.z</span></code></pre></div>
+<ul>
+<li>구독이 둘이므로 <strong>콜백도 둘</strong>이고, 서로의 <code>msg</code>는 <strong>서로 다른 토픽의 데이터</strong>입니다.</li>
+<li>실행: turtlesim → <strong><code>my_publisher</code></strong>(원을 그리며 <code>cmd_vel</code> 발행) → <code>turtle_cmd_and_pose</code>. 출력에서 <code>cmd_vel_*</code>는 명령 값, <code>pos_*</code>·<code>*_vel</code>은 현재 상태로, 거북이가 돌면서 위치 값이 바뀝니다.</li>
+<li><code>ros2 topic list</code>에서 <code>/turtle1/cmd_vel</code>, <code>/turtle1/pose</code> 두 토픽이 <strong>구독</strong> 대상으로 보입니다.</li>
+</ul>
+<h3 id="발행-추가-내-메시지를-새-토픽으로">6.4 발행 추가 (내 메시지를 새 토픽으로)</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># __init__ 에 추가</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.publisher <span class="op">=</span> <span class="va">self</span>.create_publisher(CmdAndPoseVel, <span class="st">&#39;/cmd_and_pose&#39;</span>, <span class="dv">10</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.timer <span class="op">=</span> <span class="va">self</span>.create_timer(<span class="fl">1.0</span>, <span class="va">self</span>.timer_callback)       <span class="co"># 1초마다</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> timer_callback(<span class="va">self</span>):</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.publisher.publish(<span class="va">self</span>.cmd_pose)</span></code></pre></div>
+<ul>
+<li>구독 2개 + 발행 1개 → <strong>총 3개 토픽을 한 노드에서</strong> 다룹니다.</li>
+<li>확인:</li>
+</ul>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> topic echo /cmd_and_pose          <span class="co"># 내가 정의한 6개 필드가 1초마다 출력</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">rqt_graph</span>                              <span class="co"># my_publisher → turtlesim → turtle_cmd_pose → /cmd_and_pose</span></span></code></pre></div>
+<ul>
+<li>발행만 하는 토픽은 듣는 노드가 없어서 <code>rqt_graph</code>에서 <strong>기본 설정으로는 숨겨져</strong> 보이지 않을 수 있습니다. 필터 옵션(Hide)을 바꿔서 보세요.</li>
+</ul>
+<h3 id="확인-문제-6장">6.5 확인 문제 (6장)</h3>
+<ol type="1">
+<li>내가 정의한 메시지 <code>CmdAndPoseVel</code>을 Python 코드에서 쓰려면 어떤 import 문을 쓰는가?</li>
+<li>한 노드가 구독 2개, 발행 1개를 가질 때 콜백 함수는 몇 개 필요한가?</li>
+<li>“한 줄 추가하고 확인”하는 방식이 권장되는 이유는?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">7</span><h2 id="나만의-서비스-정의-srv와-서비스-서버">7. 나만의 서비스 정의 (srv)와 서비스 서버</h2></div>
+<div class="callout "><strong><span class="tag adapt">적응</span> UbeROS</strong> 서비스 서버/클라이언트 실습은 입문편 Part III에서 검증한 turtlesim 서비스를 그대로 재사용합니다(같은 도메인 77). 서버 콜백 안에서 클라이언트를 호출할 때는 응답을 기다리지 않는 <code>call_async</code> 방식이 안전합니다(원문 주의 유지).</div>
+
+<h3 id="서비스-정의-파일">7.1 서비스 정의 파일</h3>
+<p><code>my_first_package_msgs</code> 안에 <code>srv</code> 폴더를 만들고 정의합니다.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /ros_ws/src/my_first_package_msgs</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> srv</span></code></pre></div>
+<p><code>srv/MultiSpawn.srv</code></p>
+<pre><code>int64 num
+---
+float64[] x
+float64[] y
+float64[] theta</code></pre>
+<ul>
+<li><strong><code>---</code>(하이픈 3개)</strong> 가 <strong>구분자</strong>: <strong>위는 요청(Request), 아래는 응답(Response)</strong>. (입문편 7.3의 <code>TeleportAbsolute.srv</code>와 같은 구조)</li>
+<li>요청: 정수 <code>num</code> 하나 → “거북이를 몇 마리 만들까?”</li>
+<li>응답: <code>float64[]</code>(대괄호 = <strong>배열</strong>)로 각 거북이의 x, y, theta 목록을 돌려줌.</li>
+<li>배열이 낯설면 “숫자 여러 개를 묶은 리스트”로 이해하면 됩니다.</li>
+</ul>
+<h3 id="cmakelists.txt-수정-빌드-확인">7.2 <code>CMakeLists.txt</code> 수정 → 빌드 → 확인</h3>
+<p><code>rosidl_generate_interfaces</code>에 <strong>srv 파일을 추가</strong>합니다.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rosidl_generate_interfaces</span>(<span class="dv">${PROJECT_NAME}</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;msg/CmdAndPoseVel.msg&quot;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;srv/MultiSpawn.srv&quot;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /ros_ws <span class="kw">&amp;&amp;</span> <span class="ex">colcon</span> build <span class="at">--packages-select</span> my_first_package_msgs <span class="kw">&amp;&amp;</span> <span class="bu">source</span> /ros_ws/install/setup.bash</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> interface show my_first_package_msgs/srv/MultiSpawn</span></code></pre></div>
+<blockquote>
+<p><strong>강의 중 실수 사례.</strong> <code>srv</code> 폴더와 정의 파일은 만들었는데 <code>CMakeLists.txt</code>에 파일을 <strong>등록하지 않아서</strong> Tab 완성에 <code>srv</code>가 안 나오고 <code>interface show</code>가 실패했습니다. 파일을 추가할 때마다 등록 여부를 확인하세요. 같은 이름의 목록이 <strong>한 줄처럼 보이지만 두 줄</strong>로 표시되는 경우(화면 폭 때문)도 있어 복사할 때 주의합니다.</p>
+</blockquote>
+<h3 id="서비스-서버-만들기-가장-단순한-틀">7.3 서비스 서버 만들기 — 가장 단순한 틀</h3>
+<p><code>my_service_server.py</code></p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rclpy <span class="im">as</span> rp</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rclpy.node <span class="im">import</span> Node</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> my_first_package_msgs.srv <span class="im">import</span> MultiSpawn</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> MultiSpawning(Node):</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(<span class="st">&#39;multi_spawn&#39;</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.server <span class="op">=</span> <span class="va">self</span>.create_service(MultiSpawn, <span class="st">&#39;multi_spawn&#39;</span>, <span class="va">self</span>.callback_service)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> callback_service(<span class="va">self</span>, request, response):</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">&#39;request:&#39;</span>, request)                  <span class="co"># 요청 데이터 확인</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>        response.x <span class="op">=</span> [<span class="fl">1.0</span>, <span class="fl">2.0</span>, <span class="fl">3.0</span>]</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>        response.y <span class="op">=</span> [<span class="fl">10.0</span>, <span class="fl">20.0</span>, <span class="fl">30.0</span>]</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>        response.theta <span class="op">=</span> [<span class="fl">100.0</span>, <span class="fl">200.0</span>, <span class="fl">300.0</span>]</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> response                              <span class="co"># 반드시 response 를 return</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main(args<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    rp.init(args<span class="op">=</span>args)</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>    node <span class="op">=</span> MultiSpawning()</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    rp.spin(node)</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    rp.shutdown()</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&#39;__main__&#39;</span>:</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>요소</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>create_service(타입, 서비스이름, 콜백)</code></td>
+<td><strong>서비스 서버를 만드는 명령</strong>. 입문편의 <code>create_client</code>의 짝</td>
+</tr>
+<tr class="even">
+<td>콜백 <code>(self, request, response)</code></td>
+<td>클라이언트가 요청하면 실행. <strong>요청 데이터와 응답 객체</strong>를 받음</td>
+</tr>
+<tr class="odd">
+<td><code>return response</code></td>
+<td>응답을 채워서 돌려줌</td>
+</tr>
+</tbody>
+</table>
+<p><code>setup.py</code>에 <code>'my_service_server = my_first_package.my_service_server:main',</code> 등록 후 빌드.</p>
+<p><strong>테스트</strong></p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run my_first_package my_service_server          <span class="co"># 터미널 1</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> service list <span class="at">-t</span>                                 <span class="co"># /multi_spawn [my_first_package_msgs/srv/MultiSpawn]</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> service call /multi_spawn my_first_package_msgs/srv/MultiSpawn <span class="st">&quot;{num: 3}&quot;</span></span></code></pre></div>
+<ul>
+<li><strong>YAML 데이터 형식:</strong> <code>num: 3</code> 처럼 <strong>콜론 오른쪽에 반드시 공백</strong>, 콜론 왼쪽은 붙여서 씁니다.</li>
+<li>클라이언트 쪽에는 서버가 채운 응답 배열이, <strong>서버 터미널에는 <code>print</code>한 요청 내용</strong>이 나타납니다.</li>
+</ul>
+<h3 id="서비스-서버-안에서-클라이언트-호출하기">7.4 서비스 서버 안에서 클라이언트 호출하기</h3>
+<p>서비스 서버가 <strong>다른 서비스(클라이언트)를 호출</strong>하는 것도 가능합니다. 먼저 turtlesim의 <code>teleport_absolute</code>를 호출해 봅니다.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> turtlesim.srv <span class="im">import</span> TeleportAbsolute</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co"># __init__ 안에 추가</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.teleport <span class="op">=</span> <span class="va">self</span>.create_client(TeleportAbsolute, <span class="st">&#39;/turtle1/teleport_absolute&#39;</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.req_teleport <span class="op">=</span> TeleportAbsolute.Request()</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 콜백 안에 추가</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.req_teleport.x <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.req_teleport.y <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.teleport.call_async(<span class="va">self</span>.req_teleport)       <span class="co"># 응답을 기다리지 않고 호출</span></span></code></pre></div>
+<ul>
+<li>터미널에서 <code>multi_spawn</code>을 호출하면 서버 콜백이 실행되며 거북이가 순간이동합니다. 이 코드의 목적은 <strong>“서비스 서버 안에서 서비스 클라이언트를 호출할 수 있다”</strong> 를 확인하는 것입니다.</li>
+</ul>
+<h3 id="확인-문제-7장">7.5 확인 문제 (7장)</h3>
+<ol type="1">
+<li><code>.srv</code> 파일의 <code>---</code>는 무엇을 구분하는가?</li>
+<li><code>float64[]</code>는 무엇을 의미하는가?</li>
+<li>서비스 서버를 만드는 함수와 그 콜백의 인자는?</li>
+<li><code>ros2 service call</code>로 정수 3을 보낼 때 YAML 형식은?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">8</span><h2 id="실습-거북이를-원형으로-배치하는-서비스-알고리즘-흉내">8. 실습: 거북이를 원형으로 배치하는 서비스 (알고리즘 흉내)</h2></div>
+<div class="callout "><strong><span class="tag adapt">적응</span> UbeROS</strong> 원형 배치 수학은 원본 그대로입니다. Jupyter로 먼저 계산을 검증한 뒤 패키지 노드로 옮기는 흐름을 UbeROS Code Editor + 컨테이너 실행으로 진행하세요.</div>
+
+<h3 id="문제-정의">8.1 문제 정의</h3>
+<blockquote>
+<p><code>multi_spawn</code> 서비스에 <code>num: N</code>을 주면 <strong>N마리의 거북이를 원 둘레에 같은 간격으로</strong> 생성한다.</p>
+</blockquote>
+<p>강사는 이 문제를 통해 <strong>“코드를 치기 전에 어떻게 풀지 먼저 고민하는 단계”</strong> 를 연습시키려 합니다. turtlesim의 <code>/spawn</code> 서비스에는 거북이의 <strong>(x, y, theta)</strong> 를 줘야 하므로, N만으로 이 값을 <strong>계산</strong>해야 합니다.</p>
+<h3 id="수학-삼각-함수">8.2 수학 (삼각 함수)</h3>
+<ul>
+<li>한 바퀴는 2π(라디안)이므로 거북이 한 마리당 각도 간격 <code>gap_theta = 2π / N</code></li>
+<li>i번째 거북이의 각도: <code>theta_i = gap_theta × i</code> (i = 0, 1, …, N-1)</li>
+<li>반지름 R인 원 위의 좌표 (x, y):</li>
+</ul>
+<pre><code>x = R · cos(theta_i)
+y = R · sin(theta_i)</code></pre>
+<p>(직각삼각형에서 cos = 밑변/빗변, sin = 높이/빗변이므로, 빗변이 R이면 밑변 = R·cos, 높이 = R·sin)</p>
+<h3 id="jupyter로-먼저-시험-강사-권장-이런-고민에는-jupyter가-좋다">8.3 Jupyter로 먼저 시험 (강사 권장: “이런 고민에는 Jupyter가 좋다”)</h3>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> calc_position(n, r):</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    gap_theta <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">/</span> n</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    theta <span class="op">=</span> [gap_theta <span class="op">*</span> i <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n)]</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> [r <span class="op">*</span> np.cos(t) <span class="cf">for</span> t <span class="kw">in</span> theta]</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> [r <span class="op">*</span> np.sin(t) <span class="cf">for</span> t <span class="kw">in</span> theta]</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x, y, theta</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> draw_position(x, y):</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    plt.figure(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">6</span>))</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    plt.scatter(x, y)</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    plt.gca().set_aspect(<span class="st">&#39;equal&#39;</span>)          <span class="co"># 가로세로 비율 1:1 (원이 타원으로 보이는 착시 방지)</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    plt.grid()</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    plt.show()</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>x, y, theta <span class="op">=</span> calc_position(<span class="dv">4</span>, <span class="dv">3</span>)</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>draw_position(x, y)</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>x, y, theta <span class="op">=</span> calc_position(<span class="dv">15</span>, <span class="dv">3</span>)</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>draw_position(x, y)</span></code></pre></div>
+<ul>
+<li>라디안 ↔︎ 도 변환 (눈으로 확인할 때): <code>도 = 라디안 × 180 / π</code>. (예: N=3이면 120°, 240°)</li>
+<li>Matplotlib은 기본적으로 가로/세로 눈금 비율이 1:1이 아니라 원이 찌그러져 보이므로 <strong><code>set_aspect('equal')</code></strong> 로 비율을 맞춥니다.</li>
+</ul>
+<h3 id="ros-코드에-적용">8.4 ROS 코드에 적용</h3>
+<p><strong>주의해야 할 점</strong></p>
+<ul>
+<li>turtlesim의 판 한가운데는 <strong>(0, 0)이 아니라 약 (5.544, 5.544)</strong> 입니다. 계산한 (x, y)를 이 값만큼 <strong>평행 이동</strong>해야 합니다. 강사는 이를 <code>center_x</code>, <code>center_y</code> 변수로 처리합니다.</li>
+<li>turtlesim의 <strong><code>/spawn</code> 서비스는 다소 느립니다</strong>(여러 마리를 연속 생성하는 용도로 설계되지 않음). 호출 사이에 <code>time.sleep(0.1)</code> 정도 쉬어 줍니다.</li>
+<li>반올림은 하지 않습니다. 그래서 거북이 위치가 약간 삐뚤어 보일 수 있습니다(소수점 오차).</li>
+</ul>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rclpy <span class="im">as</span> rp</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rclpy.node <span class="im">import</span> Node</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> my_first_package_msgs.srv <span class="im">import</span> MultiSpawn</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> turtlesim.srv <span class="im">import</span> Spawn</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> MultiSpawning(Node):</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(<span class="st">&#39;multi_spawn&#39;</span>)</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.server <span class="op">=</span> <span class="va">self</span>.create_service(MultiSpawn, <span class="st">&#39;multi_spawn&#39;</span>, <span class="va">self</span>.callback_service)</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.spawn <span class="op">=</span> <span class="va">self</span>.create_client(Spawn, <span class="st">&#39;/spawn&#39;</span>)</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.req_spawn <span class="op">=</span> Spawn.Request()</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.center_x <span class="op">=</span> <span class="fl">5.544445</span>          <span class="co"># turtlesim 판의 중앙</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.center_y <span class="op">=</span> <span class="fl">5.544445</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> calc_position(<span class="va">self</span>, n, r):</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>        gap_theta <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">/</span> n</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>        theta <span class="op">=</span> [gap_theta <span class="op">*</span> i <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n)]</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> [r <span class="op">*</span> np.cos(t) <span class="cf">for</span> t <span class="kw">in</span> theta]</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>        y <span class="op">=</span> [r <span class="op">*</span> np.sin(t) <span class="cf">for</span> t <span class="kw">in</span> theta]</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> x, y, theta</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> callback_service(<span class="va">self</span>, request, response):</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>        x, y, theta <span class="op">=</span> <span class="va">self</span>.calc_position(request.num, <span class="dv">3</span>)       <span class="co"># 반지름 3 고정</span></span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> n <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(theta)):</span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.req_spawn.x <span class="op">=</span> x[n] <span class="op">+</span> <span class="va">self</span>.center_x</span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.req_spawn.y <span class="op">=</span> y[n] <span class="op">+</span> <span class="va">self</span>.center_y</span>
+<span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.req_spawn.theta <span class="op">=</span> theta[n]</span>
+<span id="cb16-31"><a href="#cb16-31" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.spawn.call_async(<span class="va">self</span>.req_spawn)</span>
+<span id="cb16-32"><a href="#cb16-32" aria-hidden="true" tabindex="-1"></a>            time.sleep(<span class="fl">0.1</span>)</span>
+<span id="cb16-33"><a href="#cb16-33" aria-hidden="true" tabindex="-1"></a>        response.x <span class="op">=</span> x</span>
+<span id="cb16-34"><a href="#cb16-34" aria-hidden="true" tabindex="-1"></a>        response.y <span class="op">=</span> y</span>
+<span id="cb16-35"><a href="#cb16-35" aria-hidden="true" tabindex="-1"></a>        response.theta <span class="op">=</span> theta</span>
+<span id="cb16-36"><a href="#cb16-36" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> response</span>
+<span id="cb16-37"><a href="#cb16-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-38"><a href="#cb16-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-39"><a href="#cb16-39" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main(args<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb16-40"><a href="#cb16-40" aria-hidden="true" tabindex="-1"></a>    rp.init(args<span class="op">=</span>args)</span>
+<span id="cb16-41"><a href="#cb16-41" aria-hidden="true" tabindex="-1"></a>    node <span class="op">=</span> MultiSpawning()</span>
+<span id="cb16-42"><a href="#cb16-42" aria-hidden="true" tabindex="-1"></a>    rp.spin(node)</span>
+<span id="cb16-43"><a href="#cb16-43" aria-hidden="true" tabindex="-1"></a>    rp.shutdown()</span>
+<span id="cb16-44"><a href="#cb16-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-45"><a href="#cb16-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-46"><a href="#cb16-46" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&#39;__main__&#39;</span>:</span>
+<span id="cb16-47"><a href="#cb16-47" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div>
+<p><strong>실행</strong></p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run turtlesim turtlesim_node</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run my_first_package my_service_server</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> service call /multi_spawn my_first_package_msgs/srv/MultiSpawn <span class="st">&quot;{num: 9}&quot;</span></span></code></pre></div>
+<ul>
+<li>9마리가 원형으로 나타납니다. 재미삼아 <code>num: 360</code>으로 하면 거북이 군단이 생깁니다. (강의에서 <code>time.sleep</code>을 0.1초 근처로 줄여 보며 시연)</li>
+<li>이 예제의 목적은 거북이 배치 자체보다 <strong>서비스 서버 구조 + 서비스 서버 안의 클라이언트 + 알고리즘 구현 과정</strong>을 익히는 것입니다.</li>
+</ul>
+<h3 id="확인-문제-8장">8.5 확인 문제 (8장)</h3>
+<ol type="1">
+<li>N마리를 원형 등간격으로 배치할 때 각도 간격과 좌표 공식은?</li>
+<li>거북이 좌표에 <code>center_x</code>, <code>center_y</code>를 더하는 이유는?</li>
+<li><code>/spawn</code>을 연속 호출할 때 <code>time.sleep()</code>을 넣는 이유는?</li>
+<li>알고리즘을 시험할 때 Jupyter가 편리한 이유는?</li>
+</ol>
+<hr />
+
+<footer>원본 「ROS2_응용_실습해설서」 기반 UbeROS 적응판 · Part III (6~8장) · 2026-12-14<br>전체 시리즈: Part I (읽는 법·1~2장) · II (3~5장) · III (6~8장) · IV (9~11장) · V (12~15장) · 부록 A~F</footer>
+</body>
+</html>

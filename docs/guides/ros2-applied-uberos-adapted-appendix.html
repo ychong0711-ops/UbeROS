@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 응용 실습·해설서 — UbeROS 적응판 (부록 A~F)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:6rem 0 5rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .toc { border:1px solid var(--line); border-radius:8px; padding:.7rem 1.2rem; page-break-after:always; }
+  .toc ol { font-size:9.6pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 응용 · 부록</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">치트시트 · FAQ · 정답 · 용어집 <strong>UbeROS 적응판</strong></p>
+  <p style="margin-top:2rem">원본 「ROS2_응용_실습해설서」를 <strong>현재 이 PC의 UbeROS 환경</strong>(Ubuntu 24.04 WSL2 · ROS 2 Jazzy · 브라우저 UI)에 맞게 수정한 판. 원본의 설명·실습·확인 문제·요약은 유지하고, 설치·경로·도구 절차 등 환경 종속 부분만 UbeROS 절차로 바꾼다.</p>
+  <p style="font-size:9pt">기준 환경: UbeROS (Docker Compose) · ROS 2 Jazzy Jalisco · turtlesim · rclpy · Python 3.12 · 컨테이너 <code>uberos-ros-1</code> · 워크스페이스 <code>/ros_ws</code>(호스트 <code>~/uberos-workspace/src</code>)</p>
+  <p style="font-size:9pt">원본 기준: Ubuntu 22.04 LTS · ROS 2 Humble · Python 3.10 · 워크스페이스 <code>~/ros2_study</code></p>
+  
+  <p style="font-size:9pt">부록 A~F · 2026-12-14</p>
+</div>
+<div class="toc">
+  <strong>이 적응판에 대하여</strong>
+  <p>원본은 15장(0장 안내 포함) + 부록 A~F, 총 67쪽입니다. 이 적응판은 <strong>원본의 모든 장·실습·확인 문제를 유지</strong>하되 환경 종속 부분만 UbeROS(Jazzy, 브라우저 Terminal/Code Editor, 컨테이너 <code>/ros_ws</code>)에 맞게 바꿉니다. 분량이 크므로 Part 단위로 제공합니다. 각 장 앞의 <span class="tag adapt">적응</span> 상자가 바뀐 부분이고, 필요하면 <span class="tag orig">원본</span> 배지로 원본 유지 구간을 표시합니다.</p>
+  <ol><li>Part I — 읽는 법 · 1~2장</li>
+<li>Part II — 3~5장</li>
+<li>Part III — 6~8장</li>
+<li>Part IV — 9~11장</li>
+<li>Part V — 12~15장</li>
+<li>부록 (이 문서) — A 명령어 치트시트 · B 문제 해결 · C 확인 문제 정답 · D 용어집 · E 원본 영상 시간 지도(+적응판 작업 기록) · F 다음 단계</li></ol>
+</div>
+<h1 id="부록">부록</h1>
+<div class="chapter-head"><span class="no">부록</span><h2 id="부록-a.-명령어-치트시트">부록 A. 명령어 치트시트</h2></div>
+
+<h3 id="a.1-워크스페이스패키지">A.1 워크스페이스·패키지</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /ros_ws/src</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /ros_ws <span class="kw">&amp;&amp;</span> <span class="ex">colcon</span> build [--packages-select <span class="op">&lt;</span>패키지<span class="op">&gt;</span>]</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> /ros_ws/install/setup.bash                                                <span class="co"># 환경 읽기 (alias)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> pkg create <span class="at">--build-type</span> ament_python <span class="at">--node-name</span> <span class="op">&lt;</span>노드<span class="op">&gt;</span> <span class="op">&lt;</span>패키지<span class="op">&gt;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> pkg create <span class="at">--build-type</span> ament_cmake <span class="op">&lt;</span>패키지<span class="op">&gt;</span>_msgs</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> pkg list <span class="kw">|</span> <span class="fu">grep</span> <span class="op">&lt;</span>단어<span class="op">&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> rm <span class="at">-r</span> build install log                              <span class="co"># 꼬였을 때 (워크스페이스에서)</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">tree</span>                                                      <span class="co"># 폴더 구조</span></span></code></pre></div>
+<h3 id="a.2-인터페이스">A.2 인터페이스</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> interface show <span class="op">&lt;</span>패키지<span class="op">&gt;</span>/msg/<span class="op">&lt;</span>이름<span class="op">&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> interface show <span class="op">&lt;</span>패키지<span class="op">&gt;</span>/srv/<span class="op">&lt;</span>이름<span class="op">&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> interface show <span class="op">&lt;</span>패키지<span class="op">&gt;</span>/action/<span class="op">&lt;</span>이름<span class="op">&gt;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> service call <span class="op">&lt;</span>서비스<span class="op">&gt;</span> <span class="op">&lt;</span>타입<span class="op">&gt;</span> <span class="st">&quot;{num: 3}&quot;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> action send_goal <span class="pp">[--</span><span class="ss">feedback</span><span class="pp">]</span> <span class="op">&lt;</span>액션<span class="op">&gt;</span> <span class="op">&lt;</span>타입<span class="op">&gt;</span> <span class="st">&quot;{...}&quot;</span></span></code></pre></div>
+<h3 id="a.3-파라미터-로그-bag-launch">A.3 파라미터 · 로그 · bag · launch</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> param list <span class="kw">|</span> <span class="ex">get</span> <span class="op">&lt;</span>노드<span class="op">&gt;</span> <span class="op">&lt;</span>이름<span class="op">&gt;</span> <span class="kw">|</span> <span class="bu">set</span> <span class="op">&lt;</span>노드<span class="op">&gt;</span> <span class="op">&lt;</span>이름<span class="op">&gt;</span> <span class="op">&lt;</span>값<span class="op">&gt;</span> <span class="kw">|</span> <span class="ex">dump</span> <span class="op">&lt;</span>노드<span class="op">&gt;</span> <span class="op">&gt;</span> a.yaml <span class="kw">|</span> <span class="ex">load</span> <span class="op">&lt;</span>노드<span class="op">&gt;</span> a.yaml</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">rqt</span>        <span class="co"># Plugins: Logging/Console, Visualization/Plot, Topics/*, Services/Service Caller, Configuration/Dynamic Reconfigure</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> bag record <span class="at">-o</span> <span class="op">&lt;</span>폴더<span class="op">&gt;</span> -a      <span class="co"># Ctrl+C 로 종료</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> bag play <span class="op">&lt;</span>폴더<span class="op">&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> launch <span class="op">&lt;</span>패키지<span class="op">&gt;</span> <span class="op">&lt;</span>파일.launch.py <span class="kw">|</span> <span class="ex">파일.launch.xml</span><span class="op">&gt;</span></span></code></pre></div>
+<h3 id="a.4-코드-스니펫-모음">A.4 코드 스니펫 모음</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 노드 클래스 뼈대</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> MyNode(Node):</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(<span class="st">&#39;node_name&#39;</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 구독 / 발행 / 타이머</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.create_subscription(MsgType, <span class="st">&#39;/topic&#39;</span>, <span class="va">self</span>.callback, <span class="dv">10</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.pub <span class="op">=</span> <span class="va">self</span>.create_publisher(MsgType, <span class="st">&#39;/topic&#39;</span>, <span class="dv">10</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.create_timer(<span class="fl">0.5</span>, <span class="va">self</span>.timer_callback)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 서비스 서버 / 클라이언트</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.create_service(SrvType, <span class="st">&#39;name&#39;</span>, <span class="va">self</span>.cb)          <span class="co"># cb(self, request, response) → return response</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.cli <span class="op">=</span> <span class="va">self</span>.create_client(SrvType, <span class="st">&#39;name&#39;</span>)<span class="op">;</span> <span class="va">self</span>.cli.call_async(req)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="co"># 액션 서버</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>ActionServer(<span class="va">self</span>, ActType, <span class="st">&#39;name&#39;</span>, <span class="va">self</span>.execute_callback)   <span class="co"># goal_handle.publish_feedback / succeed → return Result()</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 파라미터 / 로그</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.declare_parameter(<span class="st">&#39;p&#39;</span>, <span class="fl">0.5</span>)<span class="op">;</span> <span class="va">self</span>.get_parameter(<span class="st">&#39;p&#39;</span>).value</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.add_on_set_parameters_callback(<span class="va">self</span>.cb)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.get_logger().info(<span class="st">&#39;...&#39;</span>)</span></code></pre></div>
+<div class="chapter-head"><span class="no">부록</span><h2 id="부록-b.-문제-해결faq">부록 B. 문제 해결(FAQ)</h2></div>
+<div class="callout warn"><strong><span class="tag adapt">적응</span> UbeROS</strong> <strong>UbeROS 추가 증상:</strong> ① <code>ros2: command not found</code> — <code>docker exec</code> 셸은 자동 source되지 않으므로 <code>source /opt/ros/jazzy/setup.bash</code>를 먼저 실행합니다. ② <code>rqt: command not found</code> — rqt 미설치(위 11·12장 적응 참조). ③ 노드는 보이는데 turtlesim과 안 통함 — 도메인 42(스택)와 77(실습) 혼선. ④ <code>ros2 run</code>이 패키지를 못 찾음 — <code>source /ros_ws/install/setup.bash</code> 누락 또는 빌드 실패. ⑤ <code>Interface 'x' not found</code> — interface 패키지 빌드 후 install source 필요.</div>
+
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>증상</th>
+<th>원인 / 해결</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>colcon build</code> 후에도 <code>ros2 run</code>이 패키지를 못 찾음</td>
+<td>워크스페이스 환경을 안 읽음 → <code>ros2study</code> (= <code>install/local_setup.bash</code>)</td>
+</tr>
+<tr class="even">
+<td>Tab 완성에 내 노드가 안 나옴</td>
+<td><code>setup.py</code> 등록(콤마), 저장, <strong>빌드</strong>, <strong>환경 재읽기</strong>, 이름 일치 확인</td>
+</tr>
+<tr class="odd">
+<td>빌드 에러: 괄호/문법</td>
+<td><code>setup.py</code> 리스트에서 <strong>콤마 누락</strong>이 가장 흔함</td>
+</tr>
+<tr class="even">
+<td>이름을 바꿨더니 이상하게 동작</td>
+<td>빌드 정보가 꼬임 → <code>build install log</code> 삭제 후 재빌드</td>
+</tr>
+<tr class="odd">
+<td><code>SetuptoolsDeprecationWarning</code></td>
+<td>무시 가능. 보기 싫으면 <code>setuptools==58.2.0</code></td>
+</tr>
+<tr class="even">
+<td>인터페이스 <code>interface show</code>가 안 나옴</td>
+<td><code>CMakeLists.txt</code>의 파일 등록/경로, <code>package.xml</code> 3줄(액션은 <code>action_msgs</code>), 빌드 후 환경 재읽기</td>
+</tr>
+<tr class="odd">
+<td>서비스 호출 YAML 오류</td>
+<td><code>키: 값</code>에서 <strong>콜론 뒤에 공백</strong>, 전체를 따옴표로 감쌈</td>
+</tr>
+<tr class="even">
+<td>액션 결과 <code>AttributeError</code></td>
+<td><strong>정의 파일의 필드 이름</strong>과 코드의 이름이 다름</td>
+</tr>
+<tr class="odd">
+<td>액션 실행 중 구독 콜백이 안 돎</td>
+<td><code>MultiThreadedExecutor</code> + 노드 분리</td>
+</tr>
+<tr class="even">
+<td>파라미터를 <code>set</code> 해도 코드 값이 안 바뀜</td>
+<td><code>add_on_set_parameters_callback</code> 필요, 변수에 <code>self.</code> 사용</td>
+</tr>
+<tr class="odd">
+<td>launch가 파일을 못 찾음</td>
+<td><code>setup.py</code>의 <code>data_files</code>에 glob 등록 후 <strong>빌드</strong></td>
+</tr>
+<tr class="even">
+<td>네임스페이스를 줬더니 거북이가 안 움직임</td>
+<td>토픽 이름에 네임스페이스가 붙음 → 발행 토픽 이름도 수정</td>
+</tr>
+<tr class="odd">
+<td>들여쓰기 오류(IndentationError)</td>
+<td>탭/스페이스 혼용 → <strong>스페이스로 통일</strong></td>
+</tr>
+<tr class="even">
+<td><code>rqt_graph</code>에 발행만 하는 토픽이 안 보임</td>
+<td>Hide/필터 옵션 확인</td>
+</tr>
+</tbody>
+</table>
+<div class="chapter-head"><span class="no">부록</span><h2 id="부록-c.-확인-문제-정답">부록 C. 확인 문제 정답</h2></div>
+
+<p><strong>1장</strong> 1) <code>src</code>(소스), <code>build</code>(중간 산출물), <code>install</code>(결과물·환경 파일), <code>log</code>(빌드 로그) 2) 중간 경로가 없으면 함께 만든다 3) 워크스페이스 최상위 4) 워크스페이스의 <code>install/local_setup.bash</code>를 source 하지 않았음</p>
+<p><strong>2장</strong> 1) <code>ament_python</code>, <code>ament_cmake</code> 2) <code>my_first_package/my_first_package/</code> (안쪽 폴더) 3) 무시 가능, 필요하면 setuptools 버전을 낮춤 4) <code>build</code>, <code>install</code>, <code>log</code></p>
+<p><strong>3장</strong> 1) 파일을 직접 실행할 때(<code>ros2 run</code>은 entry point로 <code>main()</code>을 바로 호출) 2) 실행이름 = 패키지.파일명:함수 3) 인스턴스 메서드이므로 객체 자신(<code>self</code>)의 함수를 가리켜야 해서 4) 앞 항목 끝의 <strong>콤마</strong>와 저장 여부</p>
+<p><strong>4장</strong> 1) 일정 주기로 반복 발행하기 위해 2) 2번 3) <code>/turtle1/cmd_vel</code>, <code>geometry_msgs/Twist</code>, <code>linear.x=2.0, angular.z=2.0</code>을 0.5초마다</p>
+<p><strong>5장</strong> 1) <code>ament_python</code>에는 인터페이스 생성 기능이 없어서 2) 사용처를 이름으로 알 수 있고, 원격 PC는 <code>_msgs</code>만 빌드하면 됨 3) CMake: <code>rosidl_generate_interfaces</code>에 파일 경로 등록 / package.xml: 3줄 추가 4) <code>ros2 interface show &lt;패키지&gt;/msg/&lt;이름&gt;</code></p>
+<p><strong>6장</strong> 1) <code>from my_first_package_msgs.msg import CmdAndPoseVel</code> 2) 3개(구독 콜백 2 + 타이머 콜백 1) 3) 어디서 문제가 생겼는지 바로 알 수 있어서</p>
+<p><strong>7장</strong> 1) 요청과 응답 영역 2) 실수(64비트) 배열 3) <code>create_service</code>, <code>(self, request, response)</code> 4) <code>"{num: 3}"</code></p>
+<p><strong>8장</strong> 1) 간격 <code>2π/N</code>, <code>x=R cosθ</code>, <code>y=R sinθ</code> 2) 판의 중앙이 (0,0)이 아니라 약 (5.54, 5.54)라서 3) <code>/spawn</code>이 느려서 4) 코드 몇 줄과 그래프를 바로 확인할 수 있어서</p>
+<p><strong>9장</strong> 1) Goal/Result/Feedback, 구분자 2개 2) <code>goal_handle.publish_feedback()</code>, <code>--feedback</code> 옵션 3) 노드 분리, <code>MultiThreadedExecutor</code> 4) 서버가 계속 살아 있어 이전 값이 다음 목표에 영향을 주기 때문 5) 센서·모터 정밀도 한계로 딱 맞출 수 없어서</p>
+<p><strong>10장</strong> 1) <code>&gt; 파일명</code> 리다이렉션 2) 코드 변수로 쓸 수 없음(<code>.value</code>로 값 사용) 3) <code>add_on_set_parameters_callback</code> 4) <code>ParameterDescriptor</code>에 <code>FloatingPointRange</code>(범위, step) 지정</p>
+<p><strong>11장</strong> 1) 레벨·타임스탬프·기록·필터 2) 문제는 아니지만 알아야 할 상황 3) <code>self.get_logger().info(...)</code></p>
+<p><strong>12~13장</strong> 1) Plot 2) 갱신이 느려서 3) 저장을 완료시키기 위해 4) 속도 명령이라 시작 위치가 다르면 도착 위치도 달라서</p>
+<p><strong>14장</strong> 1) 여러 노드 한 번에 실행, 파라미터·네임스페이스 지정 2) <code>generate_launch_description()</code>, <code>LaunchDescription</code> 3) <code>setup.py</code> 등록과 빌드 4) <code>/turtlesim/turtle1/cmd_vel</code>로 바뀌므로 <code>my_publisher</code>의 토픽 이름 수정</p>
+<div class="chapter-head"><span class="no">부록</span><h2 id="부록-d.-용어집">부록 D. 용어집</h2></div>
+
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Workspace</td>
+<td>코드를 작성·빌드하는 작업 공간 (<code>src</code>, <code>build</code>, <code>install</code>, <code>log</code>)</td>
+</tr>
+<tr class="even">
+<td><code>colcon</code></td>
+<td>ROS 2 빌드 도구</td>
+</tr>
+<tr class="odd">
+<td><code>ament_python</code> / <code>ament_cmake</code></td>
+<td>패키지 빌드 타입. 인터페이스 생성은 <code>ament_cmake</code></td>
+</tr>
+<tr class="even">
+<td><code>entry_points</code></td>
+<td><code>ros2 run</code>으로 실행할 함수를 <code>setup.py</code>에 등록</td>
+</tr>
+<tr class="odd">
+<td>Interface</td>
+<td>msg / srv / action 정의의 총칭</td>
+</tr>
+<tr class="even">
+<td>Executor</td>
+<td>노드의 콜백을 실행하는 주체. <code>MultiThreadedExecutor</code>는 여러 스레드로 실행</td>
+</tr>
+<tr class="odd">
+<td>Goal handle</td>
+<td>액션 서버가 받은 목표를 다루는 객체 (<code>request</code>, <code>succeed</code>, <code>publish_feedback</code>)</td>
+</tr>
+<tr class="even">
+<td>Parameter</td>
+<td>노드 외부에서 조회·변경 가능한 설정 값</td>
+</tr>
+<tr class="odd">
+<td>YAML</td>
+<td>파라미터 등 설정을 저장하는 텍스트 형식</td>
+</tr>
+<tr class="even">
+<td>Dynamic Reconfigure</td>
+<td>rqt에서 파라미터를 실시간 변경하는 도구</td>
+</tr>
+<tr class="odd">
+<td>Log level</td>
+<td>DEBUG/INFO/WARN/ERROR/FATAL</td>
+</tr>
+<tr class="even">
+<td>rosbag</td>
+<td>토픽 기록/재생 도구 (<code>ros2 bag</code>)</td>
+</tr>
+<tr class="odd">
+<td>Launch file</td>
+<td>여러 노드를 한 번에 실행하도록 기술한 파일 (<code>.launch.py</code>, <code>.launch.xml</code>)</td>
+</tr>
+<tr class="even">
+<td>Namespace</td>
+<td>노드·토픽 이름 앞에 붙는 접두어</td>
+</tr>
+</tbody>
+</table>
+<div class="chapter-head"><span class="no">부록</span><h2 id="부록-e.-원본-영상-시간-지도-복습용">부록 E. 원본 영상 시간 지도 (복습용)</h2></div>
+
+<blockquote>
+<p>시간은 SRT <strong>첫 번째 사본</strong> 기준(대략). 두 번째 사본은 약 5시간 35분을 더한 값입니다.</p>
+</blockquote>
+<table>
+<thead>
+<tr class="header">
+<th>시간</th>
+<th>주제</th>
+<th>본 교재</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0:00</td>
+<td>오프닝, 과정 로드맵 (입문→응용→심화→실제 로봇)</td>
+<td>0장</td>
+</tr>
+<tr class="even">
+<td>0:05</td>
+<td>개발 도구, 워크스페이스, <code>colcon</code>, 패키지 생성</td>
+<td>1~2장</td>
+</tr>
+<tr class="odd">
+<td>0:15</td>
+<td>빌드·환경 읽기·alias, 첫 실행</td>
+<td>1~2장</td>
+</tr>
+<tr class="even">
+<td>0:40</td>
+<td>구독자 노드, <code>setup.py</code>, 꼬인 빌드</td>
+<td>3장</td>
+</tr>
+<tr class="odd">
+<td>0:55</td>
+<td>발행자 노드, 타이머</td>
+<td>4장</td>
+</tr>
+<tr class="even">
+<td>1:05</td>
+<td>메시지 정의 패키지, <code>CMakeLists</code>, <code>package.xml</code></td>
+<td>5장</td>
+</tr>
+<tr class="odd">
+<td>1:25</td>
+<td>한 노드에서 구독 2 + 발행 1</td>
+<td>6장</td>
+</tr>
+<tr class="even">
+<td>1:55</td>
+<td>서비스 정의</td>
+<td>7장</td>
+</tr>
+<tr class="odd">
+<td>2:05</td>
+<td>서비스 서버</td>
+<td>7장</td>
+</tr>
+<tr class="even">
+<td>2:20</td>
+<td>원형 거북이 배치 (알고리즘, Jupyter)</td>
+<td>8장</td>
+</tr>
+<tr class="odd">
+<td>2:55</td>
+<td>액션 정의</td>
+<td>9장</td>
+</tr>
+<tr class="even">
+<td>3:10</td>
+<td>액션 서버 틀, 피드백</td>
+<td>9장</td>
+</tr>
+<tr class="odd">
+<td>3:25</td>
+<td>멀티스레드</td>
+<td>9장</td>
+</tr>
+<tr class="even">
+<td>3:35</td>
+<td>지정 거리 액션 서버 완성</td>
+<td>9장</td>
+</tr>
+<tr class="odd">
+<td>4:00</td>
+<td>파라미터(터미널, YAML)</td>
+<td>10장</td>
+</tr>
+<tr class="even">
+<td>4:15</td>
+<td>파라미터(코드, 콜백)</td>
+<td>10장</td>
+</tr>
+<tr class="odd">
+<td>4:25</td>
+<td>Dynamic Reconfigure</td>
+<td>10장</td>
+</tr>
+<tr class="even">
+<td>4:30</td>
+<td>로그</td>
+<td>11장</td>
+</tr>
+<tr class="odd">
+<td>4:55</td>
+<td>rqt(Plot, Monitor, Publisher, Service Caller)</td>
+<td>12장</td>
+</tr>
+<tr class="even">
+<td>5:05</td>
+<td>rosbag</td>
+<td>13장</td>
+</tr>
+<tr class="odd">
+<td>5:12</td>
+<td>슬라이드 바 파라미터</td>
+<td>10장</td>
+</tr>
+<tr class="even">
+<td>5:17</td>
+<td>launch (py, 파라미터)</td>
+<td>14장</td>
+</tr>
+<tr class="odd">
+<td>5:35</td>
+<td>launch (xml), 응용편 마무리</td>
+<td>14장</td>
+</tr>
+</tbody>
+</table>
+<div class="chapter-head"><span class="no">부록</span><h2 id="부록-f.-다음-단계-심화편-예고">부록 F. 다음 단계 — 심화편 예고</h2></div>
+
+<p>강사가 마지막에 안내한 심화편의 방향입니다.</p>
+<ol type="1">
+<li><strong>URDF</strong>로 <strong>모바일 로봇을 직접 모델링</strong>하고 <strong>Gazebo(강의 표기 “가제부”)</strong> 시뮬레이터에서 구동</li>
+<li><strong>SLAM / Navigation</strong> 패키지 구성</li>
+<li><strong>OpenCV</strong> (정확한 배치는 강사도 고민 중이라고 언급)</li>
+<li><strong>실제 로봇</strong>: LiDAR + Raspberry Pi를 사용해 <strong>저렴하게 로봇을 만드는 방법</strong>, 실제 주행·SLAM·내비게이션, 나만의 ROS 패키지</li>
+</ol>
+<blockquote>
+<p><strong>다음 단계 점검:</strong> (1) 새 패키지를 만들고 노드 3종(구독/발행/타이머)을 <strong>참고 없이</strong> 작성·실행할 수 있는가? (2) msg/srv/action을 정의해 <code>interface show</code>까지 확인할 수 있는가? (3) 서비스·액션 서버의 콜백 구조를 설명할 수 있는가? (4) 파라미터·로그·launch를 사용해 <strong>여러 노드를 한 번에 구성</strong>할 수 있는가?</p>
+</blockquote>
+
+<div class="summary"><strong>E.6 UbeROS 적응판 작업 기록</strong>
+<table>
+<tr><th>항목</th><th>내용</th></tr>
+<tr><td>입력</td><td>ROS2_응용_실습해설서 PDF (67쪽, Humble 기준) + ROS2_응용_학습교재.md (1,829행)</td></tr>
+<tr><td>적응 방식</td><td>원본의 모든 장·절·코드·실습·확인 문제를 유지하고, 워크스페이스 경로(<code>~/ros2_study</code> → <code>/ros_ws</code>), 배포판(Humble → Jazzy), alias(<code>ros2study</code> → jazzy+install source+도메인 77), rqt(미설치 → 설치/CLI/Foxglove 대체)만 교체. 「원본」/「적응」 배지와 장별 적응 상자로 구분</td></tr>
+<tr><td>Part 분할</td><td>I(읽는 법·1~2장) · II(3~5장) · III(6~8장) · IV(9~11장) · V(12~15장) · 부록 A~F</td></tr>
+<tr><td>실제 검증 반영</td><td>인터페이스 패키지(msg/srv/action) 빌드와 <code>interface show</code>, 구독2+발행1 노드, 서비스 서버, 액션 서버(멀티스레드), 파라미터 노드, rosbag/launch를 검증 패키지 <code>applied_verify_*</code>로 Jazzy에서 빌드·실행 확인 (본문 적응 상자에 반영)</td></tr>
+<tr><td>출력</td><td>각 Part HTML + PDF (Edge 인쇄, 한글 폰트 임베드)</td></tr>
+</table></div>
+
+<footer>원본 「ROS2_응용_실습해설서」 기반 UbeROS 적응판 · 부록 A~F · 2026-12-14<br>전체 시리즈: Part I (읽는 법·1~2장) · II (3~5장) · III (6~8장) · IV (9~11장) · V (12~15장) · 부록 A~F</footer>
+</body>
+</html>

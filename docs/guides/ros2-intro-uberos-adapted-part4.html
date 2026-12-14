@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 입문 실습·해설서 — UbeROS 적응판 (Part IV: 13~17장)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:5rem 0 4rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .mission { border:1px solid #e5c98e; background:#fffaf0; border-radius:8px; padding:.7rem 1rem; margin:.8rem 0; page-break-inside:avoid; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 입문</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">초보자를 위한 실습·해설서 <strong>UbeROS 적응판</strong></p>
+  <p style="margin-top:2rem">Part IV · Python으로 ROS 2 코드 짜기 (13~17장)</p>
+  <p style="font-size:9pt">
+    기준 환경: UbeROS (WSL2 Ubuntu 24.04 · ROS 2 Jazzy · turtlesim · rclpy · Python 3.12)<br>
+    원본 기준: Ubuntu 22.04 LTS · ROS 2 Humble · Python 3.10
+  </p>
+  <p style="font-size:9pt">2026-12-14 · 원본 136쪽 중 13~17장</p>
+</div>
+
+<div class="callout ok">
+  <strong>Part IV 시작 전에 (UbeROS 적응)</strong>
+  <ul>
+    <li>이 Part의 코드는 <strong>rclpy</strong>를 사용하며, UbeROS ROS 컨테이너에 이미 설치되어 있습니다.</li>
+    <li>원본은 <strong>Jupyter Notebook</strong> 셀 단위로 실습합니다. UbeROS 기본은 <strong>Code Editor에서 <code>.py</code> 파일 작성 → Terminal에서 <code>python3 파일.py</code></strong> 입니다.</li>
+    <li>Jupyter를 원하면 컨테이너에서 <code>pip3 install jupyter</code> 후 <code>jupyter notebook --no-browser --ip=0.0.0.0 --port=8888</code> (포트 노출 필요). 아래 본문의 Jupyter 설명은 원본 그대로 유지합니다.</li>
+    <li>모든 터미널에서 <code>source /opt/ros/jazzy/setup.bash</code> 와 (실험용) <code>export ROS_DOMAIN_ID=77</code> 를 먼저 실행하세요.</li>
+    <li>터미널 3개 구성은 UbeROS Terminal 패널의 <code>+</code>로 만듭니다.</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">13</span>
+  <h2>13장. rclpy 시작하기</h2>
+  <p class="meta">Jupyter(또는 .py)에서 첫 노드를 만들고 커널 함정 익히기 · 약 60분 · 5·7장 완료, turtlesim 실행 가능</p>
+</div>
+
+<h3>이 장을 마치면 할 수 있어요</h3>
+<ul>
+  <li>실습용 터미널 3개 구성 이유를 안다</li>
+  <li><code>rp.init()</code>과 <code>create_node()</code>를 설명한다</li>
+  <li>터미널 타입 이름을 Python import 경로로 바꾼다</li>
+  <li>Jupyter(또는 .py) 커널 재시작이 필요한 상황을 안다</li>
+</ul>
+
+<h3>13.1 왜 Python부터인가요 <span class="tag orig">원본</span></h3>
+<p>C++보다 Python으로 먼저 접근하기를 권합니다. C++이 익숙하거나 “ROS는 C++이지”라는 말을 들은 사람도 Python으로 구조를 익힌 뒤 C++로 다시 해 보기를 권하고, C++도 Python도 처음이라면 고민 없이 Python입니다.</p>
+<div class="callout"><strong>? Jupyter인가요, .py 파일인가요</strong> Jupyter는 코드 몇 줄을 즉시 실행하고 결과를 바로 보는 실험실입니다. “노드가 정말 생겼나?”, “메시지에 x라는 필드가 있나?”를 확인하는 데 최적입니다. 반대로 오래 돌아가는 프로그램은 17장에서 .py 파일로 옮깁니다. 이 책도 <em>이해 → .py로 완성</em> 순서로 갑니다.<br>
+<strong>UbeROS:</strong> Jupyter가 기본이 아니므로 같은 코드를 <code>.py</code> 파일로 실행합니다. 셀을 나눠 실행하고 싶으면 <code>ipython</code>을 쓰면 됩니다.</div>
+<div class="callout"><strong>ㄱ rclpy</strong> ROS Client Library for Python. ROS 2 기능을 Python에서 쓰게 해 주는 라이브러리입니다. C++용은 rclcpp. 원본 강의는 타이핑을 줄이려고 <code>import rclpy as rp</code> 로 줄여 쓰는데, 이 책도 그 표기를 따릅니다.</div>
+
+<h3>13.2 반드시 지키는 실습 환경 <span class="tag adapt">적응</span></h3>
+<div class="warnbox"><strong>! 환경을 먼저 불러온 뒤 실행합니다</strong> — <code>import rclpy</code>가 실패하면 대개 ROS 환경을 source 하지 않은 것입니다. 순서가 바뀌었다면 터미널을 새로 열어 <code>source /opt/ros/jazzy/setup.bash</code> 후 다시 실행하세요.</div>
+<h4>▶ 실습 13-1. 터미널 3개 세팅</h4>
+<table>
+  <tr><th>터미널</th><th>용도</th><th>명령</th></tr>
+  <tr><td>①</td><td>코드 작성·실행</td><td>Code Editor에서 <code>~/python/sub_test.py</code> 편집 후 <code>python3 sub_test.py</code></td></tr>
+  <tr><td>②</td><td>거북이 시뮬레이터</td><td><code>ros2 run turtlesim turtlesim_node</code></td></tr>
+  <tr><td>③</td><td>확인용</td><td><code>ros2 node list</code>, <code>ros2 topic list</code>, <code>rqt_graph</code></td></tr>
+</table>
+
+<h3>13.3 첫 노드 만들기 <span class="tag orig">원본</span></h3>
+<pre><code># sub_test.py (원본: Jupyter 첫 번째 셀)
+import rclpy as rp   # ROS Client Library for Python. 편의상 rp 로 줄임
+
+rp.init()           # rclpy 초기화
+test_node = rp.create_node('sub_test')   # 'sub_test' 라는 이름의 노드 생성</code></pre>
+<table>
+  <tr><th>코드</th><th>하는 일</th><th>비유</th></tr>
+  <tr><td><code>rp.init()</code></td><td>rclpy를 초기화하고 DDS 통신 준비</td><td>라디오 전원 켜기</td></tr>
+  <tr><td><code>rp.create_node('sub_test')</code></td><td>이름표를 붙인 <strong>노드 객체</strong>를 만들어 반환</td><td>라디오에 채널 이름표 붙이기</td></tr>
+</table>
+<p><code>test_node</code>는 <code>rclpy.node.Node</code> <strong>클래스의 인스턴스</strong>입니다. 그래서 <code>test_node.create_subscription(...)</code>, <code>create_publisher(...)</code>, <code>create_client(...)</code> 처럼 점(.) 뒤에 메서드를 붙여 쓸 수 있습니다. 이 “인스턴스” 개념이 18장 전체의 주제입니다.</p>
+
+<h4>▶ 실습 13-2. 노드가 진짜 생겼는지 확인</h4>
+<ol>
+  <li>위 코드를 실행합니다. <code>.py</code> 파일이면 마지막에 노드를 정리하는 <code>test_node.destroy_node(); rp.shutdown()</code>을 넣거나, <code>rp.spin(test_node)</code>로 실행을 유지합니다. (원본 Jupyter는 셀이 끝나도 커널이 살아 있어 노드가 유지됨)</li>
+  <li>터미널 ③에서 확인:</li>
+</ol>
+<pre><code>ros2 node list</code></pre>
+<div class="success"><strong>예상 출력</strong> <code>/sub_test</code> <code>/turtlesim</code> — <code>/sub_test</code> 가 살아 있는 동안 목록에 남아 있습니다.</div>
+
+<div class="callout warn"><strong>! 두 가지 함정 (Jupyter 사용 시)</strong>
+<ol>
+  <li><code>rp.init()</code>은 커널당 한 번만. 같은 커널에서 셀을 다시 실행하면 오류가 납니다.</li>
+  <li>코드를 고쳐도 결과가 안 바뀜: 이미 커널에 등록된 콜백·타이머·구독 객체가 그대로 남아 있기 때문입니다.</li>
+</ol>
+둘 다 해결은 하나: <strong>Kernel → Restart &amp; Clear Output → init 셀부터 처음부터 다시 실행.</strong>
+<code>.py</code> 파일을 터미널에서 실행하면 매번 새 프로세스가 시작되므로 이런 일이 없습니다(17장).</div>
+
+<h3>13.4 타입 이름 → Python import 경로 <span class="tag orig">원본</span></h3>
+<p>9~11장에서 터미널로 보던 타입 이름이 그대로 Python의 import 경로가 됩니다.</p>
+<table>
+  <tr><th>터미널의 타입 이름</th><th>Python import</th></tr>
+  <tr><td>turtlesim/msg/Pose</td><td><code>from turtlesim.msg import Pose</code></td></tr>
+  <tr><td>geometry_msgs/msg/Twist</td><td><code>from geometry_msgs.msg import Twist</code></td></tr>
+  <tr><td>turtlesim/srv/TeleportAbsolute</td><td><code>from turtlesim.srv import TeleportAbsolute</code></td></tr>
+  <tr><td>turtlesim/srv/Spawn</td><td><code>from turtlesim.srv import Spawn</code></td></tr>
+  <tr><td>turtlesim/action/RotateAbsolute</td><td><code>from turtlesim.action import RotateAbsolute</code></td></tr>
+</table>
+<div class="callout"><strong>◆ 외우는 법</strong> <code>패키지/msg/타입</code> → <code>from 패키지.msg import 타입</code>. 가운데 슬래시(/)가 점(.)이 된다고 생각하면 됩니다. 서비스는 srv, 액션은 action입니다.</div>
+<h4>▶ 실습 13-3. import 경로 확인</h4>
+<pre><code>from turtlesim.msg import Pose
+from geometry_msgs.msg import Twist
+
+p = Pose()
+v = Twist()
+print(p)
+print(v.linear.x, v.angular.z)</code></pre>
+<div class="success"><strong>예상 출력</strong> <code>Pose(x=0.0, y=0.0, theta=0.0, linear_velocity=0.0, angular_velocity=0.0)</code> 처럼 기본값이 채워진 객체가 출력되고, <code>0.0 0.0</code> 이 출력됩니다.</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li>Jupyter를 ROS 환경 활성화 전에 켜면 왜 안 되나요?</li>
+  <li><code>rp.init()</code>과 <code>rp.create_node()</code>는 각각 무엇을 하나요?</li>
+  <li><code>turtlesim/srv/Spawn</code>을 Python에서 쓰려면 어떤 import 문이 필요한가요?</li>
+  <li>콜백을 고쳤는데 출력이 그대로입니다. 원인과 해결은?</li>
+</ol>
+<div class="summary"><strong>✓ 13장 요약</strong>
+<ul>
+  <li>순서: 환경 source → (Jupyter면) jupyter 실행, 터미널 3개 준비</li>
+  <li><code>rp.init()</code> → <code>rp.create_node('이름')</code> → <code>ros2 node list</code>로 확인</li>
+  <li>터미널 타입 <code>패키지/msg/타입</code> = Python <code>from 패키지.msg import 타입</code></li>
+  <li>Jupyter에서 막히면 Kernel → Restart &amp; Clear Output 후 처음부터 (.py는 해당 없음)</li>
+</ul></div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">14</span>
+  <h2>14장. 구독자 만들기</h2>
+  <p class="meta">토픽이 들어올 때마다 실행되는 콜백과 spin 이해하기 · 약 90분 · 13장 완료, turtlesim 실행 중</p>
+</div>
+
+<h3>이 장을 마치면 할 수 있어요</h3>
+<ul>
+  <li>구독에 필요한 세 가지를 안다</li>
+  <li>콜백·spin·spin_once의 관계를 그림으로 설명한다</li>
+  <li>카운터와 예외로 n번만 받고 멈춘다</li>
+  <li>Jupyter(또는 .py)의 한계를 안다</li>
+</ul>
+
+<h3>14.1 구독에 필요한 세 가지 <span class="tag orig">원본</span></h3>
+<div class="callout"><strong>◆ <code>create_subscription</code> 재료</strong> ① 토픽 이름(<code>'/turtle1/pose'</code>) ② 메시지 타입(<code>Pose</code>) ③ 데이터가 들어올 때 실행할 콜백 함수 (+ 마지막 인자 <code>10</code> = 수신 큐 크기, QoS depth)</div>
+<pre><code>rp.spin(node) ──▶ 이벤트 대기 / 큐 ──▶ callback(data) 실행
+                (토픽 수신 · 타이머 만료 · 서비스 응답이 오면 콜백이 호출됩니다)
+
+spin_once() = 한 번 처리하고 반환
+spin()      = 멈출 때까지 계속 반복</code></pre>
+<div class="callout"><strong>◆ 콜백(Callback)</strong> — “내가 부르는 게 아니라, 이벤트가 생기면 ROS가 대신 불러 주는 함수”입니다. 초보자가 가장 헷갈려 하는 지점이 “나는 callback(data)를 실행한 적이 없는데 왜 실행되지?” 입니다. 실행하는 쪽은 <code>spin</code> 입니다.</div>
+
+<h3>14.2 첫 구독자 <span class="tag orig">원본</span></h3>
+<pre><code>import rclpy as rp
+from turtlesim.msg import Pose
+
+rp.init()
+test_node = rp.create_node('sub_test')
+
+def callback(data):
+    # 토픽이 들어올 때마다 실행되는 함수
+    print("callback:", data)
+    print("x:", data.x, "y:", data.y, "theta:", data.theta)
+
+# 마지막 인자 10 = 수신 큐 크기(QoS depth)
+test_node.create_subscription(Pose, '/turtle1/pose', callback, 10)
+
+rp.spin_once(test_node)   # 메시지를 한 번만 처리
+# rp.spin(test_node)      # 계속 처리 (종료하려면 Interrupt/Stop)</code></pre>
+<h4>▶ 실습 14-1. 한 번만 받기</h4>
+<ol>
+  <li>터미널 ②에서 turtlesim이 실행 중인지 확인합니다.</li>
+  <li>위 코드를 <code>sub_once.py</code>로 저장하고 실행합니다.</li>
+  <li>출력된 x, y, theta 값을 10장의 <code>ros2 topic echo /turtle1/pose</code> 결과와 비교해 보세요.</li>
+  <li>터미널 ③에서 <code>ros2 topic info /turtle1/pose</code>를 실행해 Subscriber가 1개 늘었는지 확인.</li>
+</ol>
+<div class="success"><strong>예상 출력</strong> <code>callback: turtlesim.msg.Pose(x=5.54445..., y=5.54445..., theta=0.0, ...)</code> 한 묶음과 <code>x: 5.54 y: 5.54 theta: 0.0</code> 이 한 번만 출력됩니다. <code>spin_once</code>는 한 번 처리하고 종료됩니다.</div>
+<div class="callout"><strong>? data에는 뭐가 들었나요</strong> 10장에서 <code>ros2 topic echo</code>로 보던 그 메시지 객체가 통째로 들어옵니다. <code>data.x</code> 처럼 필드에 점으로 접근합니다. “터미널로 보던 것”과 “Python으로 받는 것”은 같은 데이터이고 표현만 다릅니다.</div>
+
+<h4>▶ 실습 14-2. 계속 받기와 중단</h4>
+<ol>
+  <li>마지막 줄을 <code>rp.spin(test_node)</code>로 바꾸고 실행합니다.</li>
+  <li>값이 계속 올라오는 것을 확인.</li>
+  <li><code>Ctrl + C</code>(Jupyter면 Kernel → Interrupt)로 멈춥니다.</li>
+  <li><code>KeyboardInterrupt</code> 메시지가 나와도 정상입니다.</li>
+</ol>
+<div class="warnbox"><strong>! Jupyter의 한계 (원본)</strong> — spin은 셀을 붙잡고 있어서 이후 코드를 실행할 수 없습니다. 연속 데이터를 실시간으로 다루기엔 부적합하고, “토픽 하나 확인 / 동작 하나 테스트”처럼 짧게 시험할 때만 쓰세요. 실전에서는 17장처럼 <code>.py</code> 파일에서 실행합니다.</div>
+
+<h3>14.3 n번만 받고 멈추기 (카운터 + 예외) <span class="tag orig">원본</span></h3>
+<pre><code>cnt = 0   # 함수 밖(전역) 변수
+
+def callback(data):
+    global cnt   # 밖의 cnt 를 쓰겠다고 선언
+    cnt += 1
+    print(cnt, data.x, data.y, data.theta)
+    if cnt &gt;= 3:
+        raise Exception('subscription stop')   # 예외로 spin 을 빠져나옴
+
+test_node.create_subscription(Pose, '/turtle1/pose', callback, 10)
+rp.spin(test_node)</code></pre>
+<div class="callout"><strong>? 왜 ‘global’이 필요한가요</strong> 함수 안에서 만든 변수는 함수가 끝나면 사라집니다. 콜백은 메시지가 올 때마다 따로 호출되므로, 횟수를 기억하려면 함수 밖 변수를 두고 <code>global cnt</code> 로 “이 변수를 쓸게요”라고 선언해야 합니다. 18장의 <code>self.변수</code>와 같은 역할이라고 나중에 연결해 보세요.</div>
+<div class="success"><strong>예상 출력</strong>
+<pre><code>1 5.544445 5.544445 0.0
+2 5.544445 5.544445 0.0
+3 5.544445 5.544445 0.0</code></pre>
+그 뒤 <code>Exception: subscription stop</code> 에러 메시지가 뜨는데 <strong>의도한 종료</strong>입니다.</div>
+<div class="callout"><strong>+ 예외 대신 더 깔끔하게 끝내려면</strong> 17장의 .py 노드에서는 <code>rclpy.shutdown()</code>과 <code>destroy_node()</code>로 정리하고, 실전에서는 <code>spin_until_future_complete</code>나 타이머 취소(<code>timer.cancel()</code>)를 씁니다.</div>
+<h4>▶ 실습 14-3. 값이 바뀌는지 확인</h4>
+<ol>
+  <li>코드 실행 전, 터미널 ②에서 거북이를 다른 위치로 순간이동시킵니다.</li>
+</ol>
+<pre><code>ros2 service call /turtle1/teleport_absolute turtlesim/srv/TeleportAbsolute "{x: 3, y: 7, theta: 1.57}"</code></pre>
+<ol>
+  <li>코드를 다시 실행하고 출력의 x, y, theta가 (3, 7, 1.57) 근처인지 확인합니다.</li>
+</ol>
+<div class="warnbox"><strong>! 콜백을 고칠 때마다 재시작 (Jupyter)</strong> — <code>create_subscription</code>으로 등록한 콜백은 커널 메모리에 남습니다. 코드를 고쳐 다시 실행해도 예전 콜백이 계속 불립니다. “분명 print 문을 바꿨는데 옛날 문구가 나와요” → Kernel → Restart &amp; Clear Output 후 init부터 다시 실행. <code>.py</code> 파일은 프로세스를 재실행하면 해결됩니다.</div>
+<div class="warnbox"><strong>+ 구독자가 안 받을 때</strong>
+<table>
+  <tr><th>증상</th><th>확인</th></tr>
+  <tr><td>spin_once 인데 아무 출력 없음</td><td>turtlesim이 꺼졌는지, 토픽 이름이 /turtle1/pose 인지, 도메인 ID가 같은지</td></tr>
+  <tr><td>ModuleNotFoundError: turtlesim</td><td>ROS 환경을 source 하기 전에 실행 → 다시 source</td></tr>
+  <tr><td>RuntimeError: rclpy.init() already called</td><td>init 두 번 → 프로세스 재시작</td></tr>
+  <tr><td>출력이 예전 그대로</td><td>콜백 객체가 남음 → 재시작</td></tr>
+</table>
+</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li><code>rp.spin_once()</code> 와 <code>rp.spin()</code> 의 차이는?</li>
+  <li>구독에 필요한 세 가지(큐 크기 제외)를 쓰세요.</li>
+  <li>콜백 함수는 누가 호출하나요?</li>
+  <li>구독 콜백에서 “3번만 받고 멈추기”를 어떻게 구현하나요?</li>
+  <li><code>create_subscription(..., 10)</code>의 10은 무엇인가요?</li>
+</ol>
+<div class="summary"><strong>✓ 14장 요약</strong>
+<ul>
+  <li><code>create_subscription(타입, 토픽명, 콜백, 10)</code></li>
+  <li>콜백 = 이벤트 때 ROS가 불러 주는 함수, 실행 주체는 spin</li>
+  <li>spin_once 한 번 / spin 계속 (Ctrl+C 또는 Interrupt로 종료)</li>
+  <li>n번만 받기: 함수 밖 카운터 + global + 예외</li>
+  <li>코드 수정 후엔 (Jupyter라면) 커널 재시작 후 처음부터</li>
+</ul></div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">15</span>
+  <h2>15장. 발행자와 타이머</h2>
+  <p class="meta">Twist 메시지를 만들어 주기적으로 발행하기 · 약 90분 · 14장 완료, turtlesim 실행 중</p>
+</div>
+
+<h3>이 장을 마치면 할 수 있어요</h3>
+<ul>
+  <li>메시지 인스턴스화를 설명한다</li>
+  <li><code>create_publisher</code> 로 발행한다</li>
+  <li><code>create_timer(0.1, cb)</code> 가 몇 Hz인지 안다</li>
+  <li>정지할 때 0을 발행해야 하는 이유를 안다</li>
+</ul>
+
+<h3>15.1 메시지 객체 만들기 (인스턴스화) <span class="tag orig">원본</span></h3>
+<p>10장에서 CLI로 넣던 <code>"{linear: {x: 2.0}, angular: {z: 2.0}}"</code>를 Python에서는 객체의 필드에 대입해서 만듭니다.</p>
+<pre><code>import rclpy as rp
+from geometry_msgs.msg import Twist
+
+rp.init()
+pub_node = rp.create_node('pub_test')
+
+pub = pub_node.create_publisher(Twist, '/turtle1/cmd_vel', 10)   # 타입, 이름, 큐 크기
+msg = Twist()   # 인스턴스 생성 (기본값이 채워진 메시지 객체)
+print(msg)
+
+msg.linear.x = 2.0    # 앞으로 2 m/s
+msg.angular.z = 2.0   # z축 회전 2 rad/s
+pub.publish(msg)     # 1회 발행 → 거북이가 호를 그리며 이동</code></pre>
+<div class="callout"><strong>ㄱ 인스턴스화(instantiation)</strong> <code>Twist()</code> 처럼 클래스를 실제 객체로 만드는 일입니다. <code>msg</code>는 Twist 클래스의 인스턴스이고, <code>msg.linear.x</code> 로 필드에 접근합니다. 18장에서 본격적으로 다룹니다.</div>
+<div class="callout"><strong>+ Jupyter에서 값 빨리 보기</strong> 셀 마지막 줄에 변수만 쓰면 자동으로 출력됩니다. 함수 사용법은 함수 이름에 커서를 두고 <code>Shift + Tab</code>, 자동 완성은 <code>msg.</code> 뒤에서 <code>Tab</code> 입니다.</div>
+
+<h3>15.2 타이머 — 일정 주기로 계속 보내기 <span class="tag orig">원본</span></h3>
+<pre><code>cnt = 0
+
+def timer_callback():
+    global cnt
+    cnt += 1
+    print(cnt)
+    pub.publish(msg)                 # 주기마다 발행
+    if cnt &gt;= 30:
+        raise Exception('timer stop')  # 정해진 횟수 후 종료
+
+timer_period = 0.1                   # 초 단위 → 0.1초 = 100ms = 10 Hz
+timer = pub_node.create_timer(timer_period, timer_callback)
+rp.spin(pub_node)</code></pre>
+<div class="callout"><strong>◆ <code>create_timer(주기(초), 콜백)</code></strong> 주기가 지날 때마다 콜백을 실행합니다. 0.1초 = 10 Hz, 0.5초 = 2 Hz, 1.0초 = 1 Hz. 10장의 <code>--rate 10</code>과 정확히 같은 개념입니다.</div>
+<h4>▶ 실습 15-1. 3초간 원 그리기</h4>
+<ol>
+  <li>노드·발행자·메시지 셀을 순서대로 실행합니다.</li>
+  <li><code>msg.linear.x = 2.0</code>, <code>msg.angular.z = 1.0</code> 으로 바꿉니다.</li>
+  <li>타이머 코드를 <code>cnt &gt;= 30</code> 그대로 실행합니다(0.1초 × 30 = 약 3초).</li>
+  <li>거북이 창에서 원호를 확인하고, 다른 터미널에서 <code>ros2 topic echo /turtle1/cmd_vel</code> 로 값이 10 Hz로 오는지 확인.</li>
+</ol>
+<div class="success"><strong>이렇게 보이면 성공</strong> 1부터 30까지 숫자가 0.1초 간격으로 출력되고, 거북이가 원을 그리며 약 3초간 움직인 뒤 멈춥니다 (정확히는 마지막 명령 이후 잠시 더 감). <code>Exception: timer stop</code> 은 의도된 종료입니다.</div>
+<div class="warnbox"><strong>! 거북이가 멈추지 않아요</strong> 타이머를 멈춰도 마지막으로 보낸 속도 명령이 남아 있는 것처럼 동작할 수 있습니다. 안전하게 멈추려면 값이 0인 메시지를 한 번 더 발행하세요.
+<pre><code>stop = Twist()   # 모든 필드가 0.0
+pub.publish(stop)</code></pre>
+실제 로봇에서는 “명령이 일정 시간 안 들어오면 정지”하는 안전장치가 있지만, 0을 보내는 습관이 가장 확실합니다.</div>
+<div class="warnbox"><strong>! create_timer도 재시작 대상입니다 (Jupyter)</strong> 이미 만든 타이머의 주기를 바꿔 셀을 다시 실행해도 예전 타이머가 그대로 돌 수 있습니다. Kernel → Restart &amp; Clear Output 후 처음부터 다시 실행하세요.</div>
+
+<h3>15.3 노드 정리하기 <span class="tag orig">원본</span></h3>
+<pre><code>pub_node.destroy_node()   # 노드 정리
+rp.shutdown()             # rclpy 종료</code></pre>
+<p>.py 파일에서는 프로세스가 끝나면 자동 정리되지만, Jupyter에서는 커널이 계속 살아 있으므로 노드·타이머가 남아 있는지 의심될 때마다 정리하거나 커널을 재시작하는 편이 낫습니다.</p>
+<div class="mission"><strong>★ 미션 15-A. 사각형에 가까운 궤적</strong>
+<ol>
+  <li>타이머 콜백 안에서 cnt 구간에 따라 <code>msg.linear.x</code>와 <code>msg.angular.z</code>를 바꿔 보세요. 예: 0~20회 직진(<code>angular.z = 0</code>), 21~35회 회전(<code>linear.x = 0</code>), 다시 반복.</li>
+  <li><code>cnt &gt;= 80</code> 정도로 늘리고 0.1초 주기를 유지합니다.</li>
+  <li>힌트: <code>pub.publish(msg)</code> 전에 조건문으로 값을 바꾸면 됩니다. 콜백을 고칠 때는 재시작을 잊지 마세요.</li>
+  <li>마지막에 <code>Twist()</code>(모두 0)를 발행해 정지시킵니다.</li>
+</ol>
+</div>
+<div class="warnbox"><strong>+ 발행 실습 FAQ</strong>
+<table>
+  <tr><th>증상</th><th>원인 / 해결</th></tr>
+  <tr><td>publish 했는데 안 움직임</td><td>turtlesim 꺼짐 / 토픽 이름 오타 / linear.x와 angular.z 둘 다 0</td></tr>
+  <tr><td>NameError: pub is not defined</td><td>재시작 후 create_publisher 셀을 다시 실행하지 않음</td></tr>
+  <tr><td>타이머가 두 번씩 실행됨</td><td>예전 타이머가 커널에 남음 → 재시작</td></tr>
+</table>
+</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li><code>Twist()</code>는 무엇을 하는 코드인가요? 그 결과물을 뭐라고 부르나요?</li>
+  <li><code>create_timer(0.1, cb)</code>는 몇 Hz인가요? 10장의 어떤 옵션과 같은 개념인가요?</li>
+  <li>발행을 멈췄는데도 거북이가 계속 움직일 때 안전하게 멈추는 방법은?</li>
+  <li><code>pub.publish(msg)</code>는 몇 번 발행하나요? 계속 보내려면 무엇이 필요한가요?</li>
+  <li>타이머 주기를 바꿨는데 적용이 안 됩니다. 해결책은?</li>
+</ol>
+<div class="summary"><strong>✓ 15장 요약</strong>
+<ul>
+  <li><code>msg = Twist()</code> → 필드 대입 → <code>pub.publish(msg)</code> (1회 발행)</li>
+  <li><code>create_publisher(타입, 토픽, 10)</code></li>
+  <li><code>create_timer(주기_초, 콜백)</code> — 0.1초 = 10 Hz</li>
+  <li>정지는 모든 값이 0인 메시지를 한 번 더 발행</li>
+  <li>노드 정리: <code>destroy_node()</code> + <code>rp.shutdown()</code></li>
+  <li>타이머·콜백 수정 후엔 (Jupyter면) 재시작</li>
+</ul></div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">16</span>
+  <h2>16장. 서비스 클라이언트</h2>
+  <p class="meta">이미 있는 서버(turtlesim)에 Python으로 요청 보내기 · 약 90분 · 15장 완료, turtlesim 실행 중</p>
+</div>
+
+<h3>이 장을 마치면 할 수 있어요</h3>
+<ul>
+  <li>서버와 클라이언트의 역할을 구분한다</li>
+  <li><code>.Request()</code> 가 <code>.srv</code> 의 어느 영역인지 안다</li>
+  <li><code>wait_for_service</code>가 필요한 이유를 설명한다</li>
+  <li>비동기 호출과 future·spin의 관계를 안다</li>
+</ul>
+
+<h3>16.1 서버는 이미 있습니다 <span class="tag orig">원본</span></h3>
+<p>9장에서 터미널로 호출한 <code>/turtle1/teleport_absolute</code>의 서버는 turtlesim 노드 안에 이미 있습니다. 우리가 만들 것은 요청만 보내는 <strong>클라이언트</strong>입니다.</p>
+<pre><code>import rclpy as rp
+from turtlesim.srv import TeleportAbsolute
+
+rp.init()
+test_node = rp.create_node('client_test')
+
+service_name = '/turtle1/teleport_absolute'
+cli = test_node.create_client(TeleportAbsolute, service_name)   # 클라이언트 생성
+req = TeleportAbsolute.Request()   # 요청 데이터 객체 (.srv 의 --- 위쪽 영역)
+req.x = 9.0
+req.y = 9.0
+req.theta = 3.14</code></pre>
+<div class="callout"><strong>◆ <code>TeleportAbsolute.Request()</code>의 정체</strong> 9장에서 <code>ros2 interface show</code>로 봤던 <code>---</code> 위쪽의 x, y, theta 영역이 바로 이 객체입니다. Python에서는 타입 이름 뒤에 <code>.Request()</code>를 붙여 만들고, <code>.Response()</code>는 응답 영역입니다(이 서비스는 비어 있습니다).</div>
+<div class="warnbox"><strong>! 정수 말고 실수를 넣으세요</strong> — <code>.srv</code> 정의의 필드는 <code>float32</code>입니다. <code>req.x = 9</code> 보다 <code>req.x = 9.0</code> 처럼 실수로 대입하는 습관을 들이세요. <code>theta</code>도 3.14처럼 실수로 씁니다.</div>
+
+<h3>16.2 서버가 준비될 때까지 기다리기 <span class="tag orig">원본</span></h3>
+<pre><code>while not cli.wait_for_service(timeout_sec=1.0):   # 1초 간격으로 서버 확인
+    print('service not available, waiting again...')
+
+future = cli.call_async(req)                       # 비동기로 요청 전송
+rp.spin_until_future_complete(test_node, future)    # 응답이 올 때까지 처리
+print(future.result())</code></pre>
+<table>
+  <tr><th>코드</th><th>의미</th></tr>
+  <tr><td><code>cli.wait_for_service(timeout_sec=1.0)</code></td><td>서버가 준비됐는지 최대 1초 기다리고 True/False 반환</td></tr>
+  <tr><td><code>while not ...</code></td><td>아직 없으면 “기다리는 중” 메시지를 찍고 다시 확인</td></tr>
+  <tr><td><code>cli.call_async(req)</code></td><td>요청을 보내고 곧바로 future 객체를 돌려줌. 응답은 나중에 그 안에 채워짐</td></tr>
+  <tr><td><code>rp.spin_until_future_complete(node, future)</code></td><td>응답이 올 때까지 콜백을 처리하며 대기</td></tr>
+  <tr><td><code>future.result()</code></td><td>도착한 응답 객체 (이 서비스는 빈 객체)</td></tr>
+</table>
+<div class="callout"><strong>? 굳이 기다리는 코드를 넣나요</strong> 수업에서는 turtlesim을 먼저 켜고 코드를 돌리지만, 실제 로봇에서는 실행 순서가 뒤바뀔 수 있습니다. 센서 노드가 아직 안 떠 있는데 요청을 보내면 그 요청은 그냥 사라집니다. <code>wait_for_service</code>는 “준비될 때까지 기다렸다가 보내라”는 안전장치입니다.</div>
+<div class="callout"><strong>ㄱ 비동기(async)와 future</strong> <code>call_async</code>는 결과를 기다리지 않고 요청만 던집니다. 나중에 결과가 도착하면 <code>future</code>라는 “나중에 채워질 상자”에 담깁니다. <code>spin_until_future_complete</code>로 “상자가 찰 때까지 ROS 이벤트를 처리”하는 것입니다. 입문 단계에서는 <strong>요청 → future → spin → result()</strong> 네 단계를 통째로 외워도 충분합니다.</div>
+<h4>▶ 실습 16-1. 순간이동 클라이언트</h4>
+<ol>
+  <li>위 두 코드 블록을 순서대로 실행합니다.</li>
+  <li>거북이가 (9, 9), 약 180°로 이동하는지 확인.</li>
+  <li><code>req.x=2.0, req.y=2.0, req.theta=1.57</code>로 바꾸고 요청 셀부터 다시 실행해 변화를 확인.</li>
+  <li>터미널 ③에서 <code>ros2 node list</code> 로 <code>/client_test</code> 가 보이는지 확인.</li>
+</ol>
+<div class="success"><strong>이렇게 보이면 성공</strong> 거북이가 즉시 (9, 9)로 이동해 왼쪽을 봅니다. <code>future.result()</code>는 <code>turtlesim.srv.TeleportAbsolute_Response()</code> 처럼 비어 있는 응답 객체를 출력합니다.</div>
+<h4>▶ 실습 16-2. wait_for_service를 실제로 겪어 보기</h4>
+<ol>
+  <li>turtlesim 창을 Ctrl + C로 종료합니다.</li>
+  <li>클라이언트 코드를 실행 → <code>service not available, waiting again...</code>이 반복되는지 확인.</li>
+  <li>다른 터미널에서 turtlesim을 다시 켭니다.</li>
+</ol>
+<pre><code>ros2 run turtlesim turtlesim_node</code></pre>
+<ol start="4"><li>켜는 순간 대기 메시지가 멈추고 요청이 곧바로 실행되어 거북이가 이동합니다.</li></ol>
+<div class="callout"><strong>? 이 실습이 기억에 남는 이유</strong> “서버가 없으면 요청은 그냥 사라진다”는 사실을 눈으로 보는 실습입니다. 실물 로봇에서 “분명 코드를 돌렸는데 아무 일도 없었어요”의 상당 부분이 이 경우입니다.</div>
+<h4>▶ 실습 16-3. /spawn 클라이언트로 거북이 추가</h4>
+<pre><code>from turtlesim.srv import Spawn
+
+cli2 = test_node.create_client(Spawn, '/spawn')
+req2 = Spawn.Request()
+req2.x = 1.0
+req2.y = 1.0
+req2.theta = 0.0
+req2.name = ''      # 비우면 자동 작명
+
+while not cli2.wait_for_service(timeout_sec=1.0):
+    print('waiting for /spawn ...')
+
+future2 = cli2.call_async(req2)
+rp.spin_until_future_complete(test_node, future2)
+print(future2.result())   # name: turtle2 ...</code></pre>
+<div class="success"><strong>예상 출력</strong> <code>name: turtle2</code>(또는 turtle3)가 담긴 응답이 출력되고, 거북이가 한 마리 생깁니다. 9장에서 CLI로 <code>/spawn</code>을 호출했을 때와 완전히 같은 결과입니다.</div>
+<div class="callout"><strong>+ 19장 종합 미션에서 다시 씁니다</strong> <code>/spawn</code> → <code>/turtle2/teleport_absolute</code> 순서로 호출하는 패턴은 19장 미션의 뼈대입니다. 서비스 이름만 네임스페이스에 맞게 바꾸면 같은 클라이언트 코드를 재사용할 수 있습니다.</div>
+<div class="warnbox"><strong>+ 서비스 클라이언트 FAQ</strong>
+<table>
+  <tr><th>증상</th><th>원인 / 해결</th></tr>
+  <tr><td>service not available 무한 반복</td><td>turtlesim 꺼짐 / 서비스 이름 오타 / 도메인 ID 불일치</td></tr>
+  <tr><td>요청 후 아무 변화 없음</td><td>req 값이 이전과 같음, 또는 future 처리를 안 함</td></tr>
+  <tr><td>assertion failed / 타입 오류</td><td>float32 필드에 정수·문자열 대입 → 9.0 처럼 실수로</td></tr>
+  <tr><td>create_client 후 바로 호출했더니 사라짐</td><td>wait_for_service 생략</td></tr>
+  <tr><td>다른 노트북 셀에서 cli가 없다고 함</td><td>재시작 후 클라이언트 생성 셀을 다시 실행</td></tr>
+</table>
+</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li><code>TeleportAbsolute.Request()</code>는 <code>.srv</code> 정의의 어느 부분에 해당하나요?</li>
+  <li><code>wait_for_service</code> 반복문이 왜 필요한가요?</li>
+  <li><code>call_async</code>가 돌려주는 future는 무엇인가요?</li>
+  <li><code>req.x = 9</code> 대신 <code>req.x = 9.0</code>을 권하는 이유는?</li>
+  <li><code>/turtle2/teleport_absolute</code>에 요청하려면 코드에서 무엇을 바꿔야 하나요?</li>
+</ol>
+<div class="summary"><strong>✓ 16장 요약</strong>
+<ul>
+  <li>서버는 turtlesim에 이미 있음 → 우리는 클라이언트만 만든다</li>
+  <li><code>create_client(타입, 서비스명)</code> → <code>타입.Request()</code> → 필드 대입</li>
+  <li><code>while not wait_for_service(timeout_sec=1.0)</code> 로 준비 대기</li>
+  <li><code>call_async → future → spin_until_future_complete → future.result()</code></li>
+  <li>float32 필드엔 실수(9.0), 서비스 이름엔 네임스페이스 주의</li>
+</ul></div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">17</span>
+  <h2>17장. 공식 문서 읽기와 .py 노드로 옮기기</h2>
+  <p class="meta">Jupyter 실험 코드를 실제 파일·클래스 형태로 완성하기 · 약 90분 · 13~16장 완료, 편집기</p>
+</div>
+
+<h3>이 장을 마치면 할 수 있어요</h3>
+<ul>
+  <li>공식 API 문서를 찾는 습관을 안다</li>
+  <li>Tab 자동 완성으로 메서드를 탐색한다</li>
+  <li><code>class X(Node)</code> 와 <code>super().__init__()</code> 를 읽는다</li>
+  <li><code>.py</code> 파일로 노드를 실행하고 검증한다</li>
+</ul>
+
+<h3>17.1 "이 함수가 어디 있는지 어떻게 알죠?" <span class="tag orig">원본</span></h3>
+<div class="callout"><strong>◆ 공식 문서 읽는 4단계</strong>
+<ol>
+  <li><code>rp.create_node(...)</code> 가 무엇을 반환하는지 문서에서 확인 → <code>rclpy.node.Node</code> 객체</li>
+  <li>따라서 <code>test_node</code>는 Node 클래스의 인스턴스 → Node의 메서드(<code>create_subscription, create_publisher, create_client, create_timer</code> …)를 쓸 수 있다</li>
+  <li>검색: <code>rclpy create_node</code> → 공식 문서의 API 레퍼런스(docs.ros.org)</li>
+  <li>에디터에서 <code>test_node.</code> 까지 치고 Tab → 메서드 목록, Shift + Tab → 도움말</li>
+</ol>
+</div>
+<div class="callout"><strong>? 블로그·유튜브와 공식 문서의 관계</strong> “영어 문서가 부담스러운 초기에는 블로그/영상의 해석이 큰 도움이 됩니다. 하지만 시간이 지나면 그 글은 옛날 글이 되고, 개발자가 최신 버전에 맞춰 관리하는 곳은 공식 문서입니다.”</div>
+<div class="warnbox"><strong>! 그리고 클래스를 알아야 문서가 읽힙니다</strong> 공식 문서는 전부 “클래스 → 메서드 → 인자” 구조로 쓰여 있습니다. <code>Node</code>가 무엇이고, <code>self</code>가 왜 첫 인자인지, <code>super().__init__()</code>이 왜 나오는지 모르면 문서가 외계어처럼 보입니다. 그래서 18장이 존재합니다.</div>
+
+<h3>17.2 Jupyter → .py 파일 <span class="tag adapt">적응</span></h3>
+<p>지금까지의 코드는 전부 노트북 셀이었습니다. 실전에서는 <code>.py</code> 파일 하나를 만들고 <code>python3 파일명.py</code> 로 실행합니다. <strong>UbeROS에서는 이것이 기본 방식</strong>입니다(Code Editor로 작성).</p>
+<h4>◆ 클래스형 노드의 뼈대</h4>
+<pre><code>import rclpy
+from rclpy.node import Node
+from turtlesim.msg import Pose
+
+
+class PoseListener(Node):
+    def __init__(self):
+        super().__init__('pose_listener')   # 부모(Node)의 __init__ 호출
+        self.create_subscription(Pose, '/turtle1/pose', self.callback, 10)
+
+    def callback(self, msg):
+        self.get_logger().info(
+            f'x={msg.x:.2f}, y={msg.y:.2f}, theta={msg.theta:.2f}')
+
+
+def main():
+    rclpy.init()
+    node = PoseListener()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<table>
+  <tr><th>클래스형 코드</th><th>Jupyter 코드와 비교</th></tr>
+  <tr><td><code>class PoseListener(Node)</code></td><td>노드를 변수로 만들던 것을 클래스로 정의</td></tr>
+  <tr><td><code>super().__init__('pose_listener')</code></td><td><code>rp.create_node('sub_test')</code> 에 해당하는 이름 등록</td></tr>
+  <tr><td><code>self.create_subscription(...)</code></td><td><code>test_node.create_subscription(...)</code> → test_node 대신 self</td></tr>
+  <tr><td><code>self.callback</code></td><td>callback 함수가 클래스 메서드가 됨 (첫 인자 self)</td></tr>
+  <tr><td><code>get_logger().info(...)</code></td><td><code>print(...)</code> 대신 ROS 로거 사용 (시간·노드명 함께 출력)</td></tr>
+  <tr><td><code>destroy_node() / shutdown()</code></td><td>Jupyter에서는 생략했던 정리 코드</td></tr>
+</table>
+<div class="warnbox"><strong>! 원본 뼈대의 들여쓰기 함정</strong> — 원본 PDF에는 <code>def main():</code>이 클래스 안에 들여쓰기된 오류가 있습니다. 위 코드처럼 <code>main()</code>은 <strong>클래스 밖(모듈 수준)</strong>에 두어야 합니다.</div>
+<h4>▶ 실습 17-1. 첫 ROS Python 파일 실행</h4>
+<pre><code># Code Editor 에서 ~/python/pose_listener.py 작성·저장 후
+python3 ~/python/pose_listener.py</code></pre>
+<ol>
+  <li>터미널 ②에서 turtlesim이 떠 있는지 확인.</li>
+  <li>다른 터미널에서 확인:</li>
+</ol>
+<pre><code>ros2 node list
+ros2 topic info /turtle1/pose
+# rqt_graph (또는 ros2 node info /pose_listener)</code></pre>
+<div class="success"><strong>이렇게 보이면 성공</strong>
+<pre><code>[INFO] [pose_listener]: x=5.54, y=5.54, theta=0.00
+[INFO] [pose_listener]: x=5.54, y=5.54, theta=0.00</code></pre>
+<code>ros2 node list</code> 에 <code>/pose_listener</code>, <code>ros2 topic info /turtle1/pose</code> 에 Subscriber 1개가 보입니다.</div>
+<div class="warnbox"><strong>! ros2 run으로는 아직 실행할 수 없습니다</strong> <code>ros2 run &lt;패키지&gt; &lt;노드&gt;</code>는 ROS 패키지 안에 등록된 실행 파일을 찾는 명령입니다. 지금 만든 건 패키지가 아닌 단독 <code>.py</code> 파일이므로 <code>python3 pose_listener.py</code> 로 실행해야 합니다. 패키지화·<code>colcon build</code>·<code>setup.py</code> 엔트리 포인트 등록은 이후 단계에서 다룹니다.</div>
+<div class="callout"><strong>+ Jupyter와 .py의 차이 한 줄 요약</strong> Jupyter는 커널이 계속 살아 있어 콜백·타이머가 남고 재시작이 필요했습니다. .py는 실행할 때마다 새 프로세스라 코드를 고치면 그냥 Ctrl + C 후 다시 실행하면 됩니다.</div>
+<h4>▶ 실습 17-2. 발행자도 파일로 옮겨 보기</h4>
+<pre><code>import rclpy
+from rclpy.node import Node
+from geometry_msgs.msg import Twist
+
+
+class CircleDriver(Node):
+    def __init__(self):
+        super().__init__('circle_driver')
+        self.pub = self.create_publisher(Twist, '/turtle1/cmd_vel', 10)
+        self.msg = Twist()
+        self.msg.linear.x = 2.0
+        self.msg.angular.z = 1.0
+        self.cnt = 0
+        self.timer = self.create_timer(0.1, self.timer_callback)   # 10 Hz
+
+    def timer_callback(self):
+        self.pub.publish(self.msg)
+        self.cnt += 1
+        if self.cnt &gt;= 60:            # 약 6초
+            self.pub.publish(Twist())   # 정지
+            self.timer.cancel()        # 타이머 중지
+
+
+def main():
+    rclpy.init()
+    node = CircleDriver()
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()</code></pre>
+<div class="qa"><strong>과제:</strong> <code>self.cnt</code> 가 왜 <code>global</code> 없이도 기억되는지 18장을 읽고 다시 답해 보세요. (힌트: <code>self.</code>)</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li><code>test_node.create_subscription(...)</code>에서 test_node는 어떤 클래스의 인스턴스인가요?</li>
+  <li>에디터에서 메서드 목록을 보는 키와 도움말을 보는 키는?</li>
+  <li><code>class PoseListener(Node)</code>에서 <code>(Node)</code>의 의미는?</li>
+  <li><code>python3 pose_listener.py</code>는 되는데 <code>ros2 run ... pose_listener</code>가 안 되는 이유는?</li>
+  <li><code>.py</code> 파일 방식이 Jupyter보다 편한 점 한 가지는?</li>
+</ol>
+<div class="summary"><strong>✓ Part IV 요약</strong>
+<ul>
+  <li>환경 source → (Jupyter면) 실행, 막히면 커널 재시작</li>
+  <li>init → create_node → create_subscription/publisher/client/timer → spin</li>
+  <li>서비스는 Request() + wait_for_service + call_async + future</li>
+  <li>타입 이름 <code>패키지/msg/타입</code> = <code>from 패키지.msg import 타입</code></li>
+  <li>공식 문서는 클래스 → 메서드 → 인자 구조 → 18장이 필요한 이유</li>
+  <li>결과물은 <code>.py</code> 파일 + <code>class X(Node)</code> + <code>super().__init__()</code></li>
+</ul></div>
+
+<footer>
+원본 「ROS2_입문_실습해설서」 기반 UbeROS 적응판 · Part IV (13~17장) · 2026-12-14<br>
+다음: Part V (18~19장: Python 클래스 · 종합 미션) · 이후 부록 A~F
+</footer>
+
+</body>
+</html>

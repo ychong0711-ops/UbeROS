@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 입문 실습·해설서 — UbeROS 적응판 (Part III: 8~12장)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:5rem 0 4rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .mission { border:1px solid #e5c98e; background:#fffaf0; border-radius:8px; padding:.7rem 1rem; margin:.8rem 0; page-break-inside:avoid; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 입문</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">초보자를 위한 실습·해설서 <strong>UbeROS 적응판</strong></p>
+  <p style="margin-top:2rem">Part III · 거북이로 배우는 ROS 2 (8~12장)</p>
+  <p style="font-size:9pt">
+    기준 환경: UbeROS (WSL2 Ubuntu 24.04 · ROS 2 Jazzy · turtlesim · 브라우저 UI)<br>
+    원본 기준: Ubuntu 22.04 LTS · ROS 2 Humble · Python 3.10
+  </p>
+  <p style="font-size:9pt">2026-12-14 · 원본 136쪽 중 8~12장</p>
+</div>
+
+<div class="callout ok">
+  <strong>Part III 시작 전에 (UbeROS 적응)</strong>
+  <ul>
+    <li>이 Part는 거북이(turtlesim)로 통신 4종을 익힙니다. <strong>turtlesim은 UbeROS ROS 컨테이너에 이미 설치</strong>되어 있습니다.</li>
+    <li><strong>도메인:</strong> UbeROS 스택에는 이미 turtlesim 서비스가 도메인 42에서 돌고 있습니다. 책의 실습 인스턴스와 섞이지 않도록
+      <strong>실습용 터미널은 <code>export ROS_DOMAIN_ID=77</code></strong> 을 사용하세요(모든 터미널 동일하게).</li>
+    <li><strong>거북이 창(GUI):</strong> 컨테이너에서 실행하면 WSLg를 통해 Windows 데스크톱 창으로 뜹니다:
+      <code>docker exec -e LIBGL_ALWAYS_SOFTWARE=1 uberos-ros-1 bash -lc "source /opt/ros/jazzy/setup.bash &amp;&amp; ros2 run turtlesim turtlesim_node"</code>.
+      (UbeROS의 Simulators → Turtlesim 패널은 스택의 별도 인스턴스이므로 이 책의 실습과 섞이지 않도록 사용하지 않는 것을 권장합니다.)</li>
+    <li><code>rqt_graph</code>는 기본 이미지에 없을 수 있습니다. <code>ros2 node list</code>·<code>ros2 node info</code>·<code>ros2 topic info -v</code> 로 대체할 수 있습니다.</li>
+  </ul>
+</div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">8</span>
+  <h2>8장. turtlesim과 노드</h2>
+  <p class="meta">거북이 창을 띄우고 ROS의 최소 실행 단위를 관찰하기 · 약 60분 · 6~7장 완료</p>
+</div>
+
+<h3>이 장을 마치면 할 수 있어요</h3>
+<ul>
+  <li>turtlesim을 실행할 수 있다</li>
+  <li><code>ros2 node list/info</code>로 노드와 제공 기능을 확인한다</li>
+  <li><code>rqt_graph</code>에서 타원·사각·화살표를 읽을 수 있다</li>
+  <li>노드 중복이 보일 때 도메인을 점검한다</li>
+</ul>
+
+<h3>8.1 거북이가 왜 나오나요 <span class="tag orig">원본</span></h3>
+<p>ROS 배포판마다 거북이 마스코트가 있고, turtlesim은 입문자를 위해 만들어진 2D 거북이 시뮬레이터입니다. 이 책에서는 거북이 하나로 기본 명령 → 패키지 만들기 → Python 코드 → 응용까지 길게 사용합니다.</p>
+<div class="callout"><strong>i 보충 - 만약 없다면</strong>
+<pre><code>sudo apt install ros-jazzy-turtlesim   # UbeROS 컨테이너에는 이미 설치됨</code></pre></div>
+
+<h3>8.2 실습 시작 전 세팅 <span class="tag orig">원본</span></h3>
+<h4>▶ 실습 8-1. 거북이 창 띄우기</h4>
+<table>
+  <tr><th>터미널</th><th>용도</th><th>명령</th></tr>
+  <tr><td>①</td><td>거북이 시뮬레이터</td><td><code>ros2 run turtlesim turtlesim_node</code></td></tr>
+  <tr><td>②</td><td>명령 입력용</td><td>(ROS 환경만 source)</td></tr>
+  <tr><td>③</td><td>확인용</td><td><code>ros2 node list</code>, <code>rqt_graph</code> 등</td></tr>
+</table>
+<pre><code># 모든 터미널 공통
+source /opt/ros/jazzy/setup.bash
+export ROS_DOMAIN_ID=77
+
+# 터미널 ①
+ros2 run turtlesim turtlesim_node</code></pre>
+<div class="success"><strong>이렇게 보이면 성공</strong> 파란 배경의 정사각형 창이 뜨고 가운데에 거북이 한 마리가 있습니다. 창 제목은 <strong>TurtleSim</strong>. 터미널에는 실행 로그가 몇 줄 출력됩니다.</div>
+<div class="warnbox"><strong>! Qt 관련 경고가 떠도 괜찮습니다</strong> — 거북이 창이 정상적으로 떴다면 무시해도 됩니다. 창이 안 뜨면 GUI 디스플레이(WSLg) 설정을 의심해 보세요.</div>
+
+<h3>8.3 노드 = 실행 가능한 최소 단위 <span class="tag orig">원본</span></h3>
+<pre><code>ros2 run turtlesim turtlesim_node
+         └ 패키지 이름  └ 실행 파일(노드) 이름</code></pre>
+<div class="callout"><strong>◆ 노드(Node)</strong> — ROS 세계에서 실행 가능한 최소 단위 = 지금 떠 있는 프로그램 하나(프로세스). 노드는 토픽을 발행·구독하고, 서비스와 액션 서버를 제공하는 주체입니다.</div>
+
+<h3>8.4 노드 관찰 명령 3개 <span class="tag orig">원본</span></h3>
+<h4>▶ 실습 8-2. 노드 목록과 상세 정보 (터미널 ②)</h4>
+<pre><code>ros2 node list
+ros2 node info /turtlesim</code></pre>
+<div class="success"><strong>예상 출력 (핵심만)</strong> <code>/turtlesim</code><br>
+<code>ros2 node info /turtlesim</code>에는 Subscribers / Publishers / Service Servers / Action Servers 목록이 출력됩니다. 예: <code>/turtle1/cmd_vel</code>(구독), <code>/turtle1/pose</code>(발행), <code>/turtle1/teleport_absolute</code>(서비스), <code>/turtle1/rotate_absolute</code>(액션).</div>
+<div class="callout"><strong>? 용어가 아직 낯설어도 괜찮습니다</strong> — 지금은 “이 명령으로 노드가 어떤 기능을 제공하는지 목록을 볼 수 있다”는 사실만 기억하세요. 각 항목이 9장(서비스), 10장(토픽), 11장(액션)에서 하나씩 실습됩니다.</div>
+<div class="callout"><strong>◆ 명령어 패턴 미리 보기</strong> — <code>ros2 &lt;대상&gt; &lt;동작&gt;</code> 형식이 반복됩니다. <code>ros2 node list</code>, <code>ros2 topic list</code>, <code>ros2 service list</code>, <code>ros2 action list</code> … 대상만 바꿉니다.</div>
+<h4>▶ 실습 8-3. rqt_graph로 연결 보기</h4>
+<ol>
+  <li>터미널 ③에서 <code>rqt_graph</code> 실행 (없으면 <code>ros2 node list</code>·<code>ros2 topic info -v</code>로 대체).</li>
+  <li>창이 비어 있으면 Refresh 클릭, 드롭다운을 Nodes/Topics (all) 로 변경.</li>
+  <li>타원 <code>/turtlesim</code> 하나가 보이는지 확인.</li>
+  <li>10장에서 토픽을 발행한 뒤 다시 Refresh 하면 그래프가 어떻게 바뀌는지 비교해 보려고 창을 켜 두세요.</li>
+</ol>
+<div class="warnbox"><strong>! 노드가 2개 이상 보이면</strong> — <code>ros2 node list</code>에 <code>/turtlesim</code>이 두 개 보이거나 낯선 노드가 함께 있으면 7장 도메인 점검 목록으로 돌아가세요. 같은 ROS_DOMAIN_ID를 쓰는 다른 인스턴스(예: UbeROS 스택의 Turtlesim 서비스)의 거북이까지 보이는 것입니다. 내 거북이 창이 하나뿐인데 노드가 둘이면 거의 100% 혼선입니다.</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li>노드란 무엇인가요? 실행 명령의 형식은?</li>
+  <li><code>ros2 node info /turtlesim</code>에서 볼 수 있는 네 가지 목록은?</li>
+  <li>rqt_graph에서 타원과 사각형은 각각 무엇인가요?</li>
+  <li>거북이 창은 하나인데 <code>ros2 node list</code>에 <code>/turtlesim</code>이 2개입니다. 원인과 조치는?</li>
+</ol>
+<div class="summary"><strong>✓ 8장 요약</strong>
+<ul>
+  <li>turtlesim은 Desktop 설치에 포함, 없으면 <code>ros-jazzy-turtlesim</code></li>
+  <li>실행: <code>ros2 run turtlesim turtlesim_node</code> (창이 떠야 성공)</li>
+  <li><code>ros2 node list</code> / <code>ros2 node info &lt;노드&gt;</code></li>
+  <li>노드 = 프로그램 하나 = 통신 기능을 제공하는 주체</li>
+  <li>rqt_graph: 타원=노드, 사각=토픽, 화살표=데이터 흐름</li>
+</ul></div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">9</span>
+  <h2>9장. 서비스: "이거 해줘"</h2>
+  <p class="meta">요청-응답 방식으로 거북이를 순간이동·초기화·추가하기 · 약 2시간 · 8장 완료, 거북이 창 실행 중</p>
+</div>
+
+<h3>이 장을 마치면 할 수 있어요</h3>
+<ul>
+  <li>서비스와 토픽의 차이를 말할 수 있다</li>
+  <li><code>.srv</code> 정의의 <code>---</code> 의미를 안다</li>
+  <li>타입 조회 3단계 흐름을 직접 실행한다</li>
+  <li>라디안·네임스페이스 개념을 실습으로 익힌다</li>
+</ul>
+
+<h3>9.1 서비스란 <span class="tag orig">원본</span></h3>
+<pre><code>Client (요청하는 쪽)  ──Request {x: 2, y: 2, theta: 1.57}──▶  Service Server (처리하는 쪽)
+                       ◀──Response (비어 있을 수도 있음)──
+
+.srv 파일 = Request 영역 --- Response 영역
+1:1 통신 · 요청한 쪽이 응답을 기다림 · 짧고 즉시 끝나는 작업에 적합</code></pre>
+<div class="callout"><strong>◆ 서비스(Service)</strong> — 한 노드 안의 서비스 서버에 다른 노드(클라이언트)가 요청(Request)을 보내면, 서버가 요청대로 동작하고 응답(Response)을 돌려주는 1:1 통신. 응답이 비어 있을 수도 있습니다.</div>
+<div class="callout"><strong>? 토픽과 뭐가 다를까요</strong> — 서비스는 “이 작업 한 번 해 줘”라고 시키고 결과를 기다리는 방식입니다. 요청한 쪽과 처리하는 쪽 둘만 아는 통신입니다. 반대로 10장의 토픽은 “누가 듣든 계속 보내는” 방식이라 디버깅과 확장에 유리합니다.</div>
+
+<h3>9.2 서비스 타입 = 데이터 정의 <span class="tag orig">원본</span></h3>
+<div class="callout"><strong>ㄱ 타입(Type)</strong> — “이 통신에서 주고받는 데이터의 형식(정의)”입니다. 서비스는 요청과 응답의 형식이 다를 수 있어 정의가 둘이고, 이를 하나의 <code>.srv</code> 파일에 <code>---</code> 구분자 하나로 나눠 적습니다.</div>
+<h4>◆ 타입을 조회하는 공통 흐름 (앞으로 토픽·액션에서도 반복)</h4>
+<pre><code>1) ros2 service list -t
+2) ros2 interface show &lt;타입&gt;
+3) ros2 service call &lt;이름&gt; &lt;타입&gt; "&lt;데이터&gt;"    # 실제 호출</code></pre>
+<table>
+  <tr><th>목적</th><th>명령</th></tr>
+  <tr><td>서비스 목록</td><td><code>ros2 service list</code></td></tr>
+  <tr><td>타입까지 함께</td><td><code>ros2 service list -t</code></td></tr>
+  <tr><td>특정 서비스 타입</td><td><code>ros2 service type /turtle1/teleport_absolute</code></td></tr>
+  <tr><td>구조 보기</td><td><code>ros2 interface show turtlesim/srv/TeleportAbsolute</code></td></tr>
+  <tr><td>호출</td><td><code>ros2 service call &lt;서비스명&gt; &lt;타입&gt; "&lt;데이터&gt;"</code></td></tr>
+</table>
+<h4>▶ 실습 9-1. 타입 조회 3단계 따라 하기</h4>
+<pre><code>ros2 service list -t
+ros2 service type /turtle1/teleport_absolute
+ros2 interface show turtlesim/srv/TeleportAbsolute</code></pre>
+<div class="success"><strong>예상 출력</strong>
+<pre><code>float32 x
+float32 y
+float32 theta
+---</code></pre>
+구분자 위: 요청(x, y, theta 세 개의 실수). 구분자 아래: 응답 — 비어 있음(돌려줄 값이 없음).</div>
+
+<h3>9.3 좌표와 라디안 — 숫자가 뭘 뜻하나 <span class="tag orig">원본</span></h3>
+<p>거북이는 2차원 평면을 움직이는 모바일 로봇입니다. 위치 <code>x</code>, <code>y</code>와 바라보는 방향 <code>theta</code>(세타)로 자세를 표현합니다. <code>teleport_absolute</code>는 “절대 좌표 (x, y)로 순간이동하고, theta만큼 틀어서 바라봐라”는 뜻입니다.</p>
+<div class="callout"><strong>◆ ROS의 단위계 = MKS</strong> 미터(m) · 킬로그램(kg) · 초(s). 각도는 도(degree)가 아니라 <strong>라디안(radian)</strong>을 씁니다. 90을 넣으면 90도가 아니라 90 rad(≈14바퀴)가 되니 주의!</div>
+<table>
+  <tr><th>도(°)</th><th>라디안</th><th>거북이 방향</th></tr>
+  <tr><td>0°</td><td>0</td><td>오른쪽</td></tr>
+  <tr><td>90°</td><td>약 1.57 (π/2)</td><td>위</td></tr>
+  <tr><td>180°</td><td>약 3.14 (π)</td><td>왼쪽</td></tr>
+  <tr><td>360°</td><td>약 6.28 (2π)</td><td>한 바퀴</td></tr>
+</table>
+
+<h3>9.4 순간이동 실습 <span class="tag orig">원본</span></h3>
+<h4>▶ 실습 9-2. teleport_absolute 호출</h4>
+<pre><code>ros2 service call /turtle1/teleport_absolute turtlesim/srv/TeleportAbsolute "{x: 2, y: 2, theta: 1.57}"
+ros2 service call /turtle1/teleport_absolute turtlesim/srv/TeleportAbsolute "{x: 8, y: 3, theta: 0}"
+ros2 service call /turtle1/teleport_absolute turtlesim/srv/TeleportAbsolute "{x: 5.54, y: 5.54, theta: 3.14}"</code></pre>
+<div class="success"><strong>이렇게 보이면 성공</strong> 거북이가 처음 위치(약 5.54, 5.54)에서 (2, 2)로 순간이동하고, 약 90° 틀어 위를 바라봅니다. 세 번째 명령에서는 가운데로 돌아와 왼쪽을 봅니다.</div>
+<div class="warnbox"><strong>! 데이터 형식에서 틀리기 쉬운 두 가지</strong>
+<ol>
+  <li>중괄호 <code>{}</code>로 감싸고 <code>이름: 값</code> 형태로 씁니다. <code>x:</code> 뒤에는 반드시 한 칸을 띄웁니다.</li>
+  <li>전체를 따옴표 <code>"..."</code>로 묶습니다. 따옴표가 없으면 셸이 <code>{}</code>를 자기 문법으로 해석해 오류가 납니다.</li>
+</ol>
+Tab 자동 완성으로 <code>/turtle1/tele&lt;Tab&gt;</code>, <code>turtlesim/srv/Teleport&lt;Tab&gt;</code>처럼 조립하세요.</div>
+
+<h3>9.5 입력이 비어 있는 서비스 /reset <span class="tag orig">원본</span></h3>
+<h4>▶ 실습 9-3. 초기화 서비스</h4>
+<pre><code>ros2 service type /reset
+ros2 interface show std_srvs/srv/Empty
+ros2 service call /reset std_srvs/srv/Empty</code></pre>
+<div class="success"><strong>예상 출력</strong> <code>std_srvs/srv/Empty</code> 타입은 구분자 <code>---</code>만 있고 양쪽이 비어 있습니다. 호출하면 거북이가 초기 위치·방향으로 돌아오고 그려진 궤적이 지워집니다.</div>
+
+<h3>9.6 거북이 추가 /spawn과 네임스페이스 <span class="tag orig">원본</span></h3>
+<pre><code>ros2 interface show turtlesim/srv/Spawn
+# float32 x
+# float32 y
+# float32 theta
+# string name        # 옵션: 비우면 자동 작명
+# ---
+# string name        # 응답: 생성된 이름</code></pre>
+<h4>▶ 실습 9-4. 거북이 한 마리 더 만들기</h4>
+<pre><code>ros2 service call /spawn turtlesim/srv/Spawn "{x: 1, y: 1, theta: 0, name: ''}"
+ros2 service list
+ros2 service call /turtle2/teleport_absolute turtlesim/srv/TeleportAbsolute "{x: 9, y: 9, theta: 0}"</code></pre>
+<div class="success"><strong>이렇게 보이면 성공</strong> 응답에 <code>name: turtle2</code>가 나오고 거북이가 한 마리 더 생깁니다. <code>ros2 service list</code>를 다시 보면 <code>/turtle1/...</code>와 <code>/turtle2/...</code>로 서비스가 나뉘어 있습니다.</div>
+<div class="callout"><strong>◆ 네임스페이스(Namespace)</strong> — 이름 앞에 붙는 접두어로 같은 기능을 그룹별로 구분하는 방법입니다. 거북이마다 필요한 서비스가 <code>/turtle1</code>, <code>/turtle2</code> 아래에 따로 관리됩니다.</div>
+<div class="callout"><strong>? 이게 왜 중요한가요</strong> — 코드는 한 번만 짜고, 네임스페이스만 바꿔 여러 대의 로봇에 재사용할 수 있습니다. 반면 <code>/reset</code>처럼 앞에 네임스페이스가 없는 서비스는 turtlesim 노드 전체에 대한 것입니다(거북이 두 마리가 함께 초기화되는지 확인해 보세요).</div>
+<div class="mission"><strong>★ 미션 9-A. 거북이 3마리 배치</strong>
+<ol>
+  <li><code>/spawn</code>으로 turtle2, turtle3을 각각 (1, 1)과 (9, 1)에 만드세요. (이름을 <code>name: ''</code>로 두면 자동 작명됩니다.)</li>
+  <li>세 마리를 각각 (2, 2), (5.5, 8), (9, 2)로 순간이동시키세요.</li>
+  <li>turtle3만 <code>theta: 3.14</code>로 왼쪽을 보게 하세요.</li>
+  <li><code>ros2 service list</code>로 각 거북이의 서비스가 <code>/turtleN/...</code>로 따로 생겼음을 확인하세요.</li>
+  <li>힌트: 서비스 이름만 <code>/turtle2/teleport_absolute</code>, <code>/turtle3/teleport_absolute</code>로 바꾸면 타입은 그대로입니다.</li>
+</ol>
+</div>
+<div class="warnbox"><strong>+ 서비스 호출이 안 될 때</strong>
+<table>
+  <tr><th>증상</th><th>원인 / 해결</th></tr>
+  <tr><td>service not available / 계속 대기</td><td>turtlesim 창이 꺼져 있음 → ①번 터미널 다시 확인</td></tr>
+  <tr><td>Could not parse · YAML 오류</td><td>콜론 뒤 공백, 중괄호, 전체 따옴표 확인</td></tr>
+  <tr><td>값은 갔는데 거북이가 안 움직임</td><td>다른 거북이(/turtle2)를 보냈을 수도 → 서비스 이름 확인</td></tr>
+  <tr><td>theta에 90을 넣었더니 빙빙 돌음</td><td>단위는 라디안. 90° = 1.57</td></tr>
+  <tr><td>ros2: command not found</td><td>ROS 환경(source)을 안 함 (7장)</td></tr>
+</table>
+</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li>서비스의 통신 모델을 “요청-응답”으로 설명하고, 토픽과 다른 점 하나를 쓰세요.</li>
+  <li><code>ros2 service call</code>에서 데이터를 "x:2,y:2,theta:1.57"로 쓸 때 형식상 주의점 두 가지는?</li>
+  <li><code>.srv</code> 파일의 구분자 <code>---</code>는 몇 개이며 어떤 영역을 나누나요?</li>
+  <li>theta: 90 대신 1.57을 써야 하는 이유는?</li>
+  <li>같은 teleport_absolute를 두 마리 거북이에게 각각 호출할 수 있는 원리는?</li>
+  <li><code>std_srvs/srv/Empty</code>는 어떤 서비스인가요?</li>
+</ol>
+<div class="summary"><strong>✓ 9장 요약</strong>
+<ul>
+  <li>서비스 = 1:1 요청-응답, 짧고 즉시 끝나는 작업</li>
+  <li>타입 조회 3단계: <code>list -t</code> → <code>interface show</code> → <code>call</code></li>
+  <li><code>.srv</code> = Request <code>---</code> Response (구분자 1개)</li>
+  <li>데이터는 <code>"{키: 값, ...}"</code>, 콜론 뒤 공백·전체 따옴표</li>
+  <li>각도는 라디안, 위치는 미터(MKS)</li>
+  <li>/spawn으로 거북이 추가 → /turtle1·/turtle2 네임스페이스 분리</li>
+</ul></div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">10</span>
+  <h2>10장. 토픽: "계속 흘러가는 데이터"</h2>
+  <p class="meta">pose를 엿보고 cmd_vel로 거북이를 직접 운전하기 · 약 2시간 · 8~9장 완료, 거북이 창 실행 중</p>
+</div>
+
+<h3>이 장을 마치면 할 수 있어요</h3>
+<ul>
+  <li>발행-구독 모델을 설명할 수 있다</li>
+  <li><code>ros2 topic echo</code>로 값을 관찰한다</li>
+  <li>Twist에서 실제로 쓰는 두 필드를 안다</li>
+  <li><code>--once</code>와 <code>--rate</code>의 차이를 실습으로 안다</li>
+</ul>
+
+<h3>10.1 토픽이란 <span class="tag orig">원본</span></h3>
+<pre><code>Publisher (turtlesim) ──publish──▶ /turtle1/pose (turtlesim/msg/Pose) ──▶ Subscriber A
+                                                                    └──▶ Subscriber B
+발행자는 "누가 듣는지" 모릅니다. 구독자는 몇 명이어도, 없어도 됩니다.</code></pre>
+<div class="callout"><strong>◆ 토픽(Topic)</strong> — 발행(publish)하는 노드는 누가 듣는지 신경 쓰지 않고 계속 데이터를 보냅니다. 듣고 싶은 노드는 토픽의 이름과 메시지 타입만 알면 구독(subscribe)할 수 있습니다. 1:N, N:M 연결이 자유롭고 단방향입니다.</div>
+<div class="callout"><strong>? 강사가 들려준 실제 상황</strong> — 주행 로봇에 초음파 센서와 카메라가 있고, 나중에 온도 센서를 추가한다고 해 봅시다. 센서 보드를 시리얼로 붙여 데이터를 주고받는 코드를 매번 새로 짜면 통신 코드가 로봇 코드를 잡아먹습니다. ROS는 “데이터를 주고받는 방식은 고민하지 마세요”라고 해 줍니다. 게다가 토픽은 이름과 타입만 알면 누구나 열람할 수 있어 디버깅에 유리합니다.</div>
+
+<h3>10.2 흘러가는 값 엿보기 — pose <span class="tag orig">원본</span></h3>
+<table>
+  <tr><th>목적</th><th>명령</th></tr>
+  <tr><td>토픽 목록</td><td><code>ros2 topic list</code></td></tr>
+  <tr><td>타입 함께</td><td><code>ros2 topic list -t</code></td></tr>
+  <tr><td>발행/구독 관계까지 상세</td><td><code>ros2 topic list -v</code></td></tr>
+  <tr><td>토픽 하나의 정보</td><td><code>ros2 topic info /turtle1/pose</code></td></tr>
+  <tr><td>타입만</td><td><code>ros2 topic type /turtle1/pose</code></td></tr>
+  <tr><td>구독해서 값 보기</td><td><code>ros2 topic echo /turtle1/pose</code></td></tr>
+  <tr><td>발행하기</td><td><code>ros2 topic pub ...</code></td></tr>
+  <tr><td>메시지 구조</td><td><code>ros2 interface show turtlesim/msg/Pose</code></td></tr>
+</table>
+<table>
+  <tr><th>토픽</th><th>의미</th><th>거북이의 역할</th></tr>
+  <tr><td><code>/turtle1/cmd_vel</code></td><td>속도 명령</td><td>구독 (듣기만 함)</td></tr>
+  <tr><td><code>/turtle1/pose</code></td><td>현재 자세</td><td>발행 (계속 보냄)</td></tr>
+  <tr><td><code>/turtle1/color_sensor</code></td><td>색상 센서 값</td><td>발행</td></tr>
+</table>
+<div class="warnbox"><strong>! 서비스 타입 vs 토픽 타입</strong> — 서비스 타입은 요청·응답 때 주고받는 데이터 형(<code>.srv</code>), 토픽 타입은 그 토픽이 사용하는 메시지의 데이터 형(<code>.msg</code>)입니다. 9장에서는 <code>turtlesim/srv/TeleportAbsolute</code>, 이번 장에서는 <code>turtlesim/msg/Pose</code>와 <code>geometry_msgs/msg/Twist</code>를 씁니다.</div>
+<h4>▶ 실습 10-1. 현재 자세 구독하기</h4>
+<pre><code>ros2 topic info /turtle1/pose
+ros2 interface show turtlesim/msg/Pose
+ros2 topic echo /turtle1/pose</code></pre>
+<p>값이 계속 올라오는 동안 다른 터미널에서 9장의 순간이동 명령을 날려 보세요. echo 창을 보고 <code>Ctrl + C</code>로 구독을 중단합니다.</p>
+<div class="success"><strong>예상 출력</strong> pose 구조는 <code>float32 x, y, theta, linear_velocity, angular_velocity</code>. echo 창에는 다섯 값이 반복 출력되고, 순간이동 뒤에는 x·y·theta가 즉시 바뀝니다.</div>
+
+<h3>10.3 속도 명령 cmd_vel — 모바일 로봇의 핵심 <span class="tag orig">원본</span></h3>
+<div class="callout"><strong>ㄱ cmd_vel = command velocity</strong> — 모바일 로봇 분야에서 속도 명령 토픽 이름으로 거의 표준처럼 쓰이는 이름입니다. 타입은 <code>geometry_msgs/msg/Twist</code> — turtlesim 전용이 아니라 ROS 공용 메시지라는 점이 중요합니다. 실제 TurtleBot3도 같은 타입을 씁니다.</div>
+<pre><code>ros2 topic type /turtle1/cmd_vel
+ros2 interface show geometry_msgs/msg/Twist</code></pre>
+<pre><code>Vector3 linear      # x, y, z 방향 직선 속도 (m/s)
+float64 x, y, z
+Vector3 angular     # x, y, z 축을 중심으로 한 회전 속도 (rad/s)
+float64 x, y, z</code></pre>
+<table>
+  <tr><th>필드</th><th>의미</th><th>단위</th></tr>
+  <tr><td><code>linear.x</code></td><td>앞으로 가는 속도</td><td>m/s</td></tr>
+  <tr><td><code>angular.z</code></td><td>z축 중심 제자리 회전(yaw)</td><td>rad/s</td></tr>
+</table>
+<p>2D 거북이는 <code>linear.x</code>와 <code>angular.z</code>만 사용합니다. 나머지는 0으로 둡니다. linear와 angular를 동시에 주면 원호를 그리며 갑니다.</p>
+
+<h3>10.4 발행 실습 3종 <span class="tag orig">원본</span></h3>
+<h4>▶ 실습 10-2. 한 번만 보내기 / 계속 보내기</h4>
+<pre><code># ① 1회 발행: 앞으로 2 m/s + z축 회전 1.8 rad/s → 호를 그리며 이동
+ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 2.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 1.8}}"
+
+# ② 제자리 회전: linear.x 를 0.0 으로
+ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 1.8}}"
+
+# ③ 계속 발행: --rate 1 (1 Hz = 초당 한 번)
+ros2 topic pub --rate 1 /turtle1/cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 2.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 1.8}}"</code></pre>
+<div class="success"><strong>이렇게 보이면 성공</strong> ①②는 명령을 한 번 보내고 종료하며, 거북이가 잠시 움직입니다. ③은 <code>publishing #1, #2 …</code>가 계속 올라오고 거북이가 원을 그리며 계속 움직입니다. 멈추려면 Ctrl + C.</div>
+<div class="warnbox"><strong>! --once가 움직이는 건 turtlesim의 구현 덕입니다</strong> — <code>--once</code>는 한 번만 발행합니다. turtlesim은 메시지가 한 번만 들어와도 잠시 이동하도록 만들어져 있지만, 수신 측 구현에 따라 결과가 달라집니다. 실제 로봇은 보통 “0.5초 동안 명령이 안 오면 정지”하도록 안전장치를 두므로, 한 번만 보내면 거의 움직이지 않습니다. 그래서 15장에서는 타이머로 계속 발행하는 코드를 씁니다.</div>
+<div class="callout"><strong>◆ Hz(헤르츠)</strong> 초당 반복 횟수. <code>--rate 1</code> = 1초에 한 번, <code>--rate 10</code> = 10 Hz = 0.1초마다 한 번. 15장의 <code>create_timer(0.1, …)</code>가 바로 10 Hz입니다.</div>
+<div class="callout"><strong>+ YAML은 생략해도 됩니다</strong> <code>ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0}, angular: {z: 1.8}}"</code></div>
+<h4>▶ 실습 10-3. 발행자 두 개 붙여 보기</h4>
+<pre><code># 터미널 ②
+ros2 topic pub --rate 1 /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 1.0}, angular: {z: 0.0}}"
+# 터미널 ③
+ros2 topic pub --rate 1 /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.0}, angular: {z: 1.0}}"</code></pre>
+<ol>
+  <li>거북이가 두 신호가 섞인 움직임을 보이는지 관찰.</li>
+  <li><code>ros2 topic info -v /turtle1/cmd_vel</code>로 Publisher가 2개인지 확인.</li>
+  <li>두 터미널 모두 Ctrl + C로 종료.</li>
+</ol>
+<div class="mission"><strong>★ 미션 10-A. 거북이로 원과 사각형 그리기</strong>
+<ol>
+  <li><code>/reset</code>으로 화면을 지웁니다.</li>
+  <li><code>linear.x = 2.0</code>, <code>angular.z = 1.0</code>을 <code>--rate 10</code>으로 약 6초 발행 → 원이 그려집니다.</li>
+  <li>Ctrl + C 후, <code>--once</code>로 <code>linear.x = 2.0</code>만 1초 간격으로 네 번 보내고 사이사이에 <code>--rate 10</code>으로 <code>angular.z = 1.57</code>을 잠깐 보내 대략적인 사각형을 그려 보세요.</li>
+</ol>
+</div>
+<div class="warnbox"><strong>+ 토픽 실습이 안 될 때</strong>
+<table>
+  <tr><th>증상</th><th>원인 / 해결</th></tr>
+  <tr><td>topic echo에 아무것도 안 나옴</td><td>토픽 이름 오타, turtlesim 꺼짐, 도메인 ID 불일치</td></tr>
+  <tr><td>거북이가 잠깐만 움직임</td><td><code>--once</code> 때문 → <code>--rate 10</code> 사용</td></tr>
+  <tr><td>Ctrl + C를 눌러도 계속 돎</td><td>다른 터미널이 아직 발행 중 → 그 터미널도 종료</td></tr>
+  <tr><td>Could not parse 오류</td><td>중첩 중괄호, 키: 값 공백, 전체 따옴표 확인</td></tr>
+  <tr><td>발행했는데 전혀 안 움직임</td><td>linear.x/angular.z 둘 다 0인지, /turtle2에 보내진 않았는지 확인</td></tr>
+</table>
+</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li>토픽과 서비스의 연결 구조 차이를 1:N/1:1로 설명하세요.</li>
+  <li>/turtle1/cmd_vel을 제자리 회전시키려면 어느 필드에 값을 넣고, 어느 필드를 0으로 두나요?</li>
+  <li>--once와 --rate 1의 차이는? 실제 로봇에서 --once만 쓰면 위험한 이유는?</li>
+  <li>geometry_msgs/msg/Twist가 turtlesim 전용이 아니라는 점이 왜 중요할까요?</li>
+  <li>ros2 topic echo /turtle1/pose에 나오는 다섯 필드를 쓰세요.</li>
+</ol>
+<div class="summary"><strong>✓ 10장 요약</strong>
+<ul>
+  <li>토픽 = 이름+타입만 알면 누구나 붙는 지속 데이터 흐름</li>
+  <li>echo로 관찰, pub로 발행, info로 발행/구독자 수 확인</li>
+  <li>Twist = linear 3축 + angular 3축, 2D는 linear.x / angular.z 만</li>
+  <li>--once 1회 / --rate N N Hz 계속 / 종료는 Ctrl + C</li>
+  <li>여러 발행자가 붙을 수 있어 topic info·graph로 추적한다</li>
+  <li>서비스와 달리 확장·디버깅에 유리 (이름과 타입만 알면 열람 가능)</li>
+</ul></div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">11</span>
+  <h2>11장. 액션: "오래 걸리는 일"</h2>
+  <p class="meta">목표를 주고 중간 피드백을 받으며 회전시키기 · 약 90분 · 8~10장 완료, 거북이 창 실행 중</p>
+</div>
+
+<h3>이 장을 마치면 할 수 있어요</h3>
+<ul>
+  <li>액션이 서비스+토픽의 결합임을 설명한다</li>
+  <li><code>.action</code> 정의의 구분자 2개를 안다</li>
+  <li>키보드로 액션을 발생시킨다</li>
+  <li><code>send_goal --feedback</code>으로 진행 상황을 본다</li>
+</ul>
+
+<h3>11.1 왜 액션이 따로 있나요 <span class="tag orig">원본</span></h3>
+<pre><code>Goal {theta: 3.14}
+Action Client ──▶ Action Server
+   ◀── Feedback remaining = 2.1
+   ◀── Feedback remaining = 0.7
+   ◀── Result SUCCEEDED
+
+.action 파일 = Goal --- Result --- Feedback (구분자 2개)</code></pre>
+<div class="callout"><strong>◆ 액션(Action)</strong> — 서버에 목표(Goal)를 보내면, 서버가 수행하는 중간 과정을 피드백(Feedback)으로 계속 알려 주고, 끝나면 결과(Result)를 줍니다. 오래 걸리는 작업에 쓰는 통신입니다.</div>
+<div class="callout"><strong>≈ 내비게이션으로 비유하면</strong> “지도 위 좌표 (1.9, 1.0)으로 가” = Goal. 가는 도중 “1.1m 남음, 0.7m 남음…” = Feedback. 도착하면 “다 왔습니다” = Result.</div>
+
+<h3>11.2 .action 정의 — 구분자가 두 개 <span class="tag orig">원본</span></h3>
+<pre><code>ros2 action list
+ros2 action list -t
+ros2 interface show turtlesim/action/RotateAbsolute
+# float32 theta      # Goal : 목표 각도(절대 각도)
+# ---
+# float32 delta      # Result : 회전한 양
+# ---
+# float32 remaining  # Feedback : 남은 각도</code></pre>
+<table>
+  <tr><th>종류</th><th>파일</th><th>구분자</th><th>영역</th></tr>
+  <tr><td>서비스</td><td><code>.srv</code></td><td><code>---</code> 1개</td><td>Request / Response</td></tr>
+  <tr><td>액션</td><td><code>.action</code></td><td><code>---</code> 2개</td><td>Goal / Result / Feedback</td></tr>
+  <tr><td>토픽</td><td><code>.msg</code></td><td>없음</td><td>메시지 필드만</td></tr>
+</table>
+
+<h3>11.3 키보드로 액션 써 보기 <span class="tag orig">원본</span></h3>
+<h4>▶ 실습 11-1. turtle_teleop_key</h4>
+<table>
+  <tr><th>터미널</th><th>명령</th></tr>
+  <tr><td>①</td><td><code>ros2 run turtlesim turtlesim_node</code></td></tr>
+  <tr><td>②</td><td><code>ros2 run turtlesim turtle_teleop_key</code></td></tr>
+</table>
+<ol>
+  <li>②번 터미널을 한 번 클릭해 활성화합니다. (키 입력은 그 창으로 들어갑니다.)</li>
+  <li>화살표 키로 이동 → cmd_vel 토픽 발행 (10장).</li>
+  <li>G B V C D E R T 키를 하나 눌러 봅니다 → 액션 rotate_absolute 목표 전송.</li>
+  <li>회전이 끝나면 teleop 터미널에 Rotation goal completed 류 메시지가 뜹니다.</li>
+  <li>회전 도중 다른 키를 눌러 이전 목표가 중단/교체되는 메시지를 확인.</li>
+  <li>F키로 진행 중인 목표를 취소해 봅니다.</li>
+</ol>
+<div class="callout"><strong>? 왜 하필 GBVCDERT인가요</strong> 키보드에서 이 키들이 다이아몬드 형태로 배치되어 있고, G가 0° 기준이며 방향이 바뀔 때마다 일정 각도로 돌아갑니다. 즉 각 키가 하나의 절대 각도에 대응합니다.</div>
+<div class="warnbox"><strong>! 화살표 키가 안 먹힐 때</strong> — 십중팔구 teleop을 실행한 그 터미널을 클릭하지 않아서입니다. 마우스 포커스가 있는 창으로만 키가 전달됩니다.</div>
+
+<h3>11.4 터미널에서 목표 직접 보내기 <span class="tag orig">원본</span></h3>
+<h4>▶ 실습 11-2. send_goal 과 피드백</h4>
+<pre><code>ros2 action send_goal /turtle1/rotate_absolute turtlesim/action/RotateAbsolute "{theta: 3.14}"
+ros2 action send_goal /turtle1/rotate_absolute turtlesim/action/RotateAbsolute "{theta: 0.0}"
+
+# 피드백까지 보려면 --feedback
+ros2 action send_goal --feedback /turtle1/rotate_absolute \
+  turtlesim/action/RotateAbsolute "{theta: 1.57}"</code></pre>
+<div class="success"><strong>이렇게 보이면 성공</strong> 거북이가 제자리에서 회전하고, 완료되면 결과와 함께 SUCCEEDED 메시지가 표시됩니다. <code>--feedback</code>을 붙이면 회전하는 동안 <code>remaining</code>(남은 각도) 값이 점점 줄어들며 여러 번 출력됩니다.</div>
+<h4>▶ 실습 11-3. rqt_graph로 액션 연결 보기</h4>
+<ol>
+  <li>rqt_graph 실행 → Refresh (또는 <code>ros2 action info /turtle1/rotate_absolute</code>).</li>
+  <li>cmd_vel(토픽) 연결과 함께 goal, feedback, result, status 등 액션 관련 연결이 보이는지 확인.</li>
+  <li>teleop을 켰을 때와 껐을 때 그래프가 달라지므로 매번 Refresh 하세요.</li>
+</ol>
+<div class="callout"><strong>◆ 액션은 내부에 여러 토픽·서비스가 있습니다</strong> rqt_graph에서 액션 하나가 여러 갈래로 보이는 이유입니다. 사용하는 입장에서는 Goal / Feedback / Result 세 가지만 기억하면 됩니다.</div>
+<div class="warnbox"><strong>+ 액션 실습이 안 될 때</strong>
+<table>
+  <tr><th>증상</th><th>해결</th></tr>
+  <tr><td>목표를 보냈는데 아무 일도 없음</td><td>turtlesim 꺼짐 또는 /turtle1 이름 확인, 도메인 ID 확인</td></tr>
+  <tr><td>키가 안 먹힘</td><td>teleop 터미널 클릭해서 포커스 주기</td></tr>
+  <tr><td>계속 Waiting for an action server</td><td>액션 서버(=turtlesim)가 아직 안 뜸 → ①번 터미널 확인</td></tr>
+  <tr><td>취소가 안 됨</td><td>F는 teleop 사용 시에만. CLI에서는 Ctrl + C로 클라이언트 종료</td></tr>
+</table>
+</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li>액션이 “서비스와 토픽이 섞인 형태”인 이유를 Goal·Feedback·Result로 설명하세요.</li>
+  <li>.srv와 .action의 구분자 개수와 영역을 각각 쓰세요.</li>
+  <li>화살표 키와 GBVCDERT 키는 각각 어떤 통신을 발생시키나요?</li>
+  <li>오래 걸리는 주행 작업에 서비스 대신 액션을 쓰는 이유는?</li>
+  <li>--feedback 옵션을 붙이면 무엇을 볼 수 있나요?</li>
+</ol>
+<div class="summary"><strong>✓ 11장 요약</strong>
+<ul>
+  <li>액션 = 목표(Goal) → 피드백(Feedback) → 결과(Result)</li>
+  <li>.action = 구분자 --- 2개 (Goal / Result / Feedback)</li>
+  <li>turtlesim: /turtle1/rotate_absolute, 목표는 절대 각도 theta</li>
+  <li>turtle_teleop_key: 화살표=토픽, G~T=액션, F=취소, 터미널 포커스 필수</li>
+  <li><code>ros2 action send_goal ... --feedback</code> 로 진행 상황 관찰</li>
+</ul></div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">12</span>
+  <h2>12장. 세 가지 통신 정리와 CLI 종합 실습</h2>
+  <p class="meta">노드·토픽·서비스·액션을 한 장으로 정리하고 미션 수행 · 약 90분 · 8~11장 완료</p>
+</div>
+
+<h3>이 장을 마치면 할 수 있어요</h3>
+<ul>
+  <li>세 통신 방식을 상황에 맞게 고를 수 있다</li>
+  <li>타입 조회 공통 패턴을 혼자 재현한다</li>
+  <li>여러 명령을 조합해 미션을 완수한다</li>
+  <li><code>ros2 node info</code>를 처음과 다르게 읽는다</li>
+</ul>
+
+<h3>12.1 한 장 비교표 <span class="tag orig">원본</span></h3>
+<table>
+  <tr><th>구분</th><th>토픽 Topic</th><th>서비스 Service</th><th>액션 Action</th></tr>
+  <tr><td>모델</td><td>발행-구독(Pub/Sub)</td><td>요청-응답(Req/Res)</td><td>목표-피드백-결과</td></tr>
+  <tr><td>연결</td><td>1:N, N:M 자유</td><td>1:1</td><td>1:1</td></tr>
+  <tr><td>방향</td><td>단방향</td><td>양방향(요청 → 응답)</td><td>양방향(+진행 상황)</td></tr>
+  <tr><td>타입 파일</td><td>.msg</td><td>.srv (--- 1개)</td><td>.action (--- 2개)</td></tr>
+  <tr><td>적합한 예</td><td>센서 값, 속도 명령</td><td>순간이동, 초기화, 생성</td><td>목적지 이동, 회전</td></tr>
+  <tr><td>turtlesim 예</td><td>/turtle1/cmd_vel, /turtle1/pose</td><td>/teleport_absolute, /spawn, /reset</td><td>/turtle1/rotate_absolute</td></tr>
+  <tr><td>확인 명령</td><td>ros2 topic …</td><td>ros2 service …</td><td>ros2 action …</td></tr>
+</table>
+<div class="callout"><strong>◆ 선택 기준 다시 한번</strong> “끝날 때까지 기다려야 하나?” → 기다릴 필요 없이 계속 오는 데이터 = <strong>토픽</strong>, 즉시 끝 = <strong>서비스</strong>, 몇 초 걸리고 중간 상태가 필요 = <strong>액션</strong>.</div>
+
+<h3>12.2 타입을 조회하는 공통 패턴 (외울 유일한 것) <span class="tag orig">원본</span></h3>
+<pre><code>1) ros2 &lt;topic|service|action&gt; list -t             # 이름과 타입 확인
+2) ros2 interface show &lt;타입&gt;                     # 데이터 구조 확인
+3) ros2 &lt;topic pub|service call|action send_goal&gt; &lt;이름&gt; &lt;타입&gt; "&lt;데이터&gt;"</code></pre>
+<div class="callout"><strong>? 이 흐름이면 모르는 패키지도 다룰 수 있습니다</strong> 나중에 처음 보는 로봇 패키지를 만나도 이름 → 타입 → 구조 → 호출 순서만 지키면 됩니다. <code>ros2 interface show</code>가 곧 그 패키지의 설명서가 됩니다.</div>
+
+<h3>12.3 다시 보는 ros2 node info <span class="tag orig">원본</span></h3>
+<h4>▶ 실습 12-1. 8장에서 봤던 목록 다시 읽기</h4>
+<pre><code>ros2 node info /turtlesim</code></pre>
+<p>8장에서는 낯설었던 Subscribers / Publishers / Service Servers / Action Servers 목록을 이제 각각 어느 장에서 다뤘는지 소리 내어 말해 보세요. <code>/turtle1/cmd_vel</code>은 10장, <code>/turtle1/teleport_absolute</code>는 9장, <code>/turtle1/rotate_absolute</code>는 11장입니다.</p>
+
+<h3>12.4 종합 실습 — 거북이 두 마리 퍼레이드 <span class="tag orig">원본</span></h3>
+<div class="mission"><strong>★ 미션 12-A. CLI만으로 완성하는 7단계</strong>
+<table>
+  <tr><th>단계</th><th>할 일</th><th>사용할 명령</th></tr>
+  <tr><td>1</td><td>화면 초기화</td><td><code>ros2 service call /reset std_srvs/srv/Empty</code></td></tr>
+  <tr><td>2</td><td>turtle2를 (2, 2)에 생성</td><td><code>ros2 service call /spawn turtlesim/srv/Spawn "{x: 2.0, y: 2.0, theta: 0.0, name: ''}"</code></td></tr>
+  <tr><td>3</td><td>turtle1을 (8, 8)로 순간이동</td><td><code>ros2 service call /turtle1/teleport_absolute turtlesim/srv/TeleportAbsolute "{x: 8.0, y: 8.0, theta: 0.0}"</code></td></tr>
+  <tr><td>4</td><td>turtle1이 원을 그리며 5초간 이동</td><td><code>ros2 topic pub --rate 10 /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 2.0}, angular: {z: 1.0}}"</code> (약 5초 뒤 Ctrl + C)</td></tr>
+  <tr><td>5</td><td>turtle2를 180° 회전</td><td><code>ros2 action send_goal /turtle2/rotate_absolute turtlesim/action/RotateAbsolute "{theta: 3.14}"</code></td></tr>
+  <tr><td>6</td><td>turtle2의 현재 자세 확인</td><td><code>ros2 topic echo /turtle2/pose</code> (몇 줄 보고 Ctrl + C)</td></tr>
+  <tr><td>7</td><td>연결 구조 관찰</td><td><code>rqt_graph</code> → Refresh (또는 <code>ros2 node list</code>)</td></tr>
+</table>
+</div>
+<div class="success"><strong>성공 체크리스트</strong>
+<ul>
+  <li>거북이가 두 마리 보인다</li>
+  <li><code>ros2 service list</code>에 <code>/turtle1/...</code>과 <code>/turtle2/...</code>가 따로 있다</li>
+  <li><code>ros2 topic list</code>에 <code>/turtle1/pose</code>, <code>/turtle2/pose</code>, <code>/turtle1/cmd_vel</code>, <code>/turtle2/cmd_vel</code>이 있다</li>
+  <li>회전 명령 후 터미널에 SUCCEEDED가 나온다</li>
+  <li>그래프에 turtlesim 노드와 여러 토픽이 연결돼 있다</li>
+</ul>
+</div>
+<div class="warnbox"><strong>+ 미션 중 자주 나는 실수</strong>
+<table>
+  <tr><th>증상</th><th>원인</th></tr>
+  <tr><td>turtle2가 안 생김</td><td><code>/spawn</code>의 <code>name: ''</code> 에 따옴표 두 개가 정확한지 확인</td></tr>
+  <tr><td>회전이 안 됨</td><td><code>/turtle2/rotate_absolute</code> 처럼 네임스페이스를 붙였는지 확인</td></tr>
+  <tr><td>원이 안 그려짐</td><td><code>--once</code>를 씀 / angular.z가 0 / 너무 빨리 Ctrl + C</td></tr>
+  <tr><td>pose에 값이 안 나옴</td><td>echo /turtle1/pose를 켰는데 turtle2를 보고 있는 중 → 이름 확인</td></tr>
+  <tr><td>모든 게 남과 섞임</td><td>ROS_DOMAIN_ID 재점검 (7장)</td></tr>
+</table>
+</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li>“센서 값”, “초기화”, “목적지까지 주행”에 각각 어울리는 통신 방식을 쓰세요.</li>
+  <li>처음 보는 ROS 패키지의 서비스를 호출해야 합니다. 어떤 명령을 어떤 순서로 실행하시겠습니까?</li>
+  <li>.msg / .srv / .action의 차이를 한 줄씩 쓰세요.</li>
+  <li><code>ros2 node info /turtlesim</code>의 네 가지 목록은 각각 어느 통신 방식에 대응하나요?</li>
+  <li>미션에서 turtle2에게 순간이동을 시키려면 서비스 이름을 어떻게 바꿔야 하나요?</li>
+</ol>
+<div class="summary"><strong>✓ Part III 요약</strong>
+<ul>
+  <li>노드 = 프로그램 하나 / 토픽 = 계속 흐름 / 서비스 = 한 번 요청 / 액션 = 오래 걸리는 일</li>
+  <li>모든 통신은 이름 + 타입으로 식별 → <code>list -t</code> → <code>interface show</code> → 호출</li>
+  <li>데이터 정의: .msg / .srv(---1) / .action(---2)</li>
+  <li>2D 속도는 Twist의 linear.x + angular.z, 각도는 라디안</li>
+  <li>/turtle1, /turtle2 네임스페이스로 같은 코드를 여러 로봇에 재사용</li>
+  <li>다음 부(Part IV)부터는 이 명령들을 Python 코드로 옮깁니다</li>
+</ul></div>
+
+<footer>
+원본 「ROS2_입문_실습해설서」 기반 UbeROS 적응판 · Part III (8~12장) · 2026-12-14<br>
+다음: Part IV (13~17장: rclpy 구독·발행·서비스 클라이언트)
+</footer>
+
+</body>
+</html>

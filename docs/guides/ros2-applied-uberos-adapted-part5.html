@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 응용 실습·해설서 — UbeROS 적응판 (Part V)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:6rem 0 5rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .toc { border:1px solid var(--line); border-radius:8px; padding:.7rem 1.2rem; page-break-after:always; }
+  .toc ol { font-size:9.6pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 응용 · Part V</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">rqt · rosbag · launch와 총정리 <strong>UbeROS 적응판</strong></p>
+  <p style="margin-top:2rem">원본 「ROS2_응용_실습해설서」를 <strong>현재 이 PC의 UbeROS 환경</strong>(Ubuntu 24.04 WSL2 · ROS 2 Jazzy · 브라우저 UI)에 맞게 수정한 판. 원본의 설명·실습·확인 문제·요약은 유지하고, 설치·경로·도구 절차 등 환경 종속 부분만 UbeROS 절차로 바꾼다.</p>
+  <p style="font-size:9pt">기준 환경: UbeROS (Docker Compose) · ROS 2 Jazzy Jalisco · turtlesim · rclpy · Python 3.12 · 컨테이너 <code>uberos-ros-1</code> · 워크스페이스 <code>/ros_ws</code>(호스트 <code>~/uberos-workspace/src</code>)</p>
+  <p style="font-size:9pt">원본 기준: Ubuntu 22.04 LTS · ROS 2 Humble · Python 3.10 · 워크스페이스 <code>~/ros2_study</code></p>
+  
+  <p style="font-size:9pt">Part V (12~15장) · 2026-12-14</p>
+</div>
+<div class="toc">
+  <strong>이 적응판에 대하여</strong>
+  <p>원본은 15장(0장 안내 포함) + 부록 A~F, 총 67쪽입니다. 이 적응판은 <strong>원본의 모든 장·실습·확인 문제를 유지</strong>하되 환경 종속 부분만 UbeROS(Jazzy, 브라우저 Terminal/Code Editor, 컨테이너 <code>/ros_ws</code>)에 맞게 바꿉니다. 분량이 크므로 Part 단위로 제공합니다. 각 장 앞의 <span class="tag adapt">적응</span> 상자가 바뀐 부분이고, 필요하면 <span class="tag orig">원본</span> 배지로 원본 유지 구간을 표시합니다.</p>
+  <ol><li>Part I — 읽는 법 · 1~2장</li>
+<li>Part II — 3~5장</li>
+<li>Part III — 6~8장</li>
+<li>Part IV — 9~11장: 액션 · 파라미터 · 로그</li>
+<li>Part V (이 문서) — 12장 rqt · 13장 rosbag · 14장 launch · 15장 총정리</li>
+<li>부록 — A~F</li></ol>
+</div>
+<div class="chapter-head"><span class="no">12</span><h2 id="rqt로-보고-그리고-보내기">12. rqt로 보고, 그리고, 보내기</h2></div>
+<div class="callout warn"><strong><span class="tag adapt">적응</span> UbeROS</strong> <strong>rqt 미설치:</strong> 이 장의 rqt 실습은 <code>apt-get install -y ros-jazzy-rqt ros-jazzy-rqt-graph ros-jazzy-rqt-plot ros-jazzy-rqt-publisher</code>(컨테이너, WSLg 전제) 후 진행하거나, CLI(<code>ros2 topic echo/pub</code>)와 Foxglove로 대체합니다. 개념 설명은 원본 그대로 유지했습니다.</div>
+
+<p>터미널 명령을 길게 입력하는 것이 불편하다면 <strong>GUI 도구 rqt</strong> 가 편합니다. (강사는 터미널을 더 자주 쓰는 편이라고 합니다.)</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">rqt</span></span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>플러그인 (Plugins ▸)</th>
+<th>기능</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Visualization ▸ Plot</strong></td>
+<td>토픽 값을 <strong>그래프로</strong> 그림</td>
+<td><code>+</code> 로 <code>/turtle1/pose/x</code>, <code>/turtle1/pose/y</code> 등 추가, <code>-</code> 로 제거. <strong>X축 범위·Y축 범위</strong>를 직접 지정하면 보기 좋음</td>
+</tr>
+<tr class="even">
+<td><strong>Topics ▸ Topic Monitor</strong></td>
+<td>토픽 목록과 <strong>현재 값</strong></td>
+<td>갱신이 <strong>느려서</strong> 빠르게 변하는 값 관찰에는 부적합. 정지된 값 확인용</td>
+</tr>
+<tr class="odd">
+<td><strong>Topics ▸ Message Publisher</strong></td>
+<td>토픽을 <strong>GUI로 발행</strong></td>
+<td>토픽/타입 선택 후 주기(Hz)와 값을 입력하고 체크</td>
+</tr>
+<tr class="even">
+<td><strong>Services ▸ Service Caller</strong></td>
+<td>서비스 <strong>호출</strong></td>
+<td><code>reset</code>, <code>kill</code>, <code>teleport_absolute</code> 등. 값을 입력하고 <strong>Call</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>Actions ▸</strong></td>
+<td>액션 <strong>타입 확인</strong> 정도</td>
+<td>액션을 실제로 보내는 용도는 아님</td>
+</tr>
+<tr class="even">
+<td><strong>Logging ▸ Console</strong></td>
+<td>로그</td>
+<td>11장</td>
+</tr>
+<tr class="odd">
+<td><strong>Introspection ▸ Node Graph</strong> (<code>rqt_graph</code>)</td>
+<td>노드·토픽 연결</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><strong>Configuration ▸ Dynamic Reconfigure</strong></td>
+<td>파라미터 변경</td>
+<td>10장</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Plot 실습</strong></p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run turtlesim turtlesim_node</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> topic pub <span class="at">--rate</span> 1 /turtle1/cmd_vel geometry_msgs/msg/Twist <span class="st">&quot;{linear: {x: 2.0}, angular: {z: 2.0}}&quot;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">rqt</span>          <span class="co"># Plot → /turtle1/pose/x, /turtle1/pose/y 추가</span></span></code></pre></div>
+<ul>
+<li>원을 그리며 도는 거북이의 x, y는 <strong>사인/코사인 곡선</strong>으로 보입니다. (입문편의 삼각함수와 연결)</li>
+<li>센서 값을 <strong>숫자 한 줄</strong>로만 보는 것보다 <strong>앞뒤 흐름</strong>을 그래프로 보는 것이 중요합니다.</li>
+<li><strong>용도에 따라 도구를 나눠 쓰세요:</strong> 영상/이미지 → rqt 이미지 뷰어, 포인트 클라우드 등 3D 센서 → <strong>RViz(rviz2)</strong>, 빠른 확인 → 터미널(<code>topic echo</code>), 값의 흐름 → Plot. (RViz는 심화편에서 다룸)</li>
+</ul>
+<p><strong>Message Publisher 실습:</strong> <code>rqt → Plugins → Topics → Message Publisher</code>에서 <code>/turtle1/cmd_vel</code>을 선택해 추가하고 <code>angular.z</code> 등을 입력한 뒤 체크하면 해당 주기로 발행됩니다. <strong>이미 다른 곳에서 발행 중이라도 추가로 발행</strong>되어 값이 합쳐 영향을 줍니다.</p>
+<hr />
+<div class="chapter-head"><span class="no">13</span><h2 id="rosbag-토픽을-기록하고-다시-재생하기">13. rosbag — 토픽을 기록하고 다시 재생하기</h2></div>
+<div class="callout "><strong><span class="tag adapt">적응</span> UbeROS</strong> UbeROS 실험 기록은 MCAP 스토리지(<code>ros2 bag record --storage mcap</code>)를 표준으로 사용합니다. 기본 sqlite3도 그대로 가능하며, 재생은 <code>ros2 bag play &lt;bag&gt;</code>입니다. 종료 시 Ctrl+C로 확실히 저장하세요(원본 주의).</div>
+
+<h3 id="개념과-활용">13.1 개념과 활용</h3>
+<ul>
+<li><strong>rosbag = 토픽을 저장(record)하고, 타이밍에 맞춰 다시 발행(play)</strong> 하는 기능입니다. (ROS 2에서는 <code>ros2 bag</code>)</li>
+<li><strong>활용 사례(강사 경험):</strong> 야외 테스트에서 로봇이 <strong>오동작</strong>하면, 그 구간의 토픽(카메라, 모터 명령, IMU 등)을 <strong>bag으로 기록</strong>해 두고 <strong>실험실로 가져와</strong> 재생하면서 상황을 <strong>재현·분석</strong>합니다. 로봇을 공중에 매달고 같은 토픽을 쏴서 구동을 확인하는 식으로도 씁니다. 자율주행 연구용 <strong>bag 파일 데이터셋</strong>(라이다, 카메라, 지도 등)도 이런 형태로 제공됩니다.</li>
+<li>코드를 현장에서 바로 고치기 어려운 환경에서 특히 유용합니다.</li>
+</ul>
+<h3 id="기록과-재생">13.2 기록과 재생</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run turtlesim turtlesim_node</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> topic pub <span class="at">--rate</span> 1 /turtle1/cmd_vel geometry_msgs/msg/Twist <span class="st">&quot;{linear: {x: 2.0}, angular: {z: 2.0}}&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> bag record <span class="at">-o</span> turtle_test <span class="at">-a</span>          <span class="co"># 모든 토픽(-a)을 turtle_test 폴더(-o)에 기록</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">#   (수 바퀴 돌게 둔 뒤)  Ctrl + C  ← 저장 완료. 반드시 Ctrl+C로 종료해야 저장이 끝남</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> bag play turtle_test                  <span class="co"># 기록된 토픽을 재생(발행)</span></span></code></pre></div>
+<ul>
+<li>기록 후 <strong><code>ls</code></strong> 로 보면 <code>turtle_test</code> 폴더가 생겨 있습니다.</li>
+<li><strong>재생 확인:</strong> 발행 중이던 <code>topic pub</code>을 <code>Ctrl + C</code>로 끄고 거북이가 멈춘 상태에서 <code>ros2 bag play</code>를 실행하면 <strong>저장된 <code>cmd_vel</code>이 그대로 발행</strong>되어 거북이가 다시 움직입니다.</li>
+<li><strong>주의:</strong> <code>cmd_vel</code>은 <strong>속도 명령</strong>이지 위치 명령이 아닙니다. 재생 시작 위치가 다르면 로봇이 <strong>다른 곳으로</strong> 갈 수 있습니다.</li>
+<li><code>rqt</code> 의 <strong>Bag</strong> 플러그인(Plugins ▸ Logging ▸ Bag)으로 bag을 열어 <strong>GUI에서 확인·재생</strong>할 수도 있습니다.</li>
+<li><strong>【보충】</strong> 기록 내용 확인: <code>ros2 bag info turtle_test</code></li>
+</ul>
+<h3 id="확인-문제-1213장">13.3 확인 문제 (12~13장)</h3>
+<ol type="1">
+<li>rqt에서 토픽 값의 <strong>흐름</strong>을 보려면 어떤 플러그인을 쓰는가?</li>
+<li>빠르게 변하는 값을 Topic Monitor로 보면 안 좋은 이유는?</li>
+<li><code>ros2 bag record</code>를 끝낼 때 왜 <code>Ctrl + C</code>가 필수인가?</li>
+<li>bag의 <code>cmd_vel</code> 재생 결과가 기록 때와 다를 수 있는 이유는?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">14</span><h2 id="launch-여러-노드를-한-번에-실행하기">14. launch — 여러 노드를 한 번에 실행하기</h2></div>
+<div class="callout "><strong><span class="tag adapt">적응</span> UbeROS</strong> <code>launch</code>/<code>launch_ros</code>/<code>launch_xml</code>은 컨테이너에 설치되어 있습니다. <code>source /ros_ws/install/setup.bash</code> 후 <code>ros2 launch &lt;패키지&gt; &lt;파일&gt;</code>로 실행하세요. launch 파일은 <code>setup.py</code>의 data_files에 share/&lt;pkg&gt;/launch로 등록해야 설치됩니다.</div>
+
+<h3 id="개념">14.1 개념</h3>
+<ul>
+<li><code>ros2 launch</code>는 <strong>한 터미널에서 여러 노드를 한꺼번에 실행</strong>하고, 그때 <strong>파라미터·네임스페이스·이름</strong> 등을 지정할 수 있는 기능입니다.</li>
+<li>다른 사람이 만든 패키지(슬램, 내비게이션 등)를 쓰게 되면 <strong>가장 많이 쓰게 되는 기능</strong>이며 대부분 launch로 실행합니다.</li>
+<li>launch 파일 형식은 <strong>Python(<code>*.launch.py</code>)</strong> 과 <strong>XML(<code>*.launch.xml</code>)</strong> 두 가지가 많이 쓰입니다. 강사는 개인적으로 <strong>XML이 읽기 편해서 좋다</strong>고 말합니다. 다만 Python 형식의 예제가 워낙 많아 Python도 알아 둬야 합니다.</li>
+</ul>
+<h3 id="폴더와-setup.py-준비">14.2 폴더와 <code>setup.py</code> 준비</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /ros_ws/src/my_first_package</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> launch</span></code></pre></div>
+<p><code>setup.py</code> 상단에 import, <code>data_files</code>에 launch 폴더 등록 (<strong>launch 파일을 설치 경로로 복사</strong>하기 위함)</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> glob <span class="im">import</span> glob</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> setuptools <span class="im">import</span> setup</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>package_name <span class="op">=</span> <span class="st">&#39;my_first_package&#39;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>setup(</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span>package_name,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ...</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    data_files<span class="op">=</span>[</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        (<span class="st">&#39;share/ament_index/resource_index/packages&#39;</span>, [<span class="st">&#39;resource/&#39;</span> <span class="op">+</span> package_name]),</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        (<span class="st">&#39;share/&#39;</span> <span class="op">+</span> package_name, [<span class="st">&#39;package.xml&#39;</span>]),</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        (os.path.join(<span class="st">&#39;share&#39;</span>, package_name, <span class="st">&#39;launch&#39;</span>), glob(os.path.join(<span class="st">&#39;launch&#39;</span>, <span class="st">&#39;*.launch.py&#39;</span>))),</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        (os.path.join(<span class="st">&#39;share&#39;</span>, package_name, <span class="st">&#39;launch&#39;</span>), glob(os.path.join(<span class="st">&#39;launch&#39;</span>, <span class="st">&#39;*.launch.xml&#39;</span>))),</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    ],</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ...</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div>
+<ul>
+<li><code>glob('launch/*.launch.py')</code> : launch 폴더의 <strong>모든 <code>.launch.py</code> 파일</strong>을 설치 대상으로 지정. XML도 쓰려면 한 줄 더.</li>
+<li><strong>launch 파일을 추가하거나 바꾼 뒤에는 반드시 빌드(설치)</strong> 해야 <code>ros2 launch</code>가 찾습니다.</li>
+</ul>
+<h3 id="python-launch-파일-노드-2개-실행">14.3 Python launch 파일 — 노드 2개 실행</h3>
+<p><code>launch/turtlesim_n_teleop.launch.py</code></p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> launch <span class="im">import</span> LaunchDescription</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> launch_ros.actions <span class="im">import</span> Node</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> generate_launch_description():</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> LaunchDescription([</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>        Node(</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>            package<span class="op">=</span><span class="st">&#39;turtlesim&#39;</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>            executable<span class="op">=</span><span class="st">&#39;turtlesim_node&#39;</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>            namespace<span class="op">=</span><span class="st">&#39;turtlesim&#39;</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        ),</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        Node(</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>            package<span class="op">=</span><span class="st">&#39;my_first_package&#39;</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>            executable<span class="op">=</span><span class="st">&#39;my_publisher&#39;</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>            namespace<span class="op">=</span><span class="st">&#39;pub_cmd_vel&#39;</span>,</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        ),</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    ])</span></code></pre></div>
+<ul>
+<li>반드시 <strong><code>generate_launch_description()</code></strong> 이라는 이름의 함수가 있어야 하며, <strong><code>LaunchDescription</code></strong> 을 반환합니다.</li>
+<li><code>Node(...)</code> 하나가 노드 하나를 실행합니다.
+<ul>
+<li><code>package</code>: 패키지, <code>executable</code>: 실행 파일 이름(<code>ros2 run</code>의 두 번째 인자)</li>
+<li><code>name</code>: 노드 이름 변경, <code>namespace</code>: <strong>네임스페이스 부여</strong></li>
+</ul></li>
+<li><strong>리스트의 항목 사이 콤마</strong>를 잊지 마세요(강의에서 콤마 누락으로 빌드 오류가 발생).</li>
+</ul>
+<blockquote>
+<p><strong>네임스페이스를 부여하면 토픽 이름이 바뀝니다.</strong> <code>turtlesim</code> 노드에 <code>namespace='turtlesim'</code>을 주면 <code>/turtle1/cmd_vel</code>이 <strong><code>/turtlesim/turtle1/cmd_vel</code></strong> 로 바뀝니다. 그래서 <code>my_publisher</code>의 발행 토픽 이름도 <strong><code>'/turtlesim/turtle1/cmd_vel'</code></strong> 로 맞춰 줘야 합니다. 이름이 어긋나면 노드는 실행되지만 거북이는 움직이지 않습니다.</p>
+</blockquote>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /ros_ws <span class="kw">&amp;&amp;</span> <span class="ex">colcon</span> build <span class="kw">&amp;&amp;</span> <span class="bu">source</span> /ros_ws/install/setup.bash</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> launch my_first_package turtlesim_n_teleop.launch.py</span></code></pre></div>
+<ul>
+<li>한 번의 명령으로 두 노드가 실행되고 거북이가 돕니다.</li>
+<li><code>ros2 topic list</code>/<code>rqt_graph</code>로 보면 <strong>네임스페이스가 적용된 이름</strong>으로 나타납니다.</li>
+</ul>
+<h3 id="파라미터를-포함한-launch-add_action-스타일">14.4 파라미터를 포함한 launch (+ <code>add_action</code> 스타일)</h3>
+<p><code>launch/dist_turtle_action.launch.py</code></p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> launch <span class="im">import</span> LaunchDescription</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> launch_ros.actions <span class="im">import</span> Node</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> generate_launch_description():</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    my_launch <span class="op">=</span> LaunchDescription()</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    turtlesim_node <span class="op">=</span> Node(</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        package<span class="op">=</span><span class="st">&#39;turtlesim&#39;</span>,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        executable<span class="op">=</span><span class="st">&#39;turtlesim_node&#39;</span>,</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>        parameters<span class="op">=</span>[{<span class="st">&#39;background_b&#39;</span>: <span class="dv">255</span>, <span class="st">&#39;background_g&#39;</span>: <span class="dv">86</span>, <span class="st">&#39;background_r&#39;</span>: <span class="dv">150</span>}],</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    dist_turtle_action_node <span class="op">=</span> Node(</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        package<span class="op">=</span><span class="st">&#39;my_first_package&#39;</span>,</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>        executable<span class="op">=</span><span class="st">&#39;dist_turtle_action_server&#39;</span>,</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    my_launch.add_action(turtlesim_node)</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    my_launch.add_action(dist_turtle_action_node)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> my_launch</span></code></pre></div>
+<ul>
+<li><code>parameters=[{...}]</code> 로 노드 실행 시 <strong>파라미터 값을 지정</strong>합니다(여기서는 배경색).</li>
+<li><strong><code>LaunchDescription()</code>을 먼저 만들고 <code>add_action()</code>으로 노드를 추가한 뒤 return</strong>하는 구조도 많이 쓰이는 형태입니다.</li>
+<li>실행 후 <code>ros2 action list</code>로 <code>/dist_turtle</code>이 보이면 정상입니다. (이전 실습의 액션 서버 + turtlesim을 한 번에 실행)</li>
+</ul>
+<h3 id="xml-launch-파일">14.5 XML launch 파일</h3>
+<p><code>launch/turtlesim_n_teleop.launch.xml</code></p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode xml"><code class="sourceCode xml"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">&lt;?xml</span><span class="ot"> version=</span><span class="st">&quot;1.0&quot;</span><span class="fu">?&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">launch</span>&gt;</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">node</span><span class="ot"> pkg=</span><span class="st">&quot;turtlesim&quot;</span><span class="ot"> exec=</span><span class="st">&quot;turtlesim_node&quot;</span><span class="ot"> namespace=</span><span class="st">&quot;turtlesim&quot;</span>/&gt;</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">node</span><span class="ot"> pkg=</span><span class="st">&quot;my_first_package&quot;</span><span class="ot"> exec=</span><span class="st">&quot;my_publisher&quot;</span><span class="ot"> namespace=</span><span class="st">&quot;pub_cmd_vel&quot;</span>/&gt;</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>&lt;/<span class="kw">launch</span>&gt;</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> launch my_first_package turtlesim_n_teleop.launch.xml</span></code></pre></div>
+<ul>
+<li><strong><code>&lt;launch&gt;</code> 태그를 열고 닫는</strong> 구조에 <code>&lt;node&gt;</code> 태그로 노드를 나열합니다. (<code>pkg</code>, <code>exec</code>, <code>namespace</code>, <code>name</code> …)</li>
+<li>맨 윗줄의 <code>&lt;?xml ...?&gt;</code> 선언은 <strong>그냥 써 주는 것</strong>입니다.</li>
+<li><code>setup.py</code>에서 <code>*.launch.xml</code>도 <code>data_files</code>에 포함시키고 <strong>빌드</strong>해야 하며, 실행할 때는 확장자 <strong><code>.launch.xml</code></strong> 까지 정확히 씁니다.</li>
+<li>같은 이름의 <code>.launch.py</code>와 <code>.launch.xml</code>이 둘 다 있으면 Tab 완성에서 <strong>두 개가 보입니다.</strong></li>
+</ul>
+<h3 id="확인-문제-14장">14.6 확인 문제 (14장)</h3>
+<ol type="1">
+<li><code>ros2 launch</code>의 장점 두 가지는?</li>
+<li>launch 파일(<code>.py</code>)이 반드시 가져야 하는 함수와 반환 타입은?</li>
+<li>launch 파일을 새로 추가한 뒤 <code>ros2 launch</code>가 파일을 못 찾는다. 확인할 것 두 가지는?</li>
+<li><code>turtlesim_node</code>에 <code>namespace='turtlesim'</code>을 주면 <code>/turtle1/cmd_vel</code> 토픽은 어떻게 바뀌는가? 이때 <code>my_publisher</code>에서 고쳐야 할 것은?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">15</span><h2 id="총정리-응용편에서-만든-것들">15. 총정리 — 응용편에서 만든 것들</h2></div>
+<div class="callout ok"><strong><span class="tag adapt">적응</span> UbeROS</strong> 응용편을 마쳤다면 다음 단계는 <strong>AMR 풀스택 프로젝트 가이드</strong>(ros2_control → EKF → AMCL → Nav2 → 벤치마크)와 SLAM Lab 실습으로 이어집니다. 이 PC에서 이미 검증한 흐름입니다.</div>
+
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>파일/폴더</th>
+<th>종류</th>
+<th>핵심</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>my_subscriber.py</code></td>
+<td>Node 클래스</td>
+<td><code>create_subscription</code> + <code>spin</code></td>
+</tr>
+<tr class="even">
+<td><code>my_publisher.py</code></td>
+<td>Node 클래스</td>
+<td><code>create_publisher</code> + <code>create_timer</code></td>
+</tr>
+<tr class="odd">
+<td><code>msg/CmdAndPoseVel.msg</code></td>
+<td>메시지 정의</td>
+<td>토픽용 데이터 형</td>
+</tr>
+<tr class="even">
+<td><code>turtle_cmd_and_pose.py</code></td>
+<td>Node 클래스</td>
+<td>구독 2 + 발행 1, 내 메시지 사용</td>
+</tr>
+<tr class="odd">
+<td><code>srv/MultiSpawn.srv</code></td>
+<td>서비스 정의</td>
+<td><code>---</code> 1개</td>
+</tr>
+<tr class="even">
+<td><code>my_service_server.py</code></td>
+<td>Service 서버</td>
+<td><code>create_service</code>, 내부에서 클라이언트 호출</td>
+</tr>
+<tr class="odd">
+<td><code>action/DistTurtle.action</code></td>
+<td>액션 정의</td>
+<td><code>---</code> 2개 (Goal/Result/Feedback)</td>
+</tr>
+<tr class="even">
+<td><code>dist_turtle_action_server.py</code></td>
+<td>Action 서버</td>
+<td>피드백, 거리 계산, 멀티스레드</td>
+</tr>
+<tr class="odd">
+<td><code>my_multi_thread.py</code></td>
+<td>멀티스레드</td>
+<td><code>MultiThreadedExecutor</code></td>
+</tr>
+<tr class="even">
+<td>파라미터 코드</td>
+<td>설정</td>
+<td>declare / get / 콜백 / 슬라이더</td>
+</tr>
+<tr class="odd">
+<td><code>launch/*.launch.py, *.xml</code></td>
+<td>실행 구성</td>
+<td>노드 묶음, 파라미터, 네임스페이스</td>
+</tr>
+</tbody>
+</table>
+<p><strong>패키지 작업 체크리스트 (매번 확인)</strong></p>
+<pre><code>[ ] 코드 저장했는가 (편집기 ● 표시 없음)
+[ ] 새 노드면 setup.py entry_points 에 등록했는가 (콤마!)
+[ ] 새 인터페이스면 CMakeLists.txt 에 등록했는가 / package.xml 의존성은?
+[ ] 워크스페이스 최상위에서 colcon build 했는가
+[ ] 환경(ros2study)을 다시 읽었는가
+[ ] 이름(패키지/노드/토픽/서비스/액션)이 모든 곳에서 일치하는가</code></pre>
+<hr />
+
+<footer>원본 「ROS2_응용_실습해설서」 기반 UbeROS 적응판 · Part V (12~15장) · 2026-12-14<br>전체 시리즈: Part I (읽는 법·1~2장) · II (3~5장) · III (6~8장) · IV (9~11장) · V (12~15장) · 부록 A~F</footer>
+</body>
+</html>

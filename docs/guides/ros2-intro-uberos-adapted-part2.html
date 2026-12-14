@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 입문 실습·해설서 — UbeROS 적응판 (Part II: 3~7장)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:5rem 0 4rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 입문</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">초보자를 위한 실습·해설서 <strong>UbeROS 적응판</strong></p>
+  <p style="margin-top:2rem">Part II · 컴퓨터를 ROS 2 머신으로 만들기 (3~7장)</p>
+  <p style="font-size:9pt">
+    기준 환경: UbeROS (WSL2 Ubuntu 24.04 · ROS 2 Jazzy · Gazebo Harmonic · 브라우저 UI)<br>
+    원본 기준: Ubuntu 22.04 LTS · ROS 2 Humble · Python 3.10
+  </p>
+  <p style="font-size:9pt">2026-12-14 · 원본 136쪽 중 3~7장</p>
+</div>
+
+<div class="callout">
+  <strong>Part II 시작 전에</strong> — 원본은 Ubuntu와 ROS를 새로 설치하는 과정입니다.
+  <strong>UbeROS 적응판</strong>에서는 이 설치들이 이미 끝나 있으므로, 각 장의 원본 절차는 “다른 PC에 설치할 때의 참고”로 유지하고
+  UbeROS에서 실제로 할 일을 「적응」 박스로 안내합니다. 원본의 설명·실습·확인 문제는 삭제하지 않습니다.
+</div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">3</span>
+  <h2>3장. Ubuntu 22.04 설치</h2>
+  <p class="meta">부팅 USB부터 한글 입력기까지, 화면 순서대로 따라가기 · 반나절 · USB 8GB+, ISO 이미지, 백업</p>
+</div>
+
+<div class="callout ok">
+  <strong>UbeROS 적응:</strong> 이 PC에는 <strong>WSL2 Ubuntu 24.04가 이미 설치·실행 중</strong>입니다.
+  Ubuntu 데스크톱을 새로 설치할 필요는 없습니다. 이 장은 (a) 다른 PC에 직접 설치할 때의 원본 절차와
+  (b) WSL2 환경에서의 차이(한글 입력기, GUI)를 함께 설명합니다.
+</div>
+
+<h3>이 장을 마치면 할 수 있어요</h3>
+<ul>
+  <li>왜 Ubuntu 버전이 ROS 버전과 묶이는지 설명할 수 있다</li>
+  <li>부팅 USB를 만들 수 있다 (직접 설치 시)</li>
+  <li>멀티 부팅 파티션을 안전하게 확보할 수 있다 (직접 설치 시)</li>
+  <li>설치 후 한글 입력기만 추가할 수 있다</li>
+</ul>
+
+<h3>3.1 시작 전 반드시 할 일 <span class="tag orig">원본</span></h3>
+<div class="warnbox">
+  <strong>가장 중요한 경고 두 가지</strong>
+  <ol>
+    <li>부팅 USB를 만들면 그 USB 안의 모든 파일이 삭제됩니다. 사진·과제가 들어 있다면 먼저 다른 곳으로 옮기세요.</li>
+    <li>멀티 부팅 파티션 작업은 Windows 데이터에 손을 대는 일입니다. 디스크 관리에서 “볼륨 축소”만 하고, 파티션 삭제·포맷은 하지 마세요. 가능하면 중요한 자료는 미리 백업합니다.</li>
+  </ol>
+</div>
+<table>
+  <tr><th>준비물</th><th>세부 사항</th></tr>
+  <tr><td>PC/노트북</td><td>Intel/AMD 64비트 권장</td></tr>
+  <tr><td>USB 메모리</td><td>8GB 이상, 내용물 전부 삭제됨</td></tr>
+  <tr><td>Ubuntu 22.04 Desktop ISO</td><td>약 4.7GB. 일반 CPU는 amd64, ARM 계열은 arm64 (UbeROS PC는 WSL2 Ubuntu 24.04를 사용하므로 별도 ISO 불필요)</td></tr>
+  <tr><td>Rufus(Windows) 또는 balenaEtcher</td><td>ISO를 USB에 굽는 도구</td></tr>
+  <tr><td>여유 디스크 공간</td><td>최소 25GB, 권장 35GB 이상 (강사는 70GB 할당)</td></tr>
+</table>
+<div class="callout"><strong>+ SD 카드는 나중입니다</strong> — Raspberry Pi 같은 로봇 본체에 Ubuntu를 넣을 때 SD 카드를 쓰지만, 지금은 PC 부팅용 USB 메모리입니다.</div>
+
+<h3>3.2 부팅 USB 만들기 (Rufus 기준) <span class="tag orig">원본</span></h3>
+<table>
+  <tr><th>도구</th><th>설명</th></tr>
+  <tr><td>Rufus (Windows)</td><td>강의 영상에서 사용. 표준판/포터블판의 차이는 “설치하느냐 마느냐”뿐</td></tr>
+  <tr><td>balenaEtcher</td><td>Windows/Mac/Linux 모두 지원. 초기 안내 영상에서 추천</td></tr>
+</table>
+<h4>▶ 실습 3-1. Rufus로 부팅 USB 굽기 (직접 설치 시)</h4>
+<ol>
+  <li>Ubuntu 공식 사이트에서 Desktop ISO(amd64)를 받습니다. 파일 크기가 커서 시간이 걸립니다.</li>
+  <li>USB를 꽂고 Rufus를 실행하면 장치 목록에 자동으로 표시됩니다. 여러 USB가 꽂혀 있으면 장치 이름과 용량을 다시 확인하세요.</li>
+  <li>선택 버튼을 눌러 다운로드한 ISO 파일을 엽니다.</li>
+  <li>옵션을 확인합니다: 파티션 구성 GPT/MBR, 대상 시스템 BIOS 또는 UEFI, 파일 시스템 FAT32(기본값).</li>
+  <li><strong>ISO 이미지 모드로 쓰기(권장)</strong>를 선택하고 시작 → 확인.</li>
+  <li>포맷 후 ISO 복사가 끝날 때까지 기다립니다(보통 10~20분).</li>
+  <li>완료 메시지를 확인하고 USB를 안전하게 제거했다가 다시 꽂아 봅니다.</li>
+</ol>
+<div class="success"><strong>이렇게 보이면 성공</strong> — Rufus 진행 표시줄이 초록색으로 끝까지 차고 “준비 완료(READY)”로 바뀝니다. USB를 열어 보면 boot, casper, EFI 같은 폴더가 보입니다.</div>
+
+<h3>3.3 Windows에서 Ubuntu 자리 만들기 <span class="tag orig">원본</span></h3>
+<p>Windows와 함께 쓰(멀티 부팅)려면 Ubuntu가 들어갈 빈 공간을 먼저 만들어야 합니다.</p>
+<h4>▶ 실습 3-2. 디스크 파티션 축소</h4>
+<ol>
+  <li>시작 버튼 우클릭 → 디스크 관리.</li>
+  <li>목록에 시스템 파티션 / 복구 파티션 / 데이터(NTFS) 파티션이 보입니다. <strong>데이터 파티션</strong>을 우클릭 → 볼륨 축소.</li>
+  <li>“축소할 공간(MB)”에 원하는 크기를 입력합니다. 최소 25GB(≈25,600MB), 넉넉하게 35GB(≈35,840MB) 이상을 권장합니다.</li>
+  <li>축소를 누르면 기존 파티션 옆에 “할당되지 않음” 공간이 생깁니다. 여기를 포맷하거나 드라이브 문자를 주지 마세요. Ubuntu 설치 프로그램이 직접 사용할 자리입니다.</li>
+</ol>
+<div class="callout"><strong>? 왜 미리 나누나요</strong> — 설치 화면에서 자동으로 나눠 주는 옵션도 있지만, 강의는 “기타(Something else)”를 선택해 방금 만든 빈 공간에 /를 직접 지정하는 방식을 택합니다. 내가 어디에 설치하는지 눈으로 확인할 수 있어 안전하기 때문입니다.</div>
+
+<h3>3.4 BIOS와 설치 화면 <span class="tag orig">원본</span></h3>
+<h4>▶ 실습 3-3. 설치 완료까지 12단계 (직접 설치 시)</h4>
+<ol>
+  <li>USB를 꽂은 채 재부팅하고 BIOS/부트 메뉴로 진입합니다(보통 F2, F11, F12, Delete 중 하나).</li>
+  <li>Boot Priority에서 <code>UEFI: &lt;USB 이름&gt;</code>을 맨 위로 올리고 Save and Exit (보통 F10).</li>
+  <li>부팅 화면에서 <strong>Try or Install Ubuntu</strong> 선택.</li>
+  <li>Install Ubuntu 클릭.</li>
+  <li>언어는 <strong>English</strong>를 강력 권장 → Continue.</li>
+  <li>키보드 레이아웃도 English 선택.</li>
+  <li>Normal installation 선택. 인터넷이 되면 업데이트 다운로드에 체크.</li>
+  <li>설치 형식에서 기본값이 아니라 <strong>Something else(기타)</strong> 선택. ← 3.3에서 공간을 만들어 뒀기 때문</li>
+  <li>Free space(남은 공간) 선택 → + (Add) 클릭 → Mount point: <code>/</code> 입력 → OK.</li>
+  <li>설치 위치를 한 번 더 확인하고 Install Now → 시간대는 Seoul로 설정해도 무관.</li>
+  <li>사용자 이름과 PC 이름은 짧고 단순하게 정합니다. 이 이름이 터미널 프롬프트에 그대로 나옵니다.</li>
+  <li>설치가 끝나면 USB를 제거하고 재부팅 → 부팅 메뉴에서 Ubuntu 선택(Windows는 Windows Boot Manager).</li>
+</ol>
+<div class="success"><strong>이렇게 보이면 성공</strong> — 바탕화면이 뜨고, <code>Ctrl + Alt + T</code>로 터미널을 열었을 때 <code>사용자명@PC명:~$</code> 프롬프트가 보입니다.</div>
+<div class="callout warn"><strong>+ 설치가 막힐 때</strong>
+<table>
+  <tr><th>증상</th><th>먼저 확인할 것</th></tr>
+  <tr><td>USB가 부팅 목록에 안 보임</td><td>Rufus에서 GPT/MBR·UEFI 설정 확인, 다른 USB 포트 시도, BIOS의 Secure Boot 잠시 해제</td></tr>
+  <tr><td>“할당되지 않음”이 안 보임</td><td>디스크 관리에서 새로 고침, 축소 가능 공간이 부족하면 디스크 정리 먼저</td></tr>
+  <tr><td>설치 중 인터넷 오류</td><td>업데이트 다운로드 체크를 해제하고 진행</td></tr>
+  <tr><td>재부팅했는데 Windows만 뜸</td><td>부팅 메뉴(F11/F12)에서 Ubuntu 직접 선택, GRUB 항목 확인</td></tr>
+</table>
+</div>
+
+<h3>3.5 시스템 언어는 영어, 한글 입력기만 추가 <span class="tag adapt">적응</span></h3>
+<div class="callout"><strong>? 한글로 바꾸면 안 되나요?</strong> 한글을 시스템 언어로 쓰면 폴더 이름이 한글이 되고, 일부 개발 도구가 경로를 처리하면서 오류를 내는 경우가 있습니다. 그래서 기본 언어는 English로 두고, 한글 입력기만 따로 추가하는 것이 강의의 권장 방식입니다.</div>
+<h4>▶ 실습 3-4. 한글 입력기 설정 (직접 설치 시)</h4>
+<ol>
+  <li>Settings → Region &amp; Language → Manage Installed Languages.</li>
+  <li>누락된 언어 지원 안내가 나오면 Install.</li>
+  <li>Korean(한국어) 언어 팩 설치.</li>
+  <li>Input Sources의 + 버튼 → Korean (Hangul) 추가.</li>
+  <li>한/영 전환: 기본은 <code>Shift + Space</code>. 키보드의 한/영 키는 “오른쪽 Alt”로 인식됩니다.</li>
+  <li>메모 앱에서 Shift + Space로 전환해 한글을 입력해 보고, 다시 영어로 돌려 놓으세요.</li>
+</ol>
+<div class="callout ok"><strong>UbeROS 적응:</strong> WSL2 환경에서는 Windows의 한글 입력기를 그대로 사용하므로 이 실습은 필요 없습니다.
+터미널은 UbeROS Terminal 패널에서 사용하고, 한글 주석이 필요하면 Windows 입력기를 쓰면 됩니다.</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li>Ubuntu 설치 언어를 영어로 권한 이유는?</li>
+  <li>멀티 부팅을 위해 최소한 확보해야 하는 디스크 공간은?</li>
+  <li>설치 유형에서 “기타(Something else)”를 고른 이유는?</li>
+  <li>부팅 USB를 만들기 전에 반드시 해야 할 일 한 가지는?</li>
+  <li>한글 입력은 하고 싶은데 시스템 언어는 영어로 두려면 어떻게 하나요?</li>
+</ol>
+<div class="summary"><strong>✓ 3장 요약</strong>
+<ul>
+  <li>USB 8GB+ · ISO amd64 · 디스크 25GB 이상(권장 35GB+) 준비</li>
+  <li>Rufus: ISO 이미지 모드, FAT32, GPT/UEFI</li>
+  <li>Windows 디스크 관리에서 볼륨 축소만 하고 “할당되지 않음”을 남긴다</li>
+  <li>설치 형식은 기타 → 빈 공간에 마운트 포인트 /</li>
+  <li>언어는 English, 한글 입력기만 추가 (Shift + Space)</li>
+  <li>사용자명·PC명은 짧게 (터미널 프롬프트에 그대로 나옴)</li>
+  <li><strong>UbeROS: WSL2 Ubuntu 24.04가 이미 있으므로 이 장은 참고용</strong></li>
+</ul></div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">4</span>
+  <h2>4장. 터미널 첫걸음</h2>
+  <p class="meta">프롬프트 읽기, 명령어 8개, Tab 자동 완성까지 손에 익히기 · 약 90분 · Ubuntu 설치 완료, 인터넷</p>
+</div>
+
+<h3>4.1 터미널이 왜 이렇게 중요할까요 <span class="tag orig">원본</span></h3>
+<div class="callout"><strong>강사의 말</strong> “Ubuntu에서 가장 많이 쓰는 도구는 터미널입니다.”</div>
+<p>ROS는 버튼으로 조작하는 프로그램이 아닙니다. 노드를 실행하고, 토픽을 살펴보고, 환경을 불러오는 거의 모든 일을 명령 한 줄로 합니다.</p>
+<h4>▶ 실습 4-1. 터미널 준비 <span class="tag adapt">적응</span></h4>
+<div class="callout">
+  <strong>UbeROS 적응:</strong> Terminator를 설치하는 대신 <strong>UbeROS Terminal 패널</strong>을 사용합니다.
+  <ul>
+    <li>Terminal 패널의 <code>+</code>(Add terminal)로 터미널을 여러 개 만듭니다.</li>
+    <li>각 터미널은 tmux 세션으로 유지되어 새로고침·팝아웃 후에도 이어집니다.</li>
+    <li>화면 분할이 필요하면 tmux 단축키(<code>Ctrl+b</code> 후 <code>%</code> 세로, <code>"</code> 가로)를 사용합니다.</li>
+    <li>붙여넣기: 브라우저에 따라 <code>Ctrl+Shift+V</code> 또는 터미널 우클릭.</li>
+  </ul>
+  원본의 Terminator 설치 명령(직접 Ubuntu 데스크톱일 때):
+  <pre><code>sudo apt update
+sudo apt install terminator
+terminator</code></pre>
+</div>
+<div class="warnbox"><strong>! sudo 암호가 안 쳐지는 것 아닙니다</strong> — Ubuntu는 sudo 암호를 입력해도 화면에 *가 하나도 표시되지 않습니다. 입력이 안 되는 게 아니니 백스페이스를 누르지 말고 그대로 끝까지 입력 후 Enter 하세요.</div>
+
+<h3>4.2 프롬프트 읽는 법 <span class="tag orig">원본</span></h3>
+<pre><code>사용자명@PC명:~$
+      │    │   │  └ 일반 사용자는 $ (root는 #)
+      │    │   └ 현재 경로. ~는 홈 폴더
+      │    └ PC 이름 (설치 때 정한 이름)
+      └ 사용자 이름</code></pre>
+<ul>
+  <li><code>~</code>는 홈 경로(<code>/home/사용자명</code>)를 줄여 쓴 기호입니다.</li>
+  <li><code>$</code>는 “지금은 일반 사용자”라는 뜻입니다. 관리자(root) 프롬프트는 <code>#</code>로 바뀝니다.</li>
+</ul>
+<div class="callout"><strong>ㄱ 셸(shell)과 프롬프트</strong> — 터미널은 글자를 입력받는 창이고, 그 안에서 명령을 해석해 실행하는 프로그램이 셸(shell)입니다. Ubuntu의 기본 셸은 bash. 프롬프트는 “입력받을 준비가 됐다”는 표시줄입니다.</div>
+
+<h3>4.3 꼭 필요한 명령 8개 <span class="tag orig">원본</span></h3>
+<table>
+  <tr><th>명령</th><th>의미</th><th>예시</th></tr>
+  <tr><td>ls</td><td>현재 폴더의 파일/폴더 목록</td><td><code>ls</code></td></tr>
+  <tr><td>pwd</td><td>현재 경로 출력</td><td><code>pwd</code></td></tr>
+  <tr><td>cd &lt;경로&gt;</td><td>폴더 이동</td><td><code>cd Documents</code></td></tr>
+  <tr><td>cd ..</td><td>상위 폴더로</td><td><code>cd ..</code></td></tr>
+  <tr><td>cd ~ 또는 cd</td><td>홈으로</td><td><code>cd</code></td></tr>
+  <tr><td>mkdir &lt;이름&gt;</td><td>폴더 생성</td><td><code>mkdir test</code></td></tr>
+  <tr><td>rm -r &lt;폴더&gt;</td><td>폴더 삭제</td><td><code>sudo rm -r test</code></td></tr>
+  <tr><td>clear / exit</td><td>화면 지우기 / 터미널 종료</td><td><code>clear</code></td></tr>
+</table>
+<h4>경로 기호 네 개</h4>
+<table>
+  <tr><th>기호</th><th>뜻</th></tr>
+  <tr><td><code>.</code></td><td>현재 폴더 (<code>subl .</code> = 지금 폴더를 편집기로 열기)</td></tr>
+  <tr><td><code>..</code></td><td>상위 폴더</td></tr>
+  <tr><td><code>~</code></td><td>홈 폴더</td></tr>
+  <tr><td><code>/</code></td><td>최상위(루트) 또는 경로 구분자</td></tr>
+</table>
+<div class="callout"><strong>? cd ../..는 어디로 가나요</strong> — <code>..</code>는 “한 칸 위”입니다. <code>~/Documents/test</code>에서 <code>cd ..</code> 하면 <code>~/Documents</code>, 거기서 한 번 더 <code>cd ..</code> 하면 <code>~</code>입니다. <code>cd ../..</code>는 한 번에 두 칸 위로 갑니다. 헷갈리면 매번 <code>pwd</code>로 지금 위치를 확인하세요.</div>
+
+<h3>4.4 손이 편해지는 단축키 <span class="tag orig">원본</span></h3>
+<table>
+  <tr><th>동작</th><th>방법</th></tr>
+  <tr><td>자동 완성</td><td>앞글자 몇 개 입력 후 <code>Tab</code></td></tr>
+  <tr><td>후보가 여러 개일 때</td><td><code>Tab</code>을 두 번 → 후보 목록 → 글자 더 입력 후 <code>Tab</code></td></tr>
+  <tr><td>이전 명령 불러오기</td><td>↑ / ↓</td></tr>
+  <tr><td>새 터미널</td><td>Terminal 패널 <code>+</code> (직접 Ubuntu면 Ctrl+Alt+T)</td></tr>
+  <tr><td>붙여넣기(터미널)</td><td><code>Ctrl + Shift + V</code> (또는 우클릭)</td></tr>
+  <tr><td>복사(터미널)</td><td><code>Ctrl + Shift + C</code></td></tr>
+  <tr><td>실행 중인 프로그램 중단</td><td><code>Ctrl + C</code></td></tr>
+</table>
+<div class="warnbox"><strong>! 터미널에서 Ctrl + V는 붙여넣기가 아닙니다</strong> — 반드시 <code>Ctrl + Shift + V</code>.</div>
+
+<h3>4.5 따라 하기 실습 3종 <span class="tag orig">원본</span></h3>
+<h4>▶ 실습 4-2. 홈 폴더 산책</h4>
+<pre><code>cd ~                # 1. 홈으로
+ls                  # 2. 목록 확인
+cd Doc&lt;Tab&gt;         # 3. 'Doc'까지 치고 Tab → Documents 자동 완성
+mkdir test          # 4. test 폴더 만들기
+ls                  # 5. test가 생겼는지 확인
+cd test             # 6. 안으로 들어가기
+pwd                 # 7. 현재 경로 출력
+cd ..               # 8. Documents 로
+cd ../..            # 9. 홈으로 곧장
+rm -r ~/Documents/test   # 10. 정리</code></pre>
+<div class="success"><strong>7번 단계 예상 출력</strong> <code>/home/사용자명/Documents/test</code> 가 출력됩니다. 8번 뒤에는 <code>/home/사용자명/Documents</code>, 9번 뒤에는 <code>/home/사용자명</code>이어야 합니다.</div>
+<div class="callout"><strong>? cd Doc&lt;Tab&gt; 에서 &lt;Tab&gt;은 글자가 아닙니다</strong> — Doc 까지만 입력한 뒤 Tab 키를 누르라는 뜻입니다. 후보가 Documents 하나뿐이면 셸이 나머지를 채워 줍니다. 후보가 둘 이상이면 아무 일도 안 일어나는데, 그때는 Tab을 두 번 눌러 후보 목록을 보고 글자를 더 입력하면 됩니다.</div>
+
+<h4>▶ 실습 4-3. 자동 완성 감 익히기</h4>
+<ol>
+  <li><code>cd ~/Down</code> 까지 입력하고 Tab → <code>~/Downloads/</code>로 완성되는지 확인.</li>
+  <li><code>ls /opt/ros/jaz</code> 까지 입력하고 Tab → <code>/opt/ros/jazzy/</code> 로 완성됩니다.</li>
+  <li><code>his</code> + Tab + Tab → history 등 후보가 나열되면 성공.</li>
+  <li>↑키로 방금 친 명령을 불러오고, <code>Ctrl + C</code>로 입력 줄을 비워 보세요.</li>
+</ol>
+
+<h4>▶ 실습 4-4. 화면 분할에 익숙해지기 <span class="tag adapt">적응</span></h4>
+<div class="callout">
+  <strong>UbeROS 적응:</strong> Terminator 대신 tmux를 사용합니다. Terminal 패널에서
+  <code>Ctrl+b</code> 후 <code>%</code>(세로 분할), <code>"</code>(가로 분할), 방향키 대신 <code>Ctrl+b</code> + 화살표로 창을 이동합니다.
+  또는 Terminal 패널을 여러 개(<code>+</code>) 여는 방법이 가장 간단합니다.
+</div>
+<ol>
+  <li>터미널을 둘로 나눕니다.</li>
+  <li>왼쪽에서 <code>pwd</code>, 오른쪽에서 <code>ls</code>를 실행합니다.</li>
+  <li>두 창을 오가 봅니다.</li>
+  <li>두 창을 켜 둔 채로 다음 장으로 넘어갑니다.</li>
+</ol>
+
+<div class="callout warn"><strong>+ 터미널에서 자주 나는 실수</strong>
+<table>
+  <tr><th>증상</th><th>원인 / 해결</th></tr>
+  <tr><td>No such file or directory</td><td>경로 오타. <code>pwd</code>로 위치 확인 후 <code>ls</code>로 실제 이름 확인</td></tr>
+  <tr><td>cd가 안 먹힘</td><td><code>cd</code>와 경로 사이 공백을 빼먹음 (<code>cdDocuments</code> ✗)</td></tr>
+  <tr><td>Tab이 반응 없음</td><td>후보가 여러 개 → Tab 두 번, 또는 글자를 더 입력</td></tr>
+  <tr><td>rm 후 되돌리고 싶음</td><td>터미널에는 휴지통이 없습니다. 삭제 전 <code>ls</code>로 대상을 다시 확인</td></tr>
+  <tr><td>sudo가 계속 실패</td><td>암호는 안 보여도 입력됩니다. 천천히 다시 입력 후 Enter</td></tr>
+</table>
+</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li><code>cd ..</code> 와 <code>cd ~</code> 의 차이는?</li>
+  <li><code>Doc</code>까지 입력하고 Tab을 눌렀는데 반응이 없다면?</li>
+  <li>터미널에 복사한 명령을 붙여넣는 단축키는?</li>
+  <li><code>user@pc:~/Documents$</code> 에서 ~와 $는 각각 무엇을 뜻하나요?</li>
+  <li><code>cd ../..</code>는 현재 위치에서 몇 단계 위로 가나요?</li>
+</ol>
+<div class="summary"><strong>✓ 4장 요약</strong>
+<ul>
+  <li><code>ls · pwd · cd · mkdir · rm -r · clear · exit</code> 만으로 시작 가능</li>
+  <li><code>.</code> 현재 / <code>..</code> 상위 / <code>~</code> 홈 / <code>/</code> 루트</li>
+  <li>Tab 자동 완성이 오타와 오해를 동시에 줄여 준다</li>
+  <li>붙여넣기는 Ctrl + Shift + V, 실행 중단은 Ctrl + C</li>
+  <li>터미널 여러 개(또는 tmux 분할)에 미리 익숙해질 것</li>
+</ul></div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">5</span>
+  <h2>5장. 개발 도구 세팅</h2>
+  <p class="meta">Chrome · Python · Jupyter · 편집기를 한 번에 준비하기 · 약 2시간 · 4장 완료, 인터넷</p>
+</div>
+
+<div class="callout ok">
+  <strong>UbeROS 적응:</strong> 이 PC의 ROS 컨테이너에는 <strong>Python 3.12, code-server 편집기(Code Editor 패널), 터미널</strong>이 이미 있습니다.
+  Chrome·VS Code·Sublime 설치 실습은 직접 Ubuntu 데스크톱을 쓸 때의 내용으로 유지하고, UbeROS에서는 「적응」 박스의 대체 절차를 따르세요.
+</div>
+
+<h3>이 장을 마치면 할 수 있어요</h3>
+<ul>
+  <li>Python 버전 의존성 문제를 설명할 수 있다</li>
+  <li>Jupyter(또는 .py 파일)에서 코드를 실행·중단·재시작할 수 있다</li>
+  <li>Markdown으로 제목·목록·코드 블록을 쓸 수 있다</li>
+  <li>편집기로 파일을 수정·저장할 수 있다</li>
+</ul>
+
+<h3>5.1 Chrome과 기본 준비 <span class="tag orig">원본</span></h3>
+<p>Python 시각화 도구 중 Chrome에 최적화된 것이 있어 설치를 권합니다. 이 과정에서 <code>apt</code>, <code>wget</code>, <code>./</code> 경로 표기를 함께 익히게 됩니다.</p>
+<h4>▶ 실습 5-1. 시스템 정리와 Chrome 설치 (직접 Ubuntu일 때)</h4>
+<pre><code>sudo apt update
+sudo apt upgrade
+wget --version
+sudo apt install wget
+
+wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install ./google-chrome-stable_current_amd64.deb</code></pre>
+<ol>
+  <li>Show Applications에서 Chrome을 찾아 실행하고 즐겨찾기에 추가합니다.</li>
+  <li>Settings → Default Applications → Web 에서 Chrome을 기본 브라우저로 지정합니다.</li>
+</ol>
+<div class="callout"><strong>? ./파일명.deb 는 무슨 뜻인가요</strong> — 4장에서 배운 현재 폴더 기호입니다. <code>apt install</code>에 파일 경로를 줄 때 <code>./</code>를 붙이지 않으면 apt가 패키지 이름으로 해석해서 저장소를 뒤집니다. “지금 내가 받은 그 파일”임을 알려 주는 표식입니다.</div>
+<div class="callout ok"><strong>UbeROS 적응:</strong> 브라우저는 Windows의 Chrome/Edge를 사용합니다(UbeROS UI 접속). 컨테이너에는 GUI 브라우저가 필요 없습니다.</div>
+
+<h3>5.2 Python: 왜 가상 환경 이야기가 나올까요 <span class="tag orig">원본</span></h3>
+<div class="callout"><strong>ㄱ 의존성(dependency)</strong> — 모듈 A가 동작하려면 모듈 B의 특정 버전이 필요한 관계를 말합니다. “A는 B v1.1에서만 되는데 내 컴퓨터에는 B v2가 깔려 있다”면 A가 깨집니다.</div>
+<p>Python에는 두 겹이 있습니다. ① 언어 자체 ② 수많은 모듈(numpy, pandas, matplotlib, TensorFlow, PyTorch, pyserial …). 프로젝트 A에는 numpy 1.x, 프로젝트 B에는 numpy 2.x가 필요하다면 한 환경에서 둘 다 만족시킬 수 없습니다. 해결책은 프로젝트별 가상 환경입니다.</p>
+<table>
+  <tr><th>방식</th><th>강의의 판단</th></tr>
+  <tr><td>Anaconda / Miniconda</td><td>Windows에서 인기. ROS와 충돌할 수 있어 이 강의에서는 사용하지 않음</td></tr>
+  <tr><td>venv</td><td>Python 기본 제공. 이 과정에서 쓰기로 한 방식</td></tr>
+</table>
+<div class="callout"><strong>i 보충</strong> — 이 책에서는 venv를 직접 만들지는 않습니다. 다만 7장 alias 설명에서 “conda/venv와 ROS 환경을 동시에 불러오면 충돌한다”는 이유로 다시 등장합니다. 기억할 문장: <strong>한 터미널에 여러 환경을 겹쳐 켜지 말자.</strong></div>
+<h4>▶ 실습 5-2. pip와 Python 버전 확인 <span class="tag adapt">적응</span></h4>
+<pre><code>python3 --version    # UbeROS 컨테이너: Python 3.12.x
+pip3 --version       # 없으면: sudo apt install python3-pip</code></pre>
+<div class="success"><strong>예상 출력</strong> UbeROS에서는 <code>Python 3.12.x</code>가 나옵니다(원본은 3.10.x).</div>
+
+<h3>5.3 Jupyter Notebook — 코드를 즉시 실행하는 실험실 <span class="tag adapt">적응</span></h3>
+<p>특징: 코드를 몇 줄 쓰고 바로 결과를 확인하고, 같은 화면에 Markdown으로 설명까지 적을 수 있습니다.</p>
+<div class="callout ok"><strong>UbeROS 적응:</strong> 기본은 <strong>Code Editor 패널 + 터미널</strong>로 <code>.py</code> 파일을 만들고 <code>python3 파일.py</code>로 실행합니다.
+Jupyter를 원하면 컨테이너에서 설치할 수 있습니다:
+<pre><code>pip3 install jupyter    # 필요 시 --break-system-packages
+mkdir -p ~/python &amp;&amp; cd ~/python
+jupyter notebook --no-browser --ip=0.0.0.0 --port 8888</code></pre>
+브라우저에서 <code>http://localhost:8888</code>을 열려면 컨테이너 포트가 호스트에 노출되어야 하므로, UbeROS에서는 <strong>.py 파일 방식</strong>을 권장합니다.</div>
+<table>
+  <tr><th>동작</th><th>Jupyter</th><th>.py 파일 (UbeROS 기본)</th></tr>
+  <tr><td>실행</td><td>Shift + Enter</td><td><code>python3 파일.py</code></td></tr>
+  <tr><td>중단</td><td>Kernel → Interrupt</td><td><code>Ctrl + C</code></td></tr>
+  <tr><td>초기화</td><td>Kernel → Restart &amp; Clear Output</td><td>다시 실행 (새 프로세스)</td></tr>
+</table>
+<div class="warnbox"><strong>! 실행 중에는 터미널을 닫지 마세요</strong> — Jupyter는 터미널이 서버입니다. 창을 닫으면 노트북이 저장되지 않은 채 죽습니다. 반드시 터미널에서 Ctrl + C로 먼저 끄세요.</div>
+
+<h3>5.4 Markdown — 문서와 코드를 같은 화면에 <span class="tag orig">원본</span></h3>
+<table>
+  <tr><th>목적</th><th>문법</th><th>결과</th></tr>
+  <tr><td>제목(큰→작은)</td><td><code>#</code>, <code>##</code>, <code>###</code></td><td>제목 크기</td></tr>
+  <tr><td>번호 없는 목록</td><td><code>* 항목</code> 또는 <code>- 항목</code></td><td>• 항목</td></tr>
+  <tr><td>번호 있는 목록</td><td><code>1. 항목</code></td><td>1. 항목</td></tr>
+  <tr><td>기울임 / 굵게</td><td><code>*글자*</code> / <code>**글자**</code></td><td>기울임 / 굵게</td></tr>
+  <tr><td>굵게+기울임</td><td><code>***글자***</code></td><td>굵게+기울임</td></tr>
+  <tr><td>인용</td><td><code>&gt; 문장</code></td><td>인용문</td></tr>
+  <tr><td>코드 블록</td><td><code>```python ... ```</code></td><td>실행되지 않는 문서용 코드</td></tr>
+</table>
+<div class="callout"><strong>+ 백틱 위치</strong> — 코드 블록 기호(<code>`</code>)는 한글 키보드에서 Tab 키 위, 숫자 1 왼쪽의 ~ 키에 있습니다. 영문 입력 상태에서 눌러야 합니다.</div>
+<h4>▶ 실습 5-4. Markdown 3개 만들기 <span class="tag adapt">적응</span></h4>
+<p>Code Editor에서 <code>~/slam-practice/journal.md</code> 파일을 만들고 아래를 입력·저장합니다.</p>
+<pre><code># 나의 ROS 2 실습 일지
+## 오늘 한 것
+- Terminal 패널에서 ls, cd, pwd 연습
+- `ros2 topic list` 확인
+&gt; 막히면 **부록 C FAQ**를 먼저 본다</code></pre>
+
+<h3>5.5 VS Code <span class="tag adapt">적응</span></h3>
+<p>원본: 공식 사이트에서 Linux .deb 설치 → Extensions에서 Python, Jupyter 설치.</p>
+<div class="callout ok"><strong>UbeROS 적응:</strong> VS Code 설치 대신 <strong>Code Editor 패널</strong>(code-server, VS Code 호환)을 사용합니다.
+Extensions에서 Python/Jupyter 확장을 설치할 수 있습니다. Windows에 VS Code를 설치해 <code>\\wsl.localhost</code> 경로를 편집해도 됩니다.</div>
+<div class="callout"><strong>강사의 솔직한 의견</strong> — 데이터 사이언스·딥러닝 강의에서는 VS Code를 많이 쓰지만, ROS 수업에서는 초보자에게 설정이 더 단순한 Sublime Text를 권합니다. 이미 VS Code에 익숙하다면 그대로 쓰셔도 전혀 문제없습니다.</div>
+
+<h3>5.6 Sublime Text — 이 책의 기준 편집기 <span class="tag adapt">적응</span></h3>
+<p>원본 설치 명령(참고):</p>
+<pre><code>wget -qO - https://download.sublimetext.com/sublimehq-pub.gpg | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/sublimehq-archive.gpg &gt; /dev/null
+echo "deb https://download.sublimetext.com/apt/stable/" | sudo tee /etc/apt/sources.list.d/sublime-text.list
+sudo apt update
+sudo apt install sublime-text</code></pre>
+<div class="warnbox"><strong>! Permission denied가 나는 흔한 원인</strong> — 첫 명령은 <code>wget</code>으로 시작해서 맨 끝 <code>/dev/null</code>까지 <strong>한 줄 전체</strong>를 복사해야 합니다. 중간의 <code>| sudo tee ...</code> 부분만 복사하면 권한 오류가 납니다.</div>
+<div class="callout ok"><strong>UbeROS 적응:</strong> Sublime 대신 Code Editor를 사용합니다. <code>subl .</code> 대신 Code Editor에서 폴더를 열면 됩니다.</div>
+
+<div class="callout warn"><strong>+ 5장 FAQ</strong>
+<table>
+  <tr><th>증상</th><th>해결</th></tr>
+  <tr><td>pip3: command not found</td><td><code>sudo apt install python3-pip</code></td></tr>
+  <tr><td>jupyter 실행 시 브라우저가 안 열림</td><td>터미널에 출력된 <code>http://localhost:8888/?token=...</code> 주소를 Chrome에 직접 붙여넣기</td></tr>
+  <tr><td>셀을 고쳤는데 실행이 안 됨</td><td>명령 모드(Esc)인지 확인 → Enter로 편집 모드 전환</td></tr>
+  <tr><td>subl: command not found</td><td>설치 명령을 다시 확인. sublime-text 패키지 이름 오타 확인</td></tr>
+  <tr><td>VS Code에서 실행 결과가 이전 그대로</td><td>저장하지 않음 → Ctrl + S 후 다시 실행</td></tr>
+</table>
+</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li>Python 가상 환경이 필요한 이유를 “의존성”이라는 단어를 넣어 설명하세요.</li>
+  <li>이 강의에서 Conda 대신 venv를 택한 이유는?</li>
+  <li>Jupyter에서 셀을 Markdown으로 바꾸는 단축키는? 편집 모드로 돌아오는 키는?</li>
+  <li>Sublime 설치 중 Permission denied가 나는 흔한 원인은?</li>
+  <li><code>sudo apt install ./파일.deb</code>에서 <code>./</code>를 빼면 왜 문제가 되나요?</li>
+</ol>
+<div class="summary"><strong>✓ 5장 요약</strong>
+<ul>
+  <li><code>apt update</code> → <code>apt install</code>, 로컬 .deb 는 <code>./</code> 붙이기</li>
+  <li>모듈 간 의존성 충돌 → 프로젝트별 가상 환경 (venv)</li>
+  <li>Jupyter: Shift+Enter 실행, M/Y 셀 변환, [*]는 실행 중, 커널 재시작이 만병통치약</li>
+  <li>Markdown: <code>#</code> 제목, <code>*</code> 목록, <code>&gt;</code> 인용, 백틱 3개 코드 블록</li>
+  <li>편집기는 Code Editor(또는 VS Code/Sublime). <strong>저장(Ctrl+S)이 제일 중요</strong></li>
+</ul></div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">6</span>
+  <h2>6장. ROS 2 Humble 설치</h2>
+  <p class="meta">공식 절차 순서대로 설치하고 talker/listener로 검증하기 · 약 2시간 · 3~5장 완료, 인터넷, 여유 디스크 2.5GB+</p>
+</div>
+
+<div class="callout ok">
+  <strong>UbeROS 적응:</strong> 이 PC에는 <strong>ROS 2 Jazzy가 이미 설치</strong>되어 있습니다(<code>/opt/ros/jazzy</code>, 컨테이너).
+  설치 절차는 다른 PC용 참고로 유지하고, UbeROS에서는 <strong>6.3·6.4의 환경 불러오기와 검증 실습</strong>을 실제로 진행합니다.
+</div>
+
+<h3>6.1 설치 전 지켜야 할 세 가지 원칙 <span class="tag orig">원본</span></h3>
+<ol>
+  <li><strong>공식 문서를 보고 직접 설치하세요.</strong> 인터넷의 “한 줄로 끝내기” 스크립트는 내용을 완전히 이해한 뒤에 쓰세요.</li>
+  <li><strong>설치 방법은 조금씩 바뀝니다.</strong> 이 책으로 흐름을 익히되, 실제 명령은 항상 공식 설치 페이지에서 복사하세요.</li>
+  <li><strong>Ubuntu 버전은 절대 올리지 않습니다(강의 기준 22.04 유지).</strong> 단, 22.04의 세부 패키지는 계속 업그레이드합니다.</li>
+</ol>
+<div class="warnbox"><strong>UbeROS 참고:</strong> 이 PC는 Ubuntu 24.04 + ROS 2 Jazzy 조합입니다. “Ubuntu 업그레이드 안내는 무시” 원칙은 그대로 유효합니다(24.04 → 26.04 임의 업그레이드 금지).</div>
+
+<h3>6.2 설치 6단계 <span class="tag orig">원본</span></h3>
+<pre><code>① 로캘 UTF-8 확인
+② universe 저장소
+③ ROS 2 apt 저장소 등록
+④ apt update
+⑤ apt upgrade
+⑥ ros-humble-desktop 설치</code></pre>
+<div class="warnbox"><strong>⑤를 건너뛰면 시스템 패키지가 제거될 수 있다고 공식 문서가 경고합니다.</strong></div>
+<table>
+  <tr><th>단계</th><th>내용</th></tr>
+  <tr><td>① 로캘</td><td>UTF-8 지원 로캘인지 <code>locale</code> 명령으로 확인</td></tr>
+  <tr><td>② 저장소</td><td>Ubuntu universe 저장소 활성화</td></tr>
+  <tr><td>③ ROS 2 apt 저장소</td><td>서명 키와 소스 등록</td></tr>
+  <tr><td>④ apt update</td><td>저장소 캐시 갱신</td></tr>
+  <tr><td>⑤ apt upgrade</td><td>시스템 최신화</td></tr>
+  <tr><td>⑥ 설치</td><td><code>ros-humble-desktop</code> (ROS + RViz + 데모 + 튜토리얼, 약 2.5GB)</td></tr>
+</table>
+<div class="callout"><strong>! 보충 - 저장소 등록 방식이 바뀌었습니다</strong> — 2025년 서명 키 만료 이후, 현재는 <code>ros2-apt-source</code> .deb 패키지를 설치하는 방식을 안내합니다. 옛 <code>curl + ros.key</code> 방식은 <code>apt update</code>에서 서명 오류가 납니다. 항상 공식 문서의 최신 명령을 복사하세요.</div>
+
+<h3>6.3 설치 위치와 setup.bash <span class="tag adapt">적응</span></h3>
+<p>ROS 2는 <code>/opt/ros/&lt;배포판&gt;</code> 에 설치됩니다. 이 폴더의 <code>setup.bash</code>에 ROS 2를 쓰기 위한 환경 변수(PATH, PYTHONPATH, AMENT_PREFIX_PATH 등)가 들어 있습니다.</p>
+<h4>▶ 실습 6-2. ROS 환경 불러오기 (UbeROS에서 실행)</h4>
+<pre><code>ls /opt/ros
+ls /opt/ros/jazzy
+source /opt/ros/jazzy/setup.bash
+ros2</code></pre>
+<div class="success"><strong>이렇게 보이면 성공</strong> — <code>ros2</code> 옵션 설명(usage: ros2 [-h] ... 와 node, topic, service, action 등 하위 명령 목록)이 출력됩니다. <code>ros2: command not found</code> 가 나면 source를 빠뜨린 것입니다.</div>
+<div class="callout"><strong>ㄱ source</strong> — <code>source &lt;파일&gt;</code> = “그 파일에 적힌 설정을 지금 이 터미널에 불러와라”는 명령입니다. 새 터미널을 열면 설정이 사라지므로 터미널마다 한 번씩 해 줘야 합니다.</div>
+<table>
+  <tr><th>오해</th><th>실제</th></tr>
+  <tr><td>한 번 source 했으니 모든 창에서 됨</td><td>× 현재 터미널에만 적용</td></tr>
+  <tr><td>다른 탭에도 자동 적용됨</td><td>× 터미널마다 별개</td></tr>
+  <tr><td>설치했으니 재부팅하면 자동</td><td>× 7장에서 등록해야 자동</td></tr>
+</table>
+
+<h3>6.4 설치 검증 — talker / listener <span class="tag adapt">적응</span></h3>
+<p>ROS의 “Hello World”입니다. 터미널 두 개를 준비하고, 각각 source 해야 합니다.</p>
+<div class="warnbox"><strong>UbeROS 참고:</strong> <code>demo_nodes_cpp</code>/<code>demo_nodes_py</code>는 이 컨테이너에 기본 포함되어 있지 않습니다.
+다음 중 하나로 진행하세요.
+<ol>
+  <li>설치: <code>apt-get install -y ros-jazzy-demo-nodes-cpp ros-jazzy-demo-nodes-py</code> (컨테이너)</li>
+  <li>또는 turtlesim으로 대체 검증: 터미널 A <code>ros2 run turtlesim turtlesim_node</code>, 터미널 B <code>ros2 topic pub -r 2 /turtle1/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 1.0}, angular: {z: 1.0}}"</code></li>
+</ol>
+</div>
+<h4>▶ 실습 6-3. 발행자와 구독자로 확인 (demo_nodes 설치 시)</h4>
+<pre><code># 터미널 A
+source /opt/ros/jazzy/setup.bash
+ros2 run demo_nodes_cpp talker
+
+# 터미널 B
+source /opt/ros/jazzy/setup.bash
+ros2 run demo_nodes_py listener</code></pre>
+<div class="success"><strong>이렇게 보이면 설치 완료</strong> A: <code>Publishing: 'Hello World: 1'</code> … B: <code>I heard: [Hello World: 1]</code> … 두 창의 숫자가 같이 증가하면 ROS 통신이 실제로 일어나고 있는 것입니다. 종료는 각 창에서 Ctrl + C.</div>
+<h4>▶ 실습 6-4. rqt_graph로 연결 눈으로 보기 <span class="tag adapt">적응</span></h4>
+<div class="callout">
+  <strong>UbeROS 참고:</strong> <code>rqt_graph</code>는 이 컨테이너에 없을 수 있습니다. 필요하면 <code>apt-get install -y ros-jazzy-rqt-graph ros-jazzy-rqt</code> 후
+  WSLg GUI 창(<code>rqt_graph</code>)으로 실행합니다. 또는 <code>ros2 node info &lt;노드&gt;</code> 와 <code>ros2 topic info &lt;토픽&gt; -v</code> 로 같은 정보를 확인할 수 있습니다.
+</div>
+<pre><code># 한 터미널에서 talker/listener 실행 중이면
+ros2 node list
+ros2 topic info /chatter -v</code></pre>
+<div class="warnbox"><strong>! 숫자가 이상하게 뛰어요!</strong> 같은 네트워크에서 여러 사람이 실습하면 listener 숫자가 4, 100, 101, 4… 처럼 튀거나 다른 사람 노드가 보일 수 있습니다. 내 설치가 잘못된 게 아니라 DDS 자동 발견 때문입니다. 해결은 <code>ROS_DOMAIN_ID</code>(7장)입니다.</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li><code>ros2 run</code> 명령의 두 인자는 각각 무엇을 뜻하나요?</li>
+  <li>설치 후 <code>ros2</code> 명령이 “찾을 수 없음”이라면 가장 먼저 의심할 것은?</li>
+  <li>22.04에서 “새 Ubuntu 버전으로 업그레이드” 안내가 떴을 때 할 행동은?</li>
+  <li>⑤ apt upgrade를 건너뛰면 안 되는 이유는?</li>
+  <li><code>source</code>가 현재 터미널에만 적용된다는 것은 실습에서 어떤 불편을 만들었나요?</li>
+</ol>
+<div class="summary"><strong>✓ 6장 요약</strong>
+<ul>
+  <li>공식 문서 우선, 설치 명령은 항상 최신본 확인</li>
+  <li>순서: 로캘 → universe → ROS apt 저장소 → update → upgrade → desktop 설치</li>
+  <li><code>/opt/ros/&lt;distro&gt;/setup.bash</code>를 <strong>터미널마다 source</strong></li>
+  <li>검증: talker ↔ listener, rqt_graph(또는 node/topic info)로 연결 확인</li>
+  <li>노드 중복·숫자 튐은 고장이 아니라 도메인 혼선 → 7장</li>
+</ul></div>
+
+<!-- ================================================================ -->
+<div class="chapter-head">
+  <span class="no">7</span>
+  <h2>7장. 터미널 환경 자동화</h2>
+  <p class="meta">.bashrc, alias, ROS_DOMAIN_ID로 매일 쓰는 환경 만들기 · 약 90분 · 5장 완료, 편집기, 본인만의 숫자</p>
+</div>
+
+<div class="callout ok">
+  <strong>UbeROS 적응:</strong> UbeROS 터미널은 도커 컨테이너의 tmux 세션이라 <code>~/.bashrc</code>를 고쳐도 컨테이너 재생성 시 사라질 수 있습니다.
+  적응판에서는 <strong>터미널마다 source 2줄</strong>을 기본으로 하고, <code>.bashrc</code>/alias는 “같은 터미널 안에서 반복 작업을 줄일 때” 사용합니다.
+</div>
+
+<h3>이 장을 마치면 할 수 있어요</h3>
+<ul>
+  <li><code>.bashrc</code>가 언제 읽히는지 설명할 수 있다</li>
+  <li><code>alias</code> 문법의 흔한 실수를 피한다</li>
+  <li>ROS 환경을 한 단어로 켠다(또는 source 2줄로 켠다)</li>
+  <li>도메인 혼선을 진단하고 해결할 수 있다</li>
+</ul>
+
+<h3>7.1 .bashrc는 언제 실행되나요 <span class="tag orig">원본</span></h3>
+<div class="callout"><strong>ㄱ 셸(shell)과 .bashrc</strong> — 셸은 터미널에서 명령을 해석하는 프로그램(Ubuntu 기본은 bash). <code>~/.bashrc</code>는 터미널이 열릴 때마다 가장 먼저 실행하는 설정 파일입니다. <code>~</code> 때문에 홈 폴더에 있고, 이름 앞의 <code>.</code> 때문에 숨김 파일입니다.</div>
+<h4>▶ 실습 7-1. .bashrc에 ROS 등록하기 <span class="tag adapt">적응</span></h4>
+<pre><code># 편집기로 파일 열기 (Code Editor 또는 nano)
+nano ~/.bashrc
+
+# 파일 맨 아래에 두 줄 추가
+source /opt/ros/jazzy/setup.bash
+echo "ROS Jazzy is activated"</code></pre>
+<ol>
+  <li><code>Ctrl + S</code>(nano는 Ctrl+O → Enter)로 저장.</li>
+  <li>터미널을 완전히 닫고 새로 엽니다. 상단에 <code>ROS Jazzy is activated</code> 가 보이면 성공.</li>
+  <li><code>ros2</code>를 입력해 옵션 설명이 나오는지 확인.</li>
+</ol>
+<div class="callout ok"><strong>UbeROS 적응:</strong> 컨테이너에서는 <code>.bashrc</code> 대신 <strong>터미널을 열 때마다</strong> <code>source /opt/ros/jazzy/setup.bash</code>를 실행하는 습관을 권장합니다(컨테이너 재생성에도 안전).</div>
+<div class="warnbox"><strong>! 수정했는데 바로 안 바뀝니다</strong> — <code>.bashrc</code>는 실시간 설정 파일이 아닙니다. 이미 열려 있는 터미널에는 반영되지 않습니다. ① 터미널을 껐다 켜기 ② <code>source ~/.bashrc</code>.</div>
+
+<h3>7.2 alias — 나만의 명령 만들기 <span class="tag orig">원본</span></h3>
+<pre><code>alias 명령이름='실행할 내용'</code></pre>
+<div class="callout"><strong>◆ 딱 하나만 외우세요</strong> — <code>=</code> 양쪽에 공백을 넣지 않습니다(붙여 씁니다). <code>alias test = 'ls'</code> ✗ / <code>alias test='ls'</code> ✓</div>
+<h4>▶ 실습 7-2. alias 10분 연습</h4>
+<pre><code>alias test='echo "alias test"'
+alias test_ls='ls'
+alias                       # 등록된 alias 목록 출력
+alias | grep jazzy          # jazzy 가 들어간 줄만 보기
+test
+test_ls</code></pre>
+<div class="success"><strong>예상 출력</strong> <code>test</code> → alias test 출력, <code>test_ls</code> → 현재 폴더 목록. <code>|</code>는 <code>Shift + \</code> 로 입력하며 “앞 명령의 출력을 뒤 명령에 넘긴다”(파이프)는 뜻입니다.</div>
+<div class="warnbox"><strong>! 따옴표 중첩과 사라지지 않는 alias</strong>
+<ul>
+  <li><code>alias</code> 값을 <code>"..."</code>로 감쌌는데 안쪽 <code>echo "..."</code>에도 <code>"</code>를 쓰면 짝이 헷갈립니다. 안쪽을 <code>\"</code>로 쓰거나 바깥을 <code>'...'</code>로 감싸면 깔끔합니다.</li>
+  <li><code>source ~/.bashrc</code>로 다시 읽어도 <strong>이전에 만든 alias는 지워지지 않습니다</strong>(현재 터미널 메모리에 이미 등록됨). 지운 alias를 없애려면 터미널을 껐다 켜야 합니다.</li>
+  <li>연습용 <code>test</code> 계열 줄은 <code>.bashrc</code>에서 삭제하고 실사용 alias만 남기세요.</li>
+</ul>
+</div>
+<h4>강사가 실제로 만든 alias</h4>
+<pre><code># ROS 2 활성화 (source + 안내 메시지를 ; 로 연결)
+alias jazzy='source /opt/ros/jazzy/setup.bash; echo "ROS2 Jazzy is activated"'
+# .bashrc 다시 읽기
+alias sb='source ~/.bashrc; echo ".bashrc reloaded"'</code></pre>
+<div class="callout"><strong>? 7-1에서 .bashrc에 source를 넣었는데 왜 또 alias인가요?</strong> conda·venv·딥러닝 환경과 같이 쓰면 터미널을 열 때마다 무조건 ROS 환경을 불러오는 것이 오히려 충돌을 만듭니다. 필요할 때만 <code>jazzy</code>로 켜는 쪽이 안전합니다.</div>
+
+<h3>7.3 ROS 도메인 — 같은 공유기에서 남과 섞이지 않기 <span class="tag orig">원본</span></h3>
+<div class="callout"><strong>ㄱ 환경 변수와 ‘export’</strong> — 환경 변수는 셸이 기억하는 이름표입니다. <code>export ROS_DOMAIN_ID=13</code> 은 “이 터미널(과 여기서 실행한 프로그램)의 도메인 번호를 13으로 정한다”는 뜻입니다. <code>echo $ROS_DOMAIN_ID</code> 로 값을 확인합니다.</div>
+<div class="callout"><strong>◆ ROS_DOMAIN_ID 한 줄 정의</strong> — 같은 번호를 가진 ROS 2 노드끼리만 서로 보이게 만드는 그룹 번호. ROS 2가 DDS를 쓰기 때문에 같은 네트워크의 장비가 자동 발견되는 부작용을 막습니다.</div>
+<pre><code>export ROS_DOMAIN_ID=13</code></pre>
+<div class="warnbox"><strong>! 13은 예시일 뿐입니다</strong> — 강사는 13을 쓰지만 “모두 13을 쓰면 설정하지 않은 것과 같다”고 경고합니다. 2장 학습 일지에서 정한 본인만의 숫자를 쓰세요. 공식 문서가 권장하는 안전한 범위는 0~101입니다.</div>
+<div class="callout ok"><strong>UbeROS 적응:</strong> UbeROS 스택 기본 도메인은 <strong>42</strong>, 실습·SLAM 실험은 <strong>77</strong>입니다. 같은 도메인에 두 스택을 동시에 띄우면 <code>/clock</code>·<code>/tf</code>가 이중 발행되므로 피하세요.</div>
+<h4>▶ 실습 7-3. 도메인 설정 확인 3단계 (UbeROS)</h4>
+<pre><code>export ROS_DOMAIN_ID=42
+echo $ROS_DOMAIN_ID          # 42
+echo $ros_domain_id          # (빈 줄) — 변수 이름은 대소문자를 구분한다</code></pre>
+<div class="success"><strong>이렇게 보이면 성공</strong> 42가 출력됩니다. 빈 줄이 나오면 변수 이름 오타이거나 export를 하지 않은 것입니다.</div>
+<div class="warnbox"><strong>+ 노드가 여러 개 중복으로 보일 때 점검 목록</strong>
+<ol>
+  <li>옆 사람과 같은 번호를 쓰고 있지 않은가?</li>
+  <li>변수 이름 오타 (<code>ROS_DOMAIN_ID</code> 대문자·언더스코어 정확히)</li>
+  <li>설정은 했지만 불러오지 않았는가?</li>
+  <li>바꾼 뒤 터미널을 다시 열었거나 <code>source</code> 했는가?</li>
+  <li>그래도 섞이면 모든 ROS 관련 터미널을 다 끄고 다시 켜세요.</li>
+</ol>
+</div>
+
+<h4>확인 문제 <span class="tag orig">원본</span></h4>
+<ol>
+  <li><code>.bashrc</code>는 언제 읽히나요? 수정 후 바로 적용하려면?</li>
+  <li><code>alias</code>를 만들 때 문법상 가장 흔한 실수는?</li>
+  <li><code>source ~/.bashrc</code>를 했는데 지운 alias가 그대로 남아 있습니다. 왜 그런가요?</li>
+  <li><code>ROS_DOMAIN_ID</code>를 설정하지 않으면 교육장에서 어떤 현상이 생기나요?</li>
+  <li><code>echo $ROS_DOMAIN_ID</code>가 빈 줄을 출력할 때 의심할 것 두 가지는?</li>
+</ol>
+<div class="summary"><strong>✓ 7장 요약</strong>
+<ul>
+  <li><code>.bashrc</code> = 터미널 열릴 때 한 번 실행되는 설정 파일</li>
+  <li>수정 후엔 <code>source ~/.bashrc</code>(또는 sb) 또는 터미널 재시작</li>
+  <li><code>alias 이름='내용'</code> — <code>=</code> 붙여 쓰기, 명령 여러 개는 <code>;</code></li>
+  <li><code>jazzy</code> = source + 도메인 ID + 확인 메시지 (이 적응판의 기본 시작 명령)</li>
+  <li><code>ROS_DOMAIN_ID</code>는 본인만의 0~101 숫자, 여러 환경을 겹쳐 켜지 않기</li>
+  <li>지운 alias를 지우는 유일한 확실한 방법은 터미널 껐다 켜기</li>
+</ul></div>
+
+<footer>
+원본 「ROS2_입문_실습해설서」 기반 UbeROS 적응판 · Part II (3~7장) · 2026-12-14<br>
+다음: Part III (8~12장: turtlesim · 서비스 · 토픽 · 액션 · CLI 종합)
+</footer>
+
+</body>
+</html>
