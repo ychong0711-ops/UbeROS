@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 실전 실습·해설서 — UbeROS 적응판 (Part V)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:6rem 0 5rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .toc { border:1px solid var(--line); border-radius:8px; padding:.7rem 1.2rem; page-break-after:always; }
+  .toc ol { font-size:9.6pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 실전편 · Part V</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">Dual PID·상태머신 · Qt · Raspberry Pi · ArUco <strong>UbeROS 적응판</strong></p>
+  <p style="margin-top:2rem">강의 영상 「실전과정」을 <strong>현재 이 PC의 UbeROS 환경</strong>(Ubuntu 24.04 WSL2 · ROS 2 Jazzy · 브라우저 UI · 실습 도메인 77)에 맞게 재구성한 초보자용 학습·해설서. 강의의 핵심 설명과 실습 흐름은 유지하고, 환경 종속 절차는 이 PC 기준으로 바꾸어 <span class="tag adapt">적응</span> 표시를 달았다.</p>
+  <p style="font-size:9pt">기준 환경: UbeROS (Docker Compose) · ROS 2 Jazzy · OpenCV 4.6 · turtlesim · TF2 · Python 3.12</p>
+  <p style="font-size:9pt">Part V (9~13장) · 2026-12-14</p>
+</div>
+<div class="toc">
+  <strong>이 책에 대하여</strong>
+  <p>입문편·응용편을 마친 분을 위한 책입니다. 영상(OpenCV·TF·도메인·PID·라즈베리파이)을 초보자 눈높이의 장으로 재구성했고, 장마다 확인 문제를 실었습니다. 원본 유지 구간은 <span class="tag orig">원본</span>, 환경 교체나 보충 구간은 <span class="tag adapt">적응</span>으로 표시합니다.</p>
+  <ol><li>Part I — 0~1장</li>
+<li>Part II — 2~4장</li>
+<li>Part III — 5~6장</li>
+<li>Part IV — 7~8장</li>
+<li>Part V (이 문서) — 9장 Dual PID와 상태머신 · 10장 Qt 모니터링 · 11장 Raspberry Pi와 초음파 센서 · 12장 ArUco 마커(보충) · 13장 총정리</li>
+<li>부록 A~F</li></ol>
+</div>
+<div class="chapter-head"><span class="no">9</span><h2 id="dual-pid와-상태머신-똑똑하게-운전하기">9. Dual PID와 상태머신 — 똑똑하게 운전하기</h2></div>
+
+<h2 id="위치까지-가려면-pid가-두-개-필요합니다">9.1 위치까지 가려면 PID가 두 개 필요합니다</h2>
+<p>8장은 제자리 회전만 했습니다. 이제 목표 위치 (x, y)까지 가 보겠습니다. 필요한 에러는 두 개입니다.</p>
+<ul>
+<li><strong>거리 에러</strong>: 목표와의 거리. 선속도(linear.x) PID의 입력</li>
+<li><strong>헤딩 에러</strong>: 목표 방향과 현재 방향의 차이. 각속도(angular.z) PID의 입력</li>
+</ul>
+<h3 id="거리-에러에-내적을-쓰는-이유">거리 에러에 내적을 쓰는 이유</h3>
+<p>단순히 거리만 구하면 “목표가 앞에 있는지 뒤에 있는지”를 모릅니다. <strong>내적(inner product)</strong>을 쓰면 부호까지 알 수 있습니다.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 현재 방향 벡터 (cos θ, sin θ), 목표까지의 벡터 (dx, dy)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>distance_error <span class="op">=</span> dx <span class="op">*</span> math.cos(theta) <span class="op">+</span> dy <span class="op">*</span> math.sin(theta)</span></code></pre></div>
+<ul>
+<li>목표가 앞에 있으면 양수, 뒤에 있으면 음수</li>
+<li>크기는 두 벡터의 내적이라 거리와 방향을 동시에 표현합니다</li>
+</ul>
+<h3 id="헤딩-에러">헤딩 에러</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>desired_heading <span class="op">=</span> math.atan2(dy, dx)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>heading_error <span class="op">=</span> normalize_angle(desired_heading <span class="op">-</span> theta)</span></code></pre></div>
+<p>이 두 에러를 각각 PID에 넣어 선속도와 각속도를 만들고, 하나의 Twist로 합쳐 발행합니다.</p>
+<h2 id="상태머신으로-운전-순서-만들기">9.2 상태머신으로 운전 순서 만들기</h2>
+<p>바로 휘어져 가는 방식 말고, 이렇게 운전해 봅니다.</p>
+<pre class="text"><code>IDLE ──목표 도착──▶ ROTATE_TO_GOAL ──▶ MOVE_TO_GOAL ──▶ ROTATE_TO_FINAL ──▶ GOAL_REACHED
+                     (목표 방향으로 회전)   (직진하며 보정)      (최종 자세로 회전)</code></pre>
+<p>왜 이렇게 나누나요?</p>
+<ul>
+<li>사람이 옆에 있을 때 로봇이 갑자기 옆으로 휘면 위협적입니다. 제자리에서 “이 방향으로 가겠구나”를 보여 주는 편이 안전합니다.</li>
+<li>좁은 통로에서는 방향을 먼저 맞춘 뒤 직진하는 편이 벽에 덜 걸립니다.</li>
+<li>상태별로 디버그하기 쉽습니다. “지금 왜 이러지?”를 상태 이름으로 바로 알 수 있습니다.</li>
+</ul>
+<p>각 상태는 <strong>계속 진행 중(Continue)</strong>인지 <strong>완료(Complete)</strong>인지를 돌려주고, 상태 전이 관리자(Transition Manager)가 Complete를 받으면 다음 상태로 넘깁니다.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> StateResult:</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    CONTINUE <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    COMPLETE <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RotateToGoalState(ControllerState):</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> update(<span class="va">self</span>):</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        heading_error <span class="op">=</span> ...   <span class="co"># atan2로 계산 후 정규화</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">abs</span>(heading_error) <span class="op">&lt;=</span> <span class="va">self</span>.angle_tolerance:</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> Twist(), StateResult.COMPLETE</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        u <span class="op">=</span> <span class="va">self</span>.angular_pid.update(heading_error, now)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        twist <span class="op">=</span> Twist()<span class="op">;</span> twist.angular.z <span class="op">=</span> u</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> twist, StateResult.CONTINUE</span></code></pre></div>
+<p>구조를 클래스 상속으로 바꾸면 상태 추가가 쉬워집니다. 추상 클래스에 <code>update()</code>를 약속시키고, 각 상태가 그걸 구현합니다. 강의 후반부에서는 이 구조로 리팩터링합니다.</p>
+<h2 id="트래젝토리trajectory-이야기">9.3 트래젝토리(trajectory) 이야기</h2>
+<p>PID를 쓰면 출발 직후 속도가 급격히 올라갔다 내려올 수 있습니다. 실무에서는 속도를 사다리꼴로 천천히 올렸다 내리는 <strong>궤적 생성(trajectory)</strong> 을 앞에 둡니다. 이 책에서는 개념만 짚어 둡니다. “PID만으로 부족하면 속도 지령 자체를 부드럽게 만든다”는 것이 핵심입니다.</p>
+<h3 id="확인-문제-9장">확인 문제 (9장)</h3>
+<ol type="1">
+<li>거리 에러에 내적을 쓰는 이유는?</li>
+<li>상태머신 3단계(회전→직진→회전)의 안전상 이점은?</li>
+<li>StateResult를 두 값(Continue/Complete)으로 둔 이유는?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">10</span><h2 id="qt-모니터링-그래프로-보는-습관">10. Qt 모니터링 — 그래프로 보는 습관</h2></div>
+
+<h2 id="왜-그래프로-보는가">10.1 왜 그래프로 보는가</h2>
+<p>강사의 조언이 단호합니다. “제가 수업을 할 때나 조언을 할 때도 항상 그래프로 보라고 합니다.” 숫자로 찍히는 로그보다 그래프 한 장이 제어 상태를 훨씬 잘 보여 줍니다.</p>
+<h2 id="qt-matplotlib-모니터링-노드의-구조">10.2 Qt + matplotlib 모니터링 노드의 구조</h2>
+<ul>
+<li>ROS 쪽 클래스: <code>/turtle1/pose</code>와 <code>/goal_pose</code>를 구독하고, 클릭하면 goal_pose를 발행합니다.</li>
+<li>Qt 쪽: <code>QMainWindow</code>를 상속받고, matplotlib의 FigureCanvas를 위젯으로 얹습니다.</li>
+<li>타이머(100ms)로 그래프를 다시 그립니다. 캔버스에 “이벤트 연결”을 하면 마우스 클릭 좌표를 받을 수 있습니다.</li>
+</ul>
+<p>화면에 그리는 것들:</p>
+<ul>
+<li>거북이 현재 위치(파란 점)와 방향 화살표</li>
+<li>목표 위치(빨간 원 + 방향 화살표)</li>
+<li>시작점→목표 가이드 라인</li>
+<li>현재 상태 텍스트 (화살표 옆에 상태명을 표시)</li>
+</ul>
+<p><span class="tag adapt">적응</span> 이 컨테이너에는 Qt GUI 실행 환경이 제한적입니다(WSLg는 있습니다). 실습할 때는 rqt Plot으로 에러 그래프를 먼저 보고, Qt 모니터링은 구조를 읽는 정도로 진행하세요. 핵심은 토픽으로 발행해 둔 에러·상태를 <strong>어떤 도구로든 그래프화</strong>하는 습관입니다.</p>
+<h2 id="모니터링하며-튜닝하기">10.3 모니터링하며 튜닝하기</h2>
+<ol type="1">
+<li>모니터링 창에서 목표를 찍습니다.</li>
+<li>수렴 시간(목표에 붙는 속도)과 떨림을 봅니다.</li>
+<li>rqt Dynamic Reconfigure에서 PID 값을 바꾸며 다시 찍습니다.</li>
+<li>P를 올리면? D를 올리면? tolerance를 줄이면?</li>
+</ol>
+<p>이 과정이 실제 로봇 개발의 대부분입니다. “ observation → tuning → observation”의 반복입니다.</p>
+<h3 id="확인-문제-10장">확인 문제 (10장)</h3>
+<ol type="1">
+<li>Qt 모니터링 노드가 ROS와 연결되는 지점은?</li>
+<li>가이드 라인을 그리는 이유는?</li>
+<li>그래프를 보는 습관이 튜닝에 왜 중요한가?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">11</span><h2 id="raspberry-pi-실전-ssh-설치-초음파-센서">11. Raspberry Pi 실전 — SSH, 설치, 초음파 센서</h2></div>
+
+<h2 id="pi에-모니터키보드를-달지-말-것">11.1 Pi에 모니터·키보드를 달지 말 것</h2>
+<p>강의의 핵심 조언: Pi 보드에는 전원선과 센서만 연결하고, 개발은 <strong>SSH로 원격 접속</strong>해서 합니다.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> pi@192.168.0.XX        <span class="co"># 사용자명@IP</span></span></code></pre></div>
+<p>이유는 개발 환경의 쾌적함입니다. 매번 모니터를 옮길 필요가 없고, 노트북에서 그대로 작업할 수 있습니다. SSH 설정이 어려우면 HDMI 모니터를 임시로 붙여도 됩니다.</p>
+<h2 id="pi에-jazzy-설치하기">11.2 Pi에 Jazzy 설치하기</h2>
+<p>Pi OS가 아니라 <strong>Ubuntu 24.04</strong>를 설치하는 것이 강사의 전제입니다(ROS 설치를 편하게 하기 위해서).</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt upgrade</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 공식 문서의 Jazzy 바이너리 설치 절차를 그대로 따라갑니다</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> /opt/ros/jazzy/setup.bash</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run demo_nodes_cpp talker   <span class="co"># 확인</span></span></code></pre></div>
+<p>PC와의 연결: <strong>ROS_DOMAIN_ID를 맞추는 것</strong>만으로 끝납니다.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">ROS_DOMAIN_ID</span><span class="op">=</span>13</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$ROS_DOMAIN_ID</span></span></code></pre></div>
+<p>빈 줄이 나오면 미설정(=0)입니다. PC 쪽도 같은 번호로 맞추면 토픽이 주고받아집니다. 켤 때마다 입력하기 싫으면 <code>.bashrc</code>에 두 줄(source + export)을 넣습니다.</p>
+<p><span class="tag adapt">적응</span> 이 PC에는 실물 Pi가 없습니다. 이 장은 개념과 코드 구조를 읽는 데 집중하고, 실물 실습은 Pi를 구한 뒤 같은 절차로 진행하세요. 아래 초음파 코드의 ROS 부분은 PC에서도 그대로 검증할 수 있습니다.</p>
+<h2 id="초음파-센서hc-sr04-원리">11.3 초음파 센서(HC-SR04) 원리</h2>
+<pre class="text"><code>Trigger 핀에 짧은 펄스를 쏘면 초음파가 나갑니다.
+물체에 부딪혀 돌아온 Echo 펄스의 길이가 곧 거리입니다.
+거리(cm) ≈ (Echo 펄스 시간(μs) × 0.0343) / 2</code></pre>
+<p>(0.0343 cm/μs는 공기 중 음속 약 343 m/s를 cm/μs로 바꾼 값이고, ÷2는 왕복이기 때문입니다.)</p>
+<p>GPIO로 읽는 코드의 핵심:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> RPi.GPIO <span class="im">as</span> GPIO, time</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>GPIO.setmode(GPIO.BCM)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>GPIO.setup(TRIG, GPIO.OUT)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>GPIO.setup(ECHO, GPIO.IN)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> measure():</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    GPIO.output(TRIG, <span class="va">False</span>)<span class="op">;</span> time.sleep(<span class="fl">0.000002</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    GPIO.output(TRIG, <span class="va">True</span>)<span class="op">;</span>  time.sleep(<span class="fl">0.00001</span>)   <span class="co"># 10μs 쏘기</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    GPIO.output(TRIG, <span class="va">False</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> GPIO.<span class="bu">input</span>(ECHO) <span class="op">==</span> <span class="dv">0</span>: start <span class="op">=</span> time.time()   <span class="co"># 기다리기 시작</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> GPIO.<span class="bu">input</span>(ECHO) <span class="op">==</span> <span class="dv">1</span>: end <span class="op">=</span> time.time()     <span class="co"># 돌아올 때까지</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (end <span class="op">-</span> start) <span class="op">*</span> <span class="dv">17150</span>   <span class="co"># cm (음속 절반 반영)</span></span></code></pre></div>
+<p>핀 번호(TRIG=23, ECHO=24 같은 기본값)는 파라미터로 빼 둬서, 자기 배선을 바꾸지 않고 설정만 바꾸게 합니다. 타임아웃 처리(예: 100ms가 지나면 실패로 반환)도 실무에서는 필수입니다.</p>
+<h2 id="ros-노드로-만들기">11.4 ROS 노드로 만들기</h2>
+<p>구조는 두 클래스로 나눕니다.</p>
+<ul>
+<li><code>Ultrasonic</code> 클래스: GPIO 제어와 거리 측정만 담당</li>
+<li><code>UltrasonicPublisher</code> 클래스: ROS 노드. 타이머로 주기 측정 → <code>std_msgs/Float32</code> 토픽 발행</li>
+</ul>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> UltrasonicPublisher(Node):</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(<span class="st">&quot;ultrasonic_publisher&quot;</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.declare_parameter(<span class="st">&quot;trig_pin&quot;</span>, <span class="dv">23</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.declare_parameter(<span class="st">&quot;echo_pin&quot;</span>, <span class="dv">24</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.sensor <span class="op">=</span> Ultrasonic(</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.get_parameter(<span class="st">&quot;trig_pin&quot;</span>).value,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.get_parameter(<span class="st">&quot;echo_pin&quot;</span>).value)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.pub <span class="op">=</span> <span class="va">self</span>.create_publisher(Float32, <span class="st">&quot;/ultrasonic_distance&quot;</span>, <span class="dv">10</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.create_timer(<span class="fl">0.1</span>, <span class="va">self</span>.callback)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> callback(<span class="va">self</span>):</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>        d <span class="op">=</span> <span class="va">self</span>.sensor.measure()</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="fl">2.0</span> <span class="op">&lt;=</span> d <span class="op">&lt;=</span> <span class="fl">400.0</span>:      <span class="co"># 유효 범위만 발행</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.pub.publish(Float32(data<span class="op">=</span><span class="bu">float</span>(d)))</span></code></pre></div>
+<p>확인: PC에서 같은 도메인으로 <code>ros2 topic echo /ultrasonic_distance</code>를 켜 두면, Pi에서 발행한 값을 그래프(rqt Plot)로 관찰할 수 있습니다. 손바닥은 반사가 약하니 책 같은 평평한 물체로 읽는 것이 잘 됩니다.</p>
+<h3 id="확인-문제-11장">확인 문제 (11장)</h3>
+<ol type="1">
+<li>Pi 개발에 SSH를 쓰는 이유는?</li>
+<li>Pi와 PC를 연결할 때 맞춰야 할 것은?</li>
+<li>초음파 거리 공식에서 ÷2를 하는 이유는?</li>
+<li>타임아웃 처리가 필요한 상황은?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">12</span><h2 id="aruco-마커-강의에서-심화로-넘어간-주제-보충">12. ArUco 마커 — 강의에서 심화로 넘어간 주제 보충</h2></div>
+
+<p><span class="tag adapt">적응</span> 강사는 실전편 마지막을 ArUco 마커로 하겠다고 예고했지만, 실제로는 심화편으로 넘겼고 심화편에서도 본격적으로 다루지 않았습니다. 이 장은 그 빈칸을 채우는 <strong>보충 장</strong>입니다. 아래 실습은 이 PC에서 직접 검증했습니다.</p>
+<h2 id="aruco-마커란">12.1 ArUco 마커란</h2>
+<p>흑백 격자로 만든 사각형 마커입니다. 사전(Dictionary)에 미리 정의된 패턴을 인쇄해 두면, 카메라가 그것을 보고 <strong>“몇 번 마커인지 + 어디에 있는지”</strong>를 알아냅니다.</p>
+<p>활용 예:</p>
+<ul>
+<li>로봇이 마커 위치까지 정확히 도착하기(충전 도크, 조립 지점)</li>
+<li>카메라 자세 추정 → TF로 변환해 로봇팔이 물체를 집기</li>
+</ul>
+<h2 id="검출-실습-opencv-내장">12.2 검출 실습 (OpenCV 내장)</h2>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>aruco <span class="op">=</span> cv2.aruco</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>dictionary <span class="op">=</span> aruco.getPredefinedDictionary(aruco.DICT_6X6_250)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 마커 이미지 만들기 (인쇄용)</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>marker <span class="op">=</span> aruco.drawMarker(dictionary, <span class="dv">42</span>, <span class="dv">200</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 검출</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>corners, ids, _ <span class="op">=</span> aruco.detectMarkers(frame, dictionary)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> marker_corners, marker_id <span class="kw">in</span> <span class="bu">zip</span>(corners, ids.flatten()):</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    pts <span class="op">=</span> marker_corners[<span class="dv">0</span>]</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    cx <span class="op">=</span> pts[:, <span class="dv">0</span>].mean()<span class="op">;</span> cy <span class="op">=</span> pts[:, <span class="dv">1</span>].mean()</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f&quot;마커 </span><span class="sc">{</span>marker_id<span class="sc">}</span><span class="ss">: 중심=(</span><span class="sc">{</span>cx<span class="sc">:.0f}</span><span class="ss">, </span><span class="sc">{</span>cy<span class="sc">:.0f}</span><span class="ss">)&quot;</span>)</span></code></pre></div>
+<p><span class="tag adapt">적응</span> <strong>검증 결과:</strong> 합성 캔버스에 넣어 둔 42번 마커가 정확히 검출됐습니다. 주의: 이 컨테이너의 OpenCV 4.6.0에는 <code>generateImageMarker</code>가 없습니다(4.7+에서 추가). 4.6에서는 <code>drawMarker</code>를 씁니다. 책이나 블로그 코드를 옮길 때 버전 차이를 확인하세요.</p>
+<h2 id="검출에서-위치-추정으로">12.3 검출에서 위치 추정으로</h2>
+<p>마커의 네 모서리 좌표를 알면, 카메라 내부 파라미터(초점거리, 중심점)가 있을 때 마커의 3차원 자세를 추정할 수 있습니다(<code>estimatePoseSingleMarkers</code>). 추정된 자세는 TF 변환으로 로봇 좌표계에 얹을 수 있습니다. 이것이 “카메라로 본 것을 로봇이 잡을 수 있는 좌표로 바꾸는” 과정이며, 5~6장의 TF가 여기서 다시 쓰입니다.</p>
+<p>실무에서는 마커를 인쇄해 벽이나 물체에 붙이고, 웹캠으로 찍으면서 검출 결과를 TF로 발행해 보는 실습으로 이어 됩니다.</p>
+<h3 id="확인-문제-12장">확인 문제 (12장)</h3>
+<ol type="1">
+<li>ArUco 마커 검출이 주는 정보 두 가지는?</li>
+<li>OpenCV 버전에 따라 달라지는 API 이름은?</li>
+<li>마커 자세 추정에 추가로 필요한 것은?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">13</span><h2 id="총정리-실전편에서-만든-것들">13. 총정리 — 실전편에서 만든 것들</h2></div>
+
+<table>
+<thead>
+<tr class="header">
+<th>주제</th>
+<th>핵심 한 줄</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>환경 자동화</td>
+<td><code>.bashrc</code> 한 줄 + alias 파일, 도메인 ID를 프롬프트에</td>
+</tr>
+<tr class="even">
+<td>카메라</td>
+<td>usb_cam 토픽은 무겁다(27MB/s). localhost only / 해상도 조절</td>
+</tr>
+<tr class="odd">
+<td>OpenCV 연결</td>
+<td>cv_bridge로 numpy↔︎Image 변환, 파라미터로 크기·fps 조정</td>
+</tr>
+<tr class="even">
+<td>HSV</td>
+<td>S/V 채널 스케일링으로 채도·명도 실시간 조작</td>
+</tr>
+<tr class="odd">
+<td>Canny/카툰/Optical Flow</td>
+<td>cv2 함수 몇 줄 + 파라미터 슬라이더</td>
+</tr>
+<tr class="even">
+<td>TF</td>
+<td>parent/child 이름만 맞추면 트리가 이어집니다. 자세는 쿼터니온</td>
+</tr>
+<tr class="odd">
+<td>도메인 ID</td>
+<td>프로세스별 init 또는 domain_bridge(토픽 전용)</td>
+</tr>
+<tr class="even">
+<td>PID</td>
+<td>에러를 0으로. dt 측정·포화·각도 정규화가 디테일</td>
+</tr>
+<tr class="odd">
+<td>Dual PID + 상태머신</td>
+<td>회전→직진→회전. 안전하고 디버그하기 쉽게</td>
+</tr>
+<tr class="even">
+<td>모니터링</td>
+<td>그래프를 보고 튜닝하는 습관</td>
+</tr>
+<tr class="odd">
+<td>Raspberry Pi</td>
+<td>SSH로 개발, 도메인만 맞추면 PC와 한 덩어리</td>
+</tr>
+<tr class="even">
+<td>초음파 센서</td>
+<td>Trigger/Echo 시간 → 거리. 파라미터로 핀 번호 관리</td>
+</tr>
+<tr class="odd">
+<td>ArUco</td>
+<td>검출 → 자세 추정 → TF. 정밀 도킹의 기본기</td>
+</tr>
+</tbody>
+</table>
+<h2 id="이-책을-마친-뒤-이어서-할-것">이 책을 마친 뒤 이어서 할 것</h2>
+<ol type="1">
+<li><strong>심화편:</strong> Gazebo에서 로봇을 만들고 SLAM/Nav2를 돌립니다. 이 책의 PID 주행이 Nav2 패키지로 대체되는 과정을 비교해 보세요.</li>
+<li><strong>응용편 복습 포인트:</strong> 파라미터 콜백, launch XML, entry_points — 실전편 곳곳에서 다시 등장합니다.</li>
+<li><strong>실물 확장:</strong> Pi + 초음파 센서로 시작한 하드웨어를, 카메라(OpenCV)와 모터 제어로 넓혀 갑니다.</li>
+</ol>
+
+<footer>영상 「ros2-실전과정」 기반 UbeROS 적응 학습·해설서 · Part V (9~13장) · 2026-12-14<br>전체 시리즈: Part I (0~1장 환경·카메라) · II (2~4장 OpenCV) · III (5~6장 TF) · IV (7~8장 도메인·PID) · V (9~13장 Dual PID·Qt·Pi·ArUco) · 부록 A~F</footer>
+</body>
+</html>

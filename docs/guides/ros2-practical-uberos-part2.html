@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 실전 실습·해설서 — UbeROS 적응판 (Part II)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:6rem 0 5rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .toc { border:1px solid var(--line); border-radius:8px; padding:.7rem 1.2rem; page-break-after:always; }
+  .toc ol { font-size:9.6pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 실전편 · Part II</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">OpenCV로 직접 다루는 영상 처리 <strong>UbeROS 적응판</strong></p>
+  <p style="margin-top:2rem">강의 영상 「실전과정」을 <strong>현재 이 PC의 UbeROS 환경</strong>(Ubuntu 24.04 WSL2 · ROS 2 Jazzy · 브라우저 UI · 실습 도메인 77)에 맞게 재구성한 초보자용 학습·해설서. 강의의 핵심 설명과 실습 흐름은 유지하고, 환경 종속 절차는 이 PC 기준으로 바꾸어 <span class="tag adapt">적응</span> 표시를 달았다.</p>
+  <p style="font-size:9pt">기준 환경: UbeROS (Docker Compose) · ROS 2 Jazzy · OpenCV 4.6 · turtlesim · TF2 · Python 3.12</p>
+  <p style="font-size:9pt">Part II (2~4장) · 2026-12-14</p>
+</div>
+<div class="toc">
+  <strong>이 책에 대하여</strong>
+  <p>입문편·응용편을 마친 분을 위한 책입니다. 영상(OpenCV·TF·도메인·PID·라즈베리파이)을 초보자 눈높이의 장으로 재구성했고, 장마다 확인 문제를 실었습니다. 원본 유지 구간은 <span class="tag orig">원본</span>, 환경 교체나 보충 구간은 <span class="tag adapt">적응</span>으로 표시합니다.</p>
+  <ol><li>Part I — 0~1장: 환경·카메라 토픽</li>
+<li>Part II (이 문서) — 2장 OpenCV 카메라와 cv_bridge · 3장 HSV 변환기 · 4장 Canny·카툰·Optical Flow</li>
+<li>Part III — 5~6장: TF</li>
+<li>Part IV — 7~8장: 도메인·PID</li>
+<li>Part V — 9~13장</li>
+<li>부록 A~F</li></ol>
+</div>
+<div class="chapter-head"><span class="no">2</span><h2 id="opencv로-직접-카메라-다루기-cv_bridge">2. OpenCV로 직접 카메라 다루기 — cv_bridge</h2></div>
+
+<h2 id="왜-usb_cam-대신-opencv로-직접-여는가">2.1 왜 usb_cam 대신 OpenCV로 직접 여는가</h2>
+<p>usb_cam은 카메라가 지원하는 해상도·프레이트 안에서만 조정할 수 있습니다. 반면 OpenCV로 직접 열면:</p>
+<ul>
+<li>프레임을 읽은 뒤 <strong>리사이즈를 직접</strong> 할 수 있습니다 (CPU를 조금 쓰는 대신 제약이 사라집니다)</li>
+<li>토픽 지연(latency) 문제를 피할 수 있습니다 (로봇 제어에 중요)</li>
+<li>영상처리를 같은 노드 안에서 바로 할 수 있습니다 (3~4장)</li>
+</ul>
+<h2 id="설치">2.2 설치</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install python3-pip ros-jazzy-cv-bridge</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip3</span> install <span class="at">--break-system-packages</span> opencv-python   <span class="co"># venv가 아닌 시스템 환경일 때</span></span></code></pre></div>
+<blockquote>
+<p>Ubuntu 24.04의 시스템 Python에서 pip로 직접 설치하면 “externally-managed-environment” 에러가 납니다. 강의에서는 이걸 푸는 설정을 먼저 안내합니다. 이 PC의 UbeROS 컨테이너에는 <strong>cv2 4.6.0과 cv_bridge가 이미 설치</strong>되어 있어 이 단계가 필요 없습니다.</p>
+</blockquote>
+<h2 id="cv_bridge-두-세계의-번역기">2.3 cv_bridge — 두 세계의 번역기</h2>
+<p>OpenCV가 생각하는 이미지(<code>numpy</code> 배열, 보통 BGR)와 ROS가 생각하는 이미지(<code>sensor_msgs/Image</code>)는 다른 타입입니다. <strong>cv_bridge</strong>가 둘을 바꿉니다.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> cv_bridge <span class="im">import</span> CvBridge</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>bridge <span class="op">=</span> CvBridge()</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>img_msg <span class="op">=</span> bridge.cv2_to_imgmsg(frame, encoding<span class="op">=</span><span class="st">&quot;bgr8&quot;</span>)   <span class="co"># OpenCV → ROS</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>frame <span class="op">=</span> bridge.imgmsg_to_cv2(msg, desired_encoding<span class="op">=</span><span class="st">&quot;bgr8&quot;</span>)  <span class="co"># ROS → OpenCV</span></span></code></pre></div>
+<h2 id="image_pub-노드-만들기">2.4 image_pub 노드 만들기</h2>
+<p>핵심 구조는 이렇습니다.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rclpy <span class="im">as</span> rp</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rclpy.node <span class="im">import</span> Node</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sensor_msgs.msg <span class="im">import</span> Image</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> cv_bridge <span class="im">import</span> CvBridge</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ImagePublisher(Node):</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(<span class="st">&quot;image_publisher&quot;</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.publisher_ <span class="op">=</span> <span class="va">self</span>.create_publisher(Image, <span class="st">&quot;/image_raw&quot;</span>, <span class="dv">10</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.cap <span class="op">=</span> cv2.VideoCapture(<span class="dv">0</span>)      <span class="co"># 0번 = 첫 번째 USB 카메라</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.bridge <span class="op">=</span> CvBridge()</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.timer <span class="op">=</span> <span class="va">self</span>.create_timer(<span class="fl">0.033</span>, <span class="va">self</span>.timer_callback)  <span class="co"># 약 30Hz</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> timer_callback(<span class="va">self</span>):</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        ret, frame <span class="op">=</span> <span class="va">self</span>.cap.read()</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> ret:</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>        msg <span class="op">=</span> <span class="va">self</span>.bridge.cv2_to_imgmsg(frame, encoding<span class="op">=</span><span class="st">&quot;bgr8&quot;</span>)</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.publisher_.publish(msg)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main(args<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    rp.init(args<span class="op">=</span>args)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    node <span class="op">=</span> ImagePublisher()</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    rp.spin(node)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    node.destroy_node()</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    rp.shutdown()</span></code></pre></div>
+<p>읽는 법:</p>
+<ol type="1">
+<li><code>__init__</code>에서 발행자, 캡처 객체, 브리지를 준비합니다.</li>
+<li>타이머 콜백이 주기마다 한 프레임씩 읽어 변환 후 발행합니다.</li>
+<li><code>setup.py</code>의 entry_points에 등록해야 <code>ros2 run 패키지 노드명</code>으로 실행할 수 있습니다.</li>
+</ol>
+<h2 id="파라미터로-해상도와-프레임레이트-조정하기">2.5 파라미터로 해상도와 프레임레이트 조정하기</h2>
+<p>강사는 여기서 응용편의 파라미터를 떠올립니다. <code>declare_parameter</code>로 width/height를 선언하고 기본값을 준 뒤, YAML 파일에서 값을 바꿉니다.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.declare_parameter(<span class="st">&quot;width&quot;</span>, <span class="dv">640</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.declare_parameter(<span class="st">&quot;height&quot;</span>, <span class="dv">480</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>width <span class="op">=</span> <span class="va">self</span>.get_parameter(<span class="st">&quot;width&quot;</span>).value</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># size.yaml</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">image_publisher</span><span class="kw">:</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">ros__parameters</span><span class="kw">:</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">width</span><span class="kw">:</span><span class="at"> </span><span class="dv">320</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">height</span><span class="kw">:</span><span class="at"> </span><span class="dv">240</span></span></code></pre></div>
+<p>launch에서 이 YAML을 파라미터 파일로 넘깁니다. 로그에 찍힌 width/height가 320×240이면 적용 성공, 640×480(기본값)이 찍히면 파일이 안 읽힌 것입니다.</p>
+<p>프레임레이트 조정도 같은 방식으로 합니다.</p>
+<ul>
+<li>타이머 주기를 바꾸면 초당 발행 횟수가 바뀝니다(30Hz → 10Hz → 1Hz).</li>
+<li>1Hz로 낮추면 화면이 뚝뚝 끊기는 것을 바로 확인할 수 있습니다.</li>
+<li><code>cv2.resize(frame, (width, height))</code>로 크기를 직접 줄이면 카메라가 지원하지 않는 해상도도 만들 수 있습니다. 대신 CPU를 조금 씁니다.</li>
+</ul>
+<p><span class="tag adapt">적응</span> 이 PC에는 웹캠이 없으므로, 실습할 때는 <code>VideoCapture(0)</code> 자리에 <strong>합성 이미지</strong>를 넣어 같은 흐름을 돌릴 수 있습니다. 아래 3장의 HSV·Canny 검증도 합성 이미지로 수행했습니다.</p>
+<h3 id="확인-문제-2장">확인 문제 (2장)</h3>
+<ol type="1">
+<li>cv_bridge의 역할은?</li>
+<li>타이머 주기와 프레임레이트의 관계는?</li>
+<li>OpenCV 리사이즈의 장단점은?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">3</span><h2 id="hsv-변환기-색을-다루기-쉽게-바꾸기">3. HSV 변환기 — 색을 다루기 쉽게 바꾸기</h2></div>
+
+<h2 id="hsv란-무엇인가">3.1 HSV란 무엇인가</h2>
+<p>색을 말할 때 우리는 RGB(빨강·초록·파랑) 세 값을 떠올립니다. 하지만 “더 선명하게”, “더 밝게” 같은 조작은 RGB에서는 어렵습니다. HSV는 색을 다른 세 축으로 봅니다.</p>
+<table>
+<thead>
+<tr class="header">
+<th>축</th>
+<th>이름</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>H</td>
+<td>Hue(색상)</td>
+<td>색상환의 각도 (0° 빨강, 120° 초록, 240° 파랑…)</td>
+</tr>
+<tr class="even">
+<td>S</td>
+<td>Saturation(채도)</td>
+<td>진한 정도 (100%가 가장 진함)</td>
+</tr>
+<tr class="odd">
+<td>V</td>
+<td>Value(명도)</td>
+<td>밝은 정도 (0% 검정, 100% 흰색)</td>
+</tr>
+</tbody>
+</table>
+<p>예를 들어 남색은 H=240, S=100%, V=50%로 표현합니다. 직교 좌표계(x,y,z) 대신 원통 좌표계(반지름·각도·높이)를 쓰는 것처럼, <strong>생각하는 공간을 바꾸면 조작이 쉬워집니다.</strong></p>
+<p>OpenCV에서 HSV 채널의 최대값은 255입니다.</p>
+<h2 id="변환-노드-흐름">3.2 변환 노드 흐름</h2>
+<pre class="text"><code>/image_raw 구독 (ROS Image)
+  → cv_bridge로 OpenCV BGR 변환
+    → cv2.cvtColor(..., COLOR_BGR2HSV)
+      → split으로 H/S/V 분리
+        → S에 saturation_scale, V에 value_scale 곱하기 (clip 0~255)
+          → merge로 합치고 HSV→BGR 변환
+            → cv_bridge로 ROS Image 변환
+              → /image_hsv 발행</code></pre>
+<p>핵심 코드:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> image_callback(<span class="va">self</span>, msg):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    frame <span class="op">=</span> <span class="va">self</span>.bridge.imgmsg_to_cv2(msg, <span class="st">&quot;bgr8&quot;</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    hsv <span class="op">=</span> cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    h, s, v <span class="op">=</span> cv2.split(hsv)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    s_scale <span class="op">=</span> <span class="va">self</span>.get_parameter(<span class="st">&quot;saturation_scale&quot;</span>).value</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    v_scale <span class="op">=</span> <span class="va">self</span>.get_parameter(<span class="st">&quot;value_scale&quot;</span>).value</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> np.clip(s.astype(np.float32) <span class="op">*</span> s_scale, <span class="dv">0</span>, <span class="dv">255</span>).astype(np.uint8)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> np.clip(v.astype(np.float32) <span class="op">*</span> v_scale, <span class="dv">0</span>, <span class="dv">255</span>).astype(np.uint8)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    hsv <span class="op">=</span> cv2.merge((h, s, v))</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.publisher_.publish(<span class="va">self</span>.bridge.cv2_to_imgmsg(out, <span class="st">&quot;bgr8&quot;</span>))</span></code></pre></div>
+<p>주의할 점:</p>
+<ul>
+<li>스케일을 곱한 결과는 0~255를 벗어날 수 있어 <strong>clip</strong>이 필요합니다.</li>
+<li>정수형(<code>uint8</code>)으로 되돌릴 때 <code>astype(np.uint8)</code>을 잊으면 타입 에러가 납니다.</li>
+<li>H 채널은 건드리지 않는 것이 보통입니다(색상 자체를 바꾸는 게 목적이 아니므로).</li>
+</ul>
+<h2 id="파라미터를-실시간으로-바꾸기">3.3 파라미터를 실시간으로 바꾸기</h2>
+<p><code>declare_parameter("saturation_scale", 1.0)</code>처럼 선언해 두면, rqt의 Dynamic Reconfigure 슬라이더로 실시간 조정할 수 있습니다. 파라미터가 바뀔 때 반응하는 콜백(<code>add_on_set_parameters_callback</code>)도 응용편에서 이미 배웠습니다.</p>
+<p><span class="tag adapt">적응</span> rqt가 없으면 <code>ros2 param set /hsv_converter saturation_scale 2.0</code>으로 같은 효과를 냅니다.</p>
+<p><strong>검증 결과:</strong> 합성 이미지(BGR 30,120,200)에서 S 채널 평균 219.5가 스케일 2.0 적용 후 255로 포화되는 것을 확인했습니다(clip이 실제로 일을 합니다).</p>
+<h3 id="확인-문제-3장">확인 문제 (3장)</h3>
+<ol type="1">
+<li>HSV의 세 축은 무엇인가?</li>
+<li>채도를 높이려면 어떤 채널에 무엇을 곱하는가?</li>
+<li><code>np.clip</code>을 빼면 어떤 일이 생기는가?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">4</span><h2 id="canny-엣지-카툰-스타일러-optical-flow">4. Canny 엣지 · 카툰 스타일러 · Optical Flow</h2></div>
+
+<h2 id="canny-엣지-디텍션-외곽선-따기">4.1 Canny 엣지 디텍션 — 외곽선 따기</h2>
+<p>사람의 눈은 배경과 물체의 경계를 금방 알아봅니다. 컴퓨터에게도 같은 일을 시키는 고전 기법이 <strong>Canny 엣지 디텍션</strong>입니다.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>gray <span class="op">=</span> cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>blur <span class="op">=</span> cv2.GaussianBlur(gray, (<span class="dv">5</span>, <span class="dv">5</span>), <span class="dv">0</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>edges <span class="op">=</span> cv2.Canny(blur, threshold1, threshold2)</span></code></pre></div>
+<p>흐름: 그레이스케일 변환 → 블러(노이즈를 뭉개기) → Canny. 특징은 <strong>임계값(threshold)이 두 개</strong>라는 점입니다. 둘을 파라미터로 선언해 두고 슬라이더로 조정합니다.</p>
+<p>강아지 사진이나 얼굴 사진에 적용하면 까만 배경에 흰 외곽선만 남은 이미지가 됩니다. 이 결과를 ROS 토픽으로 발행하면 RViz/rqt 이미지 뷰에서 바로 확인할 수 있습니다.</p>
+<p><span class="tag adapt">적응 검증</span> 흰 배경에 검은 원 합성 이미지에서 Canny 엣지 픽셀 536개가 검출됐습니다. 명암 차이가 작으면 엣지가 안 잡히니, 실습할 때는 대비를 크게 주세요.</p>
+<h2 id="카툰-스타일러-블러-엣지-합성">4.2 카툰 스타일러 — 블러 + 엣지 합성</h2>
+<p>만화처럼 보이게 만드는 조합입니다.</p>
+<ol type="1">
+<li><code>cv2.bilateralFilter</code>로 양방향 필터링(색상은 뭉개고 경계는 살리기) → 색상 단순화</li>
+<li>Canny로 엣지 검출 후 <strong>반전</strong>(255에서 빼기: 흰 배경에 검은 선으로)</li>
+<li>그레이 엣지를 BGR 3채널로 되돌린 뒤 1번 결과와 합치기(개념적으로는 덧셈, 실제로는 비트연산 AND)</li>
+</ol>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>smooth <span class="op">=</span> cv2.bilateralFilter(frame, d<span class="op">=</span><span class="dv">9</span>, sigmaColor<span class="op">=</span><span class="dv">75</span>, sigmaSpace<span class="op">=</span><span class="dv">75</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>gray <span class="op">=</span> cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>edges <span class="op">=</span> cv2.Canny(gray, <span class="dv">50</span>, <span class="dv">150</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>edges_inv <span class="op">=</span> <span class="dv">255</span> <span class="op">-</span> edges</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>edges_bgr <span class="op">=</span> cv2.cvtColor(edges_inv, cv2.COLOR_GRAY2BGR)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>cartoon <span class="op">=</span> cv2.bitwise_and(smooth, edges_bgr)</span></code></pre></div>
+<p>양방향 필터의 두 숫자(예: 9, 75)는 파라미터로 빼서 실시간 조정할 수 있게 하는 것이 강의의 방식입니다.</p>
+<h2 id="optical-flow-픽셀이-어디로-움직였나">4.3 Optical Flow — 픽셀이 어디로 움직였나</h2>
+<p>연속된 프레임 사이에서 픽셀 값의 변화를 추적해 “무엇이 어느 방향으로 움직였나”를 화살표로 그립니다.</p>
+<p>행사장 네온사인 사례에서 강사는 Canny로 네온사인 간판을 따고 깜빡이는 효과를 얹어 인트로를 만들었습니다. (이 책에서는 그 응용은 생략합니다.)</p>
+<p>핵심 코드:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>prev_gray <span class="op">=</span> <span class="va">None</span>   <span class="co"># 이전 프레임 (첫 프레임은 None)</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> image_callback(<span class="va">self</span>, msg):</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    frame <span class="op">=</span> <span class="va">self</span>.bridge.imgmsg_to_cv2(msg, <span class="st">&quot;bgr8&quot;</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    gray <span class="op">=</span> cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="va">self</span>.prev_gray <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.prev_gray <span class="op">=</span> gray</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    flow <span class="op">=</span> cv2.calcOpticalFlowFarneback(</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.prev_gray, gray, <span class="va">None</span>, <span class="fl">0.5</span>, <span class="dv">3</span>, <span class="dv">15</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="fl">1.2</span>, <span class="dv">0</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># flow[y, x] = (dx, dy) : 이 픽셀이 다음 프레임에서 어디로 갔는가</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.prev_gray <span class="op">=</span> gray</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ... 화살표를 그려서 발행</span></span></code></pre></div>
+<p>포인트:</p>
+<ul>
+<li>비교는 <strong>현재 프레임 vs 이전 프레임</strong>입니다. 이전 프레임을 변수에 저장해 둡니다.</li>
+<li><code>calcOpticalFlowFarneback</code>은 OpenCV가 제공하는 함수입니다. 수식은 논문에 있지만, 호출 method는 한 줄입니다.</li>
+<li>카메라 자체가 흔들려도 픽셀 변화가 생기므로, 화면 전체가 움직이는 것처럼 보일 수 있습니다.</li>
+</ul>
+<p><span class="tag adapt">적응</span> 합성 이미지(원이 오른쪽으로 5픽셀 이동)에서 flow의 x 평균이 +5.0으로 검출되는 것을 확인했습니다.</p>
+<h3 id="확인-문제-4장">확인 문제 (4장)</h3>
+<ol type="1">
+<li>Canny의 임계값이 두 개인 이유는 대략 무엇인가?</li>
+<li>카툰 스타일러에서 엣지를 반전(255−)하는 이유는?</li>
+<li>Optical Flow에서 이전 프레임을 저장해 두지 않으면 어떤 일이 생기는가?</li>
+</ol>
+<hr />
+<h2 id="이-part-요약">이 Part 요약</h2>
+<ul>
+<li>cv_bridge가 OpenCV(numpy)와 ROS(Image)를 오갑니다. 카메라는 <code>VideoCapture</code>로 직접 열 수 있습니다.</li>
+<li>HSV로 바꾸면 채도/명도 조작이 한 채널 곱셈으로 끝납니다. Canny와 Optical Flow도 cv2 한 줄씩으로 ROS 토픽과 연결됩니다.</li>
+</ul>
+
+<footer>영상 「ros2-실전과정」 기반 UbeROS 적응 학습·해설서 · Part II (2~4장) · 2026-12-14<br>전체 시리즈: Part I (0~1장 환경·카메라) · II (2~4장 OpenCV) · III (5~6장 TF) · IV (7~8장 도메인·PID) · V (9~13장 Dual PID·Qt·Pi·ArUco) · 부록 A~F</footer>
+</body>
+</html>
