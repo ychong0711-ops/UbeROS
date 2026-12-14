@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 심화 실습·해설서 — UbeROS 적응판 (Part III)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:6rem 0 5rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .toc { border:1px solid var(--line); border-radius:8px; padding:.7rem 1.2rem; page-break-after:always; }
+  .toc ol { font-size:9.6pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 심화편 · Part III</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">Gazebo 실행 구성 · 센서 · SLAM <strong>UbeROS 적응판</strong></p>
+  <p style="margin-top:2rem">강의 영상 「심화과정」(6시간 25분)을 <strong>현재 이 PC의 UbeROS 환경</strong>(Ubuntu 24.04 WSL2 · ROS 2 Jazzy · Gazebo Harmonic · TurtleBot3)에 맞게 재구성한 초보자용 학습·해설서. 강의의 핵심 설명과 실습 흐름은 유지하고, 핑키 실물 로봇 전제의 절차는 시뮬레이션 실습으로 바꾸어 <span class="tag adapt">적응</span> 표시를 달았다.</p>
+  <p style="font-size:9pt">기준 환경: UbeROS · ROS 2 Jazzy · Gazebo Harmonic (gz sim 8.15.0) · TurtleBot3 Waffle · 컨테이너 <code>uberos-ros-1</code> · 실습 도메인 77</p>
+  <p style="font-size:9pt">Part III (5~7장) · 2026-12-14</p>
+</div>
+<div class="toc">
+  <strong>이 책에 대하여</strong>
+  <p>입문편(노드·토픽·서비스·액션)과 응용편(패키지·커스텀 메시지·서버 구현)을 마친 분을 위한 책입니다. 각 장은 <strong>왜 → 무엇 → 어떻게</strong> 순서로 설명하며, 장마다 확인 문제와 이 PC에서 바로 실행할 수 있는 명령을 함께 실었습니다. 원본 유지 구간은 <span class="tag orig">원본</span>, 환경 교체 구간은 <span class="tag adapt">적응</span>으로 표시합니다.</p>
+  <ol><li>Part I — 0~2장</li>
+<li>Part II — 3~4장: description · URDF/xacro</li>
+<li>Part III (이 문서) — 5장 Gazebo launch와 브리지 · 6장 센서(LiDAR·카메라·IMU) · 7장 SLAM Toolbox</li>
+<li>Part IV — 8~10장</li>
+<li>Part V — 11~14장</li>
+<li>부록 A~F</li></ol>
+</div>
+<div class="chapter-head"><span class="no">5</span><h2 id="gazebo-패키지-실행-구성-launch와-브리지">5. Gazebo 패키지 실행 구성 — launch와 브리지</h2></div>
+
+<h2 id="launch_sim.xml이-하는-일-세-가지">5.1 launch_sim.xml이 하는 일 세 가지</h2>
+<p>강사의 <code>pinky_gazebo</code> 패키지에는 <code>launch_sim.launch.xml</code>(월드 이름에 따라 <code>launch_sim_mt</code> 등)이 있습니다. 안을 들여다보면 세 가지를 실행합니다.</p>
+<ol type="1">
+<li><strong>Gazebo 시뮬레이터 실행</strong> — <code>ros_gz_sim</code>의 <code>gz_sim.launch.py</code>를 include 하고 월드 파일 지정</li>
+<li><strong>URDF 업로드</strong> — description 패키지의 <code>upload.launch.xml</code>을 include (robot_state_publisher가 URDF를 TF와 robot_description으로 발행)</li>
+<li><strong>ROS-Gazebo 브리지 실행</strong> — <code>ros_gz_bridge</code>의 <code>parameter_bridge</code> 노드</li>
+</ol>
+<p>즉 흐름은 “Gazebo를 켜고, 로봇 설명을 올리고, 두 세계 사이의 번역기를 돌리는 것”입니다.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>IncludeLaunchDescription(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    PythonLaunchDescriptionSource(</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>        os.path.join(get_package_share_directory(<span class="st">&quot;ros_gz_sim&quot;</span>), <span class="st">&quot;launch&quot;</span>, <span class="st">&quot;gz_sim.launch.py&quot;</span>)),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    launch_arguments<span class="op">=</span>{<span class="st">&quot;gz_args&quot;</span>: <span class="ss">f&quot;-r </span><span class="sc">{</span>world<span class="sc">}</span><span class="ss">&quot;</span>}.items())</span></code></pre></div>
+<p><span class="tag adapt">적응</span> TurtleBot3에서는 이 세 가지가 <code>nav2_bringup tb3_simulation_launch.py</code> 한 번에 들어 있습니다.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> launch nav2_bringup tb3_simulation_launch.py <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    slam:=True use_rviz:=False headless:=True</span></code></pre></div>
+<p>내부적으로는 Gazebo 서버/클라이언트, URDF 스폰, 브리지, (slam 인수에 따라) SLAM Toolbox까지 켜집니다. 이 책에서는 그 안에서 일어나는 일을 하나씩 뜯어 봅니다.</p>
+<h2 id="브리지-토픽-이름과-타입을-변환하는-번역기">5.2 브리지 — 토픽 이름과 타입을 변환하는 번역기</h2>
+<p>Gazebo와 ROS 2는 토픽 체계가 다릅니다(타입 이름부터 다릅니다). 브리지는 이 둘을 연결합니다. 설정은 YAML 파일로 따로 빼는 것이 강사의 방식입니다.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">topic</span><span class="kw">:</span><span class="at"> /scan</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">gz_topic</span><span class="kw">:</span><span class="at"> /world/default/model/turtlebot3_wrong/model/turtlebot3/lidar/link/lidar/sensor/lidar/scan</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">gz_type</span><span class="kw">:</span><span class="at"> gz.msgs.LaserScan</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">ros_type</span><span class="kw">:</span><span class="at"> sensor_msgs/msg/LaserScan</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">direction</span><span class="kw">:</span><span class="at"> GZ_TO_ROS</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">topic</span><span class="kw">:</span><span class="at"> /imu</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">gz_topic</span><span class="kw">:</span><span class="at"> ...</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">gz_type</span><span class="kw">:</span><span class="at"> gz.msgs.IMU</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">ros_type</span><span class="kw">:</span><span class="at"> sensor_msgs/msg/Imu</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">direction</span><span class="kw">:</span><span class="at"> GZ_TO_ROS</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">topic</span><span class="kw">:</span><span class="at"> /cmd_vel</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">gz_topic</span><span class="kw">:</span><span class="at"> ...</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">gz_type</span><span class="kw">:</span><span class="at"> gz.msgs.Twist</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">ros_type</span><span class="kw">:</span><span class="at"> geometry_msgs/msg/Twist</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">direction</span><span class="kw">:</span><span class="at"> ROS_TO_GZ</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="kw">-</span><span class="at"> </span><span class="fu">topic</span><span class="kw">:</span><span class="at"> /odom</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">gz_topic</span><span class="kw">:</span><span class="at"> ...</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">gz_type</span><span class="kw">:</span><span class="at"> gz.msgs.Odometry</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">ros_type</span><span class="kw">:</span><span class="at"> nav_msgs/msg/Odometry</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">direction</span><span class="kw">:</span><span class="at"> GZ_TO_ROS</span></span></code></pre></div>
+<p>포인트:</p>
+<ul>
+<li>방향(direction)을 명시합니다. <code>cmd_vel</code>은 ROS→Gazebo, 센서 신호는 Gazebo→ROS.</li>
+<li>IMU는 ROS 쪽에서 읽는 경우가 많아 방향이 ROS쪽 한정인 경우가 많습니다.</li>
+<li>카메라는 데이터가 커서 브리지 방식이 조금 다릅니다(아래 7.2절).</li>
+</ul>
+<p><span class="tag adapt">적응</span> TB3 시뮬레이션에서는 Nav2/diff-drive 브리지가 이미 설정되어 있어 <code>/scan</code>, <code>/odom</code>, <code>/cmd_vel</code>, <code>/imu</code> 토픽이 바로 보입니다. 확인:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> topic list <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">&quot;scan|odom|cmd_vel|imu&quot;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> topic info /scan</span></code></pre></div>
+<h2 id="운전해-보기-teleop_twist_keyboard">5.3 운전해 보기: teleop_twist_keyboard</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run teleop_twist_keyboard teleop_twist_keyboard</span></code></pre></div>
+<p>키보드 제어: <code>I</code>=앞으로, <code>,</code>=뒤로, <code>J</code>=제자리 반시계, <code>L</code>=제자리 시계, <code>K</code>=정지. 튜토리얼의 turtlesim과 같은 조작감입니다.</p>
+<blockquote>
+<p><strong>주의:</strong> Gazebo GUI를 켜 두고 있으면 그 창이 포커스를 먹습니다. 키보드가 안 움직이면 teleop 터미널 창을 클릭해 포커스를 옮기세요.</p>
+</blockquote>
+<h3 id="확인-문제-5장">확인 문제 (5장)</h3>
+<ol type="1">
+<li>Gazebo launch는 크게 세 가지를 실행합니다. 무엇들인가?</li>
+<li>브리지 설정에 적는 네 가지는?</li>
+<li><code>cmd_vel</code>의 방향은 어느 쪽인가?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">6</span><h2 id="센서-붙이기-lidar-카메라-imu">6. 센서 붙이기 — LiDAR, 카메라, IMU</h2></div>
+
+<h2 id="lidar-180-최소-0.12m-최대-8m">6.1 LiDAR: ±180°, 최소 0.12m, 최대 8m</h2>
+<p>강사의 핑키 URDF에는 라이다 링크와, Gazebo에서 라이다를 돌리는 설정이 분리되어 있습니다(<code>lidar.xacro</code>와 Gazebo 센서 태그). 설정 항목:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>값(핑키 예)</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>horizontal angle min/max</td>
+<td>−180° / +180°</td>
+<td>한 바퀴를 다 재는 2D 라이다</td>
+</tr>
+<tr class="even">
+<td>min range</td>
+<td>0.12 m</td>
+<td>이보다 가까운 물체는 못 잰다</td>
+</tr>
+<tr class="odd">
+<td>max range</td>
+<td>8 m</td>
+<td>이보다 먼 물체는 못 잰다</td>
+</tr>
+<tr class="even">
+<td>frame_id</td>
+<td>(라이다 링크 이름)</td>
+<td>TF 어디에 점이 찍히는가</td>
+</tr>
+<tr class="odd">
+<td>ROS 토픽</td>
+<td><code>/scan</code></td>
+<td>sensor_msgs/LaserScan</td>
+</tr>
+</tbody>
+</table>
+<p>초보자가 자주 헷갈리는 점: <strong>라이다를 벽에 바짝 붙이면 검출이 안 될 수 있습니다.</strong> 최소 측정거리 안에 들어온 물체는 신호로 잡히지 않습니다. 라이다마다 이 숫자가 다릅니다.</p>
+<p>GPU 가속 설정이 있으면 <code>gpu_lidar</code>를, 없으면 일반 <code>lidar</code>를 쓴다고 강사는 구분합니다. 이 PC의 TB3 시뮬레이션은 기본 라이다로 <code>/scan</code>을 발행합니다.</p>
+<p>RViz 확인 순서:</p>
+<ol type="1">
+<li>Fixed Frame을 <code>base_footprint</code>로(또는 <code>odom</code>으로, 6.3절 참고)</li>
+<li>By topic → <code>/scan</code> 선택 → LaserScan이 그려지는지 확인</li>
+<li>teleop으로 제자리 회전을 하면 <strong>주변 사물이 도는 것처럼</strong> 보입니다. 이는 고정 프레임이 로봇 기준(base_footprint)이기 때문입니다. 프레임이 <code>odom</code>이면 로봇이 도는 것처럼 보입니다.</li>
+</ol>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> topic echo /scan <span class="at">--once</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 20</span></code></pre></div>
+<h2 id="카메라-영상은-토픽으로만-보내면-느려집니다">6.2 카메라: 영상은 토픽으로만 보내면 느려집니다</h2>
+<p>카메라 설정은 URDF 카메라 링크에 Gazebo 카메라 센서를 거는 방식입니다. 출력은 30fps, 토픽은 <code>/camera/image_raw</code>(타입 <code>sensor_msgs/Image</code>)입니다.</p>
+<p>주의할 점 두 가지(강의 강조):</p>
+<ol type="1">
+<li><strong>카메라 영상은 용량이 큽니다.</strong> 실제 로봇에서 토픽으로 그대로 주고받으면 매우 느려질 수 있습니다. 압축 토픽(<code>image_rect_color/compressed</code>)을 쓰거나, 웹 서버 같은 별도 전송 경로를 고려합니다.</li>
+<li>시뮬레이터 안에서만 쓸 때는 <code>ROS_LOCALHOST_ONLY=1</code> 같은 설정으로 같은 PC 안에서만 돌면 괜찮습니다.</li>
+</ol>
+<p><span class="tag adapt">적응</span> TB3 waffle 기본 모델에는 카메라가 없습니다(<code>burger_cam</code> 모델에만 카메라가 있습니다). 카메라 실습이 필요하면 <code>TURTLEBOT3_MODEL=burger_cam</code>으로 바꾸거나, Foxglove의 Image 패널로 다른 카메라를 붙여 보세요. 개념(압축해서 보내기)은 어느 쪽이든 같습니다.</p>
+<h2 id="imu와-cmd_vel로-각속도-확인하기">6.3 IMU와 cmd_vel로 각속도 확인하기</h2>
+<p>IMU 코드는 강사가 TurtleBot3에서 가져왔다고 밝힙니다(“코드를 건드리지 않았어요, 흔적을 남겨둔 거죠” — 레퍼런스 모델 참조의 실제 사례). 확인 실습:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) 제자리 회전 명령을 계속 발행 (다른 터미널)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> topic pub <span class="at">--rate</span> 10 /cmd_vel geometry_msgs/msg/Twist <span class="dt">\</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;{linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.5}}&quot;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2) IMU 각속도 확인</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> topic echo /imu <span class="at">--once</span></span></code></pre></div>
+<p><code>angular_velocity.z</code>가 <strong>0.5</strong>로 찍히면 IMU가 제대로 달린 것입니다. GUI로는 rqt_plot의 Plugins → Visualization → Plot에서 IMU 항목을 가져오면 그래프로도 봅니다.</p>
+<p><span class="tag adapt">적응</span> rqt가 이 컨테이너에 없으므로 <code>ros2 topic echo</code>로 대체합니다.</p>
+<h3 id="확인-문제-6장">확인 문제 (6장)</h3>
+<ol type="1">
+<li>라이다 최소 측정거리가 중요한 이유는?</li>
+<li>Fixed Frame이 base_footprint일 때 제자리 회전을 하면 화면에서 무엇이 도는가?</li>
+<li>카메라 영상을 압축 없이 토픽으로만 보내면 어떤 문제가 생기는가?</li>
+<li>cmd_vel에 angular.z=0.5를 주면 IMU의 어느 값이 0.5가 되는가?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">7</span><h2 id="slam-toolbox로-지도-그리기">7. SLAM Toolbox로 지도 그리기</h2></div>
+
+<h2 id="slam-패키지-실행하기">7.1 SLAM 패키지 실행하기</h2>
+<p>강사는 <code>pinky_navigation</code> 패키지의 <code>map_building.launch.xml</code>을 실행합니다. 내부에서는 slam_toolbox의 <code>online_async_launch.py</code>와 파라미터 YAML을 불러옵니다.</p>
+<p><span class="tag adapt">적응</span> TB3에서는 한 줄이면 됩니다.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">ROS_DOMAIN_ID</span><span class="op">=</span>77 <span class="va">TURTLEBOT3_MODEL</span><span class="op">=</span>waffle</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> launch nav2_bringup tb3_simulation_launch.py <span class="dt">\</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    slam:=True use_rviz:=False headless:=True</span></code></pre></div>
+<p>또는 SLAM만 따로:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> launch slam_toolbox online_async_launch.py <span class="dt">\</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    params_file:=/opt/ros/jazzy/share/slam_toolbox/config/mapper_params_online_async.yaml <span class="dt">\</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    use_sim_time:=True</span></code></pre></div>
+<p><code>use_sim_time:=True</code>는 <strong>시뮬레이터 시계를 쓰라</strong>는 뜻입니다. Gazebo가 흘려주는 가상 시간에 맞춰 TF와 타임스탬프를 해석합니다. 이걸 빼면 SLAM이 벽시계와 시뮬 시간의 차이로 엉뚱한 결과가 됩니다.</p>
+<p>핵심 파라미터(현장값 기준):</p>
+<table>
+<thead>
+<tr class="header">
+<th>파라미터</th>
+<th>값</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>scan_topic</code></td>
+<td><code>/scan</code></td>
+<td>라이다 토픽</td>
+</tr>
+<tr class="even">
+<td><code>base_frame</code></td>
+<td><code>base_footprint</code></td>
+<td>로봇 기준 프레임</td>
+</tr>
+<tr class="odd">
+<td><code>odom_frame</code></td>
+<td><code>odom</code></td>
+<td>오돔 프레임</td>
+</tr>
+<tr class="even">
+<td><code>map_frame</code></td>
+<td><code>map</code></td>
+<td>지도 프레임</td>
+</tr>
+<tr class="odd">
+<td><code>resolution</code></td>
+<td>0.05</td>
+<td>한 칸 = 5cm</td>
+</tr>
+</tbody>
+</table>
+<h2 id="주행하면서-지도-그리기">7.2 주행하면서 지도 그리기</h2>
+<ol type="1">
+<li>RViz(Fixed Frame: <code>map</code>)를 켭니다.</li>
+<li>teleop_twist_keyboard로 천천히 주행합니다. 회전은 급하게 하지 않고, 벽에 부딪히지 않게 조심하세요.</li>
+<li>라이다 점이 지도에 하나씩 쌓이고, 한 바퀴를 돌아 시작점으로 돌아오면 지도가 정돈되는 모습을 봅니다.</li>
+</ol>
+<blockquote>
+<p><strong>벽에 부딪히면 안 되는 이유(강의 강조):</strong> 바퀴는 계속 돌고 오돔은 증가하는데 로봇은 벽에 막혀 이동하지 않습니다. 오돔과 라이다가 서로 다른 이야기를 하게 되어 지도가 틀어집니다.</p>
+</blockquote>
+<p><span class="tag adapt">적응</span> 수동 운전이 번거로우면 UbeROS의 자동 주행 스크립트를 씁니다.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> exec <span class="at">-it</span> uberos-ros-1 bash <span class="at">-lc</span> <span class="dt">\</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&#39;source /opt/ros/jazzy/setup.bash; source /ros_ws/install/setup.bash; \</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="st">   export ROS_DOMAIN_ID=77; ros2 run uberos_slam_tools wander&#39;</span></span></code></pre></div>
+<h2 id="pose-graph와-루프-클로저-slam이-지도를-고치는-원리">7.3 pose graph와 루프 클로저 — SLAM이 지도를 고치는 원리</h2>
+<p>그래프에서 SLAM 노드를 보면, SLAM Toolbox가 <strong>scan + odom(TF로 구독)</strong>을 받아 지도를 만듭니다. 오돔은 토픽이 아니라 <strong>TF로</strong> 들어갑니다(<code>odom → base_footprint</code> 변환을 구독). 확인:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run tf2_ros tf2_echo odom base_footprint</span></code></pre></div>
+<p>개념 정리(강의의 설명):</p>
+<ul>
+<li><strong>Node</strong>: 센서로 추정한 위치 후보(라이다 스캔이 찍힌 지점)</li>
+<li><strong>Edge</strong>: 노드 사이의 상대 위치 관계</li>
+<li>로봇이 핵심을 돌다가 <strong>자기자리로 돌아오면(loop closure)</strong>, 그 사실을 이용해 지금까지의 지도를 한 번에 보정합니다. pose graph 기반 매핑이 SLAM의 심장입니다.</li>
+</ul>
+<p>컴퓨터 비전으로 치면 “한 바퀴 돌아서 처음 본 장면을 다시 봤을 때, 어긋난 부분을 맞춰 주는 것”과 같습니다.</p>
+<h2 id="지도-저장하기-map_saver">7.4 지도 저장하기: map_saver</h2>
+<p>지도를 다 그렸으면 파일로 저장합니다.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run nav2_map_server map_saver_cli <span class="at">-f</span> my_map</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> my_map.<span class="pp">*</span></span></code></pre></div>
+<ul>
+<li><code>my_map.pgm</code> — 지도 이미지(흰색=빈 공간, 검은색=장애물, 회색=미탐색)</li>
+<li><code>my_map.yaml</code> — 메타데이터</li>
+</ul>
+<div class="sourceCode" id="cb13"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">image</span><span class="kw">:</span><span class="at"> my_map.pgm</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mode</span><span class="kw">:</span><span class="at"> trinary</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">resolution</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.05</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">origin</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="fl">-5.0</span><span class="kw">,</span><span class="at"> </span><span class="fl">-5.0</span><span class="kw">,</span><span class="at"> </span><span class="dv">0</span><span class="kw">]</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="fu">negate</span><span class="kw">:</span><span class="at"> </span><span class="dv">0</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="fu">occupied_thresh</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.65</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="fu">free_thresh</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.25</span></span></code></pre></div>
+<p>한 픽셀이 5cm(resolution 0.05)라는 뜻, 원점(origin) 위치, 장애물로 판단하는 임계값이 적혀 있습니다. 이 두 파일이 다음 장 AMCL과 Nav2의 입력이 됩니다.</p>
+<p><span class="tag adapt">적응</span> SLAM 실험 스크립트(<code>slam_experiment.sh</code>)도 같은 방식으로 <code>map.pgm</code>/<code>map.yaml</code>을 결과 폴더에 저장합니다. 직접 저장해 보고 싶으면 위 명령을 그대로 실행하세요.</p>
+<h3 id="확인-문제-7장">확인 문제 (7장)</h3>
+<ol type="1">
+<li>SLAM Toolbox에 들어가는 입력 세 가지는? (힌트: 오돔은 토픽이 아니라 ○○로 들어갑니다)</li>
+<li><code>use_sim_time:=True</code>를 빼면 어떤 일이 생기는가?</li>
+<li>벽에 부딪히면 지도가 틀어지는 이유는?</li>
+<li>loop closure란 무엇인가?</li>
+<li>map_saver가 만드는 두 파일은 무엇인가?</li>
+</ol>
+<hr />
+<h2 id="이-part-요약">이 Part 요약</h2>
+<ul>
+<li>Gazebo launch = 시뮬레이터 + URDF 업로드 + 브리지. 브리지는 토픽 이름/타입/방향을 변환합니다.</li>
+<li>센서 설정의 핵심은 프레임 ID와 최소/최대 범위이며, 카메라는 압축을 생각해야 합니다.</li>
+<li>SLAM은 scan + TF(odom) → pose graph → loop closure 보정 → <code>/map</code> 발행, 저장은 pgm+yaml 두 파일입니다.</li>
+</ul>
+
+<footer>영상 「ros2-심화과정」 기반 UbeROS 적응 학습·해설서 · Part III (5~7장) · 2026-12-14<br>전체 시리즈: Part I (0~2장 Gazebo/SDF) · II (3~4장 description/URDF) · III (5~7장 Gazebo 패키지·센서·SLAM) · IV (8~10장 AMCL·직접 주행·Python Nav2) · V (11~14장 Nav2 내부와 총정리) · 부록 A~F</footer>
+</body>
+</html>
