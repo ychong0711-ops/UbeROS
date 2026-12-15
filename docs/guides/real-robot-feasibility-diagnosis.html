@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>현재 프로그램에서 실제 로봇 실습 가능성 진단</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:6rem 0 5rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .toc { border:1px solid var(--line); border-radius:8px; padding:.7rem 1.2rem; page-break-after:always; }
+  .toc ol { font-size:9.6pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">FEASIBILITY DIAGNOSIS</p>
+  <h1>현재 프로그램에서 실제 로봇 실습 가능성 진단</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">하드웨어·네트워크·소프트웨어 실측 기반 판정</p>
+  <p style="margin-top:2rem">이 PC의 UbeROS 환경을 대상으로, 실물 로봇 실습이 지금 가능한지를 유형별(네트워크형/USB 직결형/Raspberry Pi/Unity/VR)로 실측 조사해 판정했다. 결론은 소프트웨어와 네트워크 인프라는 준비가 끝나 있고 유일한 블로커는 로봇 하드웨어 자체라는 것이다.</p>
+  <p style="font-size:9pt">조사 기준: Windows PnP/USB·시리얼·네트워크, usbipd 상태, WSL 장치, ROS 컨테이너 패키지 실측 · 2026-12-15<br>연계 문서: docs/operations/physical-robot.md · ROS 2 로드맵 완성 가능성 진단</p>
+</div>
+<div class="callout ok"><strong>진단 요약</strong> 네트워크형 실물 로봇은 로봇 확보 시 즉시 가능(추가 작업은 DDS 프로필+환경변수 수준). USB 직결형은 센서 드라이버 설치가 조건. Pi 실습은 보드 확보가 선행. Unity 트윈은 Endpoint 재실행만으로 복원 가능. VR만 현재 하드웨어로 불가.</div>
+<h1 id="현재-프로그램에서-실제-로봇-실습-가능성-진단">현재 프로그램에서 실제 로봇 실습 가능성 진단</h1>
+<h2 id="진단-요약">1. 진단 요약</h2>
+<p><strong>결론: 하드웨어만 있으면 즉시 가능하다. 소프트웨어·네트워크 인프라는 실물 로봇 수용 준비가 끝나 있고, 유일한 블로커는 로봇 자체다.</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>실습 유형</th>
+<th>가능성</th>
+<th>핵심 근거</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>네트워크형 실물 로봇 (로봇이 자체 ROS 2 실행, PC는 관제)</td>
+<td><strong>가능</strong> (로봇 확보 시)</td>
+<td><code>turtlebot3_bringup</code>·Nav2·SLAM 패키지 존재, Discovery Server 인프라+절차 문서화 완료, Tailscale/LAN 주소 확보</td>
+</tr>
+<tr class="even">
+<td>USB 직결형 실물 (라이다·카메라·OpenCR을 PC에 연결)</td>
+<td><strong>조건부 가능</strong></td>
+<td><code>usbipd</code> 설치·공유 준비됨. 단 센서 드라이버 패키지(<code>rplidar_ros</code>, <code>usb_cam</code> 등)와 <code>pyserial</code> 설치 필요</td>
+</tr>
+<tr class="odd">
+<td>Raspberry Pi 보드 실습 (실전편 7장)</td>
+<td><strong>조건부 가능</strong></td>
+<td>PC 측은 준비 완료. Pi 하드웨어와 Pi 측 Ubuntu 24.04(arm64)+Jazzy 설치가 선행 조건</td>
+</tr>
+<tr class="even">
+<td>Unity 디지털 트윈 (ROS-TCP)</td>
+<td><strong>부분 완료</strong></td>
+<td>Unity 프로젝트·Endpoint 코드 존재, 과거 연결 검증 완료. 현재 Endpoint 미실행 상태, Play 모드 최종 검증만 남음</td>
+</tr>
+<tr class="odd">
+<td>VR 실습</td>
+<td><strong>불가</strong></td>
+<td>VR 헤드셋 장치 없음, GPU GTX 1060 3GB로는 최신 VR 요구에 부족. Foxglove가 현실적 대안</td>
+</tr>
+<tr class="even">
+<td>실물 없는 실습 (Gazebo/turtlesim/제어)</td>
+<td><strong>즉시 가능</strong></td>
+<td>전부 실측 검증 완료 (SLAM ATE, Nav2 도달, ros2_control, EKF, RL)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="실측-근거">2. 실측 근거</h2>
+<p>진단은 추측이 아니라 이 PC를 직접 조사한 결과입니다(2026-12-15).</p>
+<h3 id="연결된-하드웨어-로봇-없음">2.1 연결된 하드웨어 — 로봇 없음</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>조사 항목</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Windows USB/PnP 장치</td>
+<td>Bluetooth 라디오, Razer 마우스, USB 입력 장치 1개뿐. 로봇·라이다·카메라·OpenCR·Dynamixel 허브 없음</td>
+</tr>
+<tr class="even">
+<td>시리얼 포트</td>
+<td>COM1(메인보드), COM3/COM4(Bluetooth 가상). USB-시리얼 어댑터(CH340/CP210x/FTDI) 없음</td>
+</tr>
+<tr class="odd">
+<td>카메라</td>
+<td>Camera 클래스 장치 없음 (인쇄기 네트워크 스캐너만 존재)</td>
+</tr>
+<tr class="even">
+<td>WSL 장치</td>
+<td><code>/dev/video*</code>, <code>/dev/ttyUSB*</code>, <code>/dev/ttyACM*</code> 전부 없음</td>
+</tr>
+<tr class="odd">
+<td><code>usbipd</code> (Windows)</td>
+<td><strong>설치됨</strong>. 현재 공유 중인 장치 없음, <code>attach --wsl</code>로 연결 가능한 상태</td>
+</tr>
+<tr class="even">
+<td>GPU</td>
+<td>GTX 1060 3GB (VRAM 647MiB 사용 중)</td>
+</tr>
+<tr class="odd">
+<td>VR 헤드셋</td>
+<td>없음</td>
+</tr>
+</tbody>
+</table>
+<h3 id="네트워크-실물-로봇-연결-경로-확보됨">2.2 네트워크 — 실물 로봇 연결 경로 확보됨</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>값/상태</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Windows LAN</td>
+<td><code>192.168.0.3</code> (Realtek GbE)</td>
+</tr>
+<tr class="even">
+<td>Tailscale</td>
+<td>Windows <code>100.122.157.34</code>, WSL <code>100.102.241.5</code></td>
+</tr>
+<tr class="odd">
+<td>WSL 네트워크</td>
+<td>NAT <code>172.25.183.129</code> — 멀티캐스트 디스커버리 불가 (예상된 제약)</td>
+</tr>
+<tr class="even">
+<td>Discovery Server</td>
+<td>스택 내부 컨테이너로 상시 실행 중 (UDP 11811). <strong>단, 호스트/스택 외부에는 게시되지 않음</strong></td>
+</tr>
+<tr class="odd">
+<td>실물 연결 절차</td>
+<td><code>docs/operations/physical-robot.md</code>에 절차·프로필 XML·트러블슈팅 완성. 핵심: 서버를 로봇에 두거나 호스트에 UDP 게시, 양쪽 도메인 42, Fast DDS 프로필</td>
+</tr>
+</tbody>
+</table>
+<p>즉 네트워크형 실물은 “로봇이 켜지고 DDS 프로필만 맞으면” <code>ros2 node list</code>에 로봇 노드가 appear하는 구성까지 문서와 인프라가 준비되어 있습니다. 검증되지 않은 부분은 로봇 쪽 설정뿐입니다.</p>
+<h3 id="소프트웨어-실물용-패키지-점검">2.3 소프트웨어 — 실물용 패키지 점검</h3>
+<p>ROS 컨테이너(<code>uberos-ros-1</code>) 기준 실측입니다.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>있는 것</th>
+<th>없는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>실물 로봇 구동</td>
+<td><code>turtlebot3_bringup</code> (<code>robot.launch.py</code>), <code>dynamixel_sdk</code></td>
+<td><code>kobuki_ros</code></td>
+</tr>
+<tr class="even">
+<td>내비게이션</td>
+<td><code>slam_toolbox</code>, <code>nav2_bringup</code>, <code>robot_localization</code>(EKF)</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>제어</td>
+<td><code>controller_manager</code>, <code>diff_drive_controller</code>, <code>hardware_interface</code></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>센서 드라이버</td>
+<td>—</td>
+<td><code>rplidar_ros</code>, <code>ydlidar_ros</code>, <code>usb_cam</code>, <code>realsense2_camera</code>, <code>depthimage_to_laserscan</code>, <code>compressed_image_transport</code></td>
+</tr>
+<tr class="odd">
+<td>입력/통신</td>
+<td><code>teleop_twist_keyboard</code>, <code>image_transport</code></td>
+<td><code>joy</code>, <code>teleop_twist_joy</code>, <code>pyserial</code>(Python)</td>
+</tr>
+<tr class="even">
+<td>시각화/브리지</td>
+<td><code>foxglove_bridge</code>, <code>ros_gz_bridge</code>, <code>cv_bridge</code>, <code>tf2_tools</code></td>
+<td><code>rqt_tf_tree</code></td>
+</tr>
+</tbody>
+</table>
+<p>해석:</p>
+<ul>
+<li><strong>네트워크형(TB3 실물)</strong>: 구동·SLAM·Nav2·EKF가 전부 있어 추가 설치 없이 관제 가능하다. 라이다는 로봇이 자체 발행하므로 PC에 드라이버가 필요 없다.</li>
+<li><strong>USB 직결형</strong>: 센서 모델이 정해지면 해당 드라이버 패키지만 <code>apt</code>로 추가하면 된다(인터넷/미러 접속 가능함을 재설치 이력으로 확인). <code>pyserial</code>도 함께 설치.</li>
+<li><strong>DIY 로봇(Pi+모터)</strong>: <code>ros2_control</code>+<code>diff_drive_controller</code>가 검증되어 있어 모터 드라이버만 하드웨어 인터페이스로 묶으면 된다.</li>
+</ul>
+<h3 id="이미-검증된-실물-대체-실습">2.4 이미 검증된 실물 대체 실습</h3>
+<p>실물이 없어도 지금 바로 할 수 있는 것들입니다. 전부 과거 이 환경에서 실측한 결과입니다.</p>
+<ul>
+<li>Gazebo Harmonic TB3 SLAM: ATE RMSE 약 0.02m, 반복 실험 자동화(<code>slam_experiment.sh</code>)</li>
+<li>Nav2 자율주행: 목표 도달 <code>SUCCEEDED</code> 검증 (AMCL 포함)</li>
+<li><code>ros2_control</code>: mock 하드웨어와 Gazebo 연동 컨트롤러 활성화 검증</li>
+<li>EKF 융합: 설정·실행 검증 (노이즈 없는 환경에서는 이득 없음 — <code>noise_injector</code>로 노이즈 조건 실험 가능)</li>
+<li>RL 정책의 Gazebo 배포: PPO 정책 주행 검증</li>
+<li>Unity: ROS-TCP-Endpoint를 WSL 호스트에서 실행해 Windows Unity 연결·메시지 생성까지 검증 (현재 Endpoint는 꺼져 있음 — 재실행하면 복원됨)</li>
+</ul>
+<h2 id="유형별-상세-진단">3. 유형별 상세 진단</h2>
+<h3 id="네트워크형-실물-로봇-가능성-높음">3.1 네트워크형 실물 로봇 — 가능성 높음</h3>
+<p><strong>형태</strong>: TurtleBot3 실물처럼 로봇 자체에 컴퓨터(라즈베리/미니PC)가 있어 ROS 2가 로봇에서 돌고, 이 PC는 관제·시각화·지도 편집 쪽을 맡는 방식입니다.</p>
+<ul>
+<li>준비 완료: TB3 bringup/Nav2/SLAM 패키지, Discovery Server 스택, Foxglove 브라우저 관제, Tailscale 주소 2개(로봇이 tailnet에 들어오면 사설망 터널로 안정 연결).</li>
+<li>로봇 확보 시 남은 작업: ① 로봇에 Jazzy+Fast DDS 2.x 프로필(<code>robot_discovery.xml</code>, 문서에 예시 있음) ② <code>UBEROS_DISCOVERY_SERVER_HOST</code>에 로봇 주소 지정 후 <code>ros</code> 컨테이너 재생성 ③ <code>ros2 node list</code>에서 로봇 노드 확인.</li>
+<li>주의: WSL2는 실시간 스케줄링이 보장되지 않으므로 텔레옵·모니터링·bag 수집에는 적합하지만, 안전이 걸린 실시간 제어 루프는 로봇 쪽에서 완결해야 합니다.</li>
+</ul>
+<h3 id="usb-직결형-조건부-가능-부품-설치-필요">3.2 USB 직결형 — 조건부 가능 (부품 설치 필요)</h3>
+<p><strong>형태</strong>: 라이다·카메라·OpenCR 보드를 이 PC의 USB에 꽂아 WSL로 넘겨 쓰는 방식입니다.</p>
+<ul>
+<li>준비 완료: <code>usbipd</code>가 Windows에 설치되어 있어 <code>usbipd attach --wsl</code>로 WSL에 USB 장치를 넘길 수 있습니다.</li>
+<li>필요한 추가 작업: 센서별 드라이버 패키지 설치(위 표의 없는 것들), <code>pyserial</code>, 경우에 따라 USB 속도/전력·WSL 재부팅 시 attach 재실행 같은 운용 절차.</li>
+<li>주의: USB 카메라는 WSL 경유 시 지연과 대역 제한이 생깁니다. 로봇이 독립 컴퓨터를 가지면 네트워크형이 훨씬 안정적입니다.</li>
+</ul>
+<h3 id="raspberry-pi-실습-pi-확보가-선행-조건">3.3 Raspberry Pi 실습 — Pi 확보가 선행 조건</h3>
+<ul>
+<li>PC 측은 Pi를 관제할 준비가 전부 되어 있습니다(3.1과 동일 경로). Pi에는 <strong>Pi OS가 아닌 Ubuntu 24.04 arm64</strong>에 Jazzy를 설치하는 것이 공식 경로입니다.</li>
+<li>초음파 센서 같은 GPIO 실습은 Pi 실물에서만 가능합니다. 현재로서는 합성 센서(실전편 적응판 Part IV의 대체법)로 개념을 익혀 두는 것이 순서입니다.</li>
+</ul>
+<h3 id="unity-디지털-트윈-재실행만-하면-됨">3.4 Unity 디지털 트윈 — 재실행만 하면 됨</h3>
+<ul>
+<li>프로젝트(<code>C:\embedded\unity-ros-demo</code>)와 Endpoint 코드(<code>~/uberos-workspace/src/ROS-TCP-Endpoint</code>)가 남아 있습니다. 현재 10000번 포트는 닫혀 있어 Endpoint가 꺼진 상태입니다.</li>
+<li>과거에 Windows↔︎WSL TCP 연결과 Unity 메시지 생성을 검증했고, 남은 것은 Unity Editor에서 Play를 눌러 실제 주행 데이터가 흐르는지 확인하는 마지막 단계뿐입니다. 로봇 실물 없이 “가상 실물” 인터랙션을 연습하기에 적합합니다.</li>
+</ul>
+<h3 id="vr-현재-하드웨어로는-불가">3.5 VR — 현재 하드웨어로는 불가</h3>
+<p>VR 헤드셋이 없고, GPU가 GTX 1060 3GB라 최신 VR 타이틀의 권장 사양에 못 미칩니다. VR 대신 Foxglove 브라우저 시각화(스택에 상시 설치됨)가 같은 목적(실시간 관제·궤적 확인)을 수행합니다.</p>
+<h2 id="시작하면-할-일-로드맵">4. 시작하면 할 일 (로드맵)</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>단계</th>
+<th>작업</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>지금: Gazebo/noise_injector로 실물 실험 설계·리허설</td>
+<td>실물 없이 실험 프로토콜 확정 (완료 단계)</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>로봇 형태 결정: TB3 실물 구매 / Pi+모터·라이다 DIY / 중고 로봇</td>
+<td>네트워크형이 가장 적은 삽질을 보장</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>(DIY 시) Pi에 Ubuntu 24.04 arm64 + Jazzy 설치, 모터를 <code>ros2_control</code> 하드웨어 인터페이스로 연결</td>
+<td>Gazebo에서 검증한 컨트롤러 구성이 그대로 이식됨</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>Discovery Server 위치 확정(로봇 권장) + 로봇 Fast DDS 프로필 적용, 도메인 42 통일</td>
+<td><code>physical-robot.md</code> 절차 그대로</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>저속 텔레옵부터 확인: <code>/scan</code> → <code>/cmd_vel</code> → SLAM → Nav2 순으로 단계 승격</td>
+<td>각 단계에서 <code>ros2 topic echo</code>로 데이터 확인</td>
+</tr>
+<tr class="even">
+<td>5</td>
+<td>(USB 직결형 선택 시) 드라이버 패키지·<code>pyserial</code> 설치, <code>usbipd attach</code> 절차 문서화</td>
+<td>센서 모델 확정 후</td>
+</tr>
+</tbody>
+</table>
+<h2 id="리스크와-주의">5. 리스크와 주의</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>리스크</th>
+<th>대응</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>WSL2 실시간성 부재</td>
+<td>제어 루프는 로봇 쪽에서 완결, PC는 관제·기록 전용</td>
+</tr>
+<tr class="even">
+<td>Discovery Server가 스택 내부 전용</td>
+<td>로봇 측 서버 권장. PC에 둘 경우 UDP 11811 게시+방화벽 허용 필요</td>
+</tr>
+<tr class="odd">
+<td>USB 장치 재부팅 시 attach 소실</td>
+<td><code>usbipd</code> attach를 재실행하는 운용 절차를 문서화</td>
+</tr>
+<tr class="even">
+<td>DDS 보안 기본값 없음</td>
+<td>Tailscale/LAN 같은 신뢰망에서만 연결, 공용망 노출 금지</td>
+</tr>
+<tr class="odd">
+<td>센서 드라이버 미설치</td>
+<td>모델 확정 후 apt 설치. 없는 패키지는 전부 Jazzy 공식 바이너리 존재 확인 필요</td>
+</tr>
+</tbody>
+</table>
+<h2 id="최종-판정">6. 최종 판정</h2>
+<ul>
+<li><strong>지금 당장</strong>: 실물 없는 실습(Gazebo SLAM/Nav2/EKF/RL/Unity 재개)은 전부 가능하고 검증된 상태이며, <code>noise_injector</code>를 이용한 연구 실험(프로젝트 계획 2~5주차)도 즉시 시작할 수 있습니다.</li>
+<li><strong>하드웨어를 확보하면</strong>: 네트워크형 실물 로봇 실습은 추가 작업이 “로봇 쪽 DDS 프로필 + 환경변수 한 줄” 수준으로 열려 있습니다. USB 직결형과 Pi 실습도 각각 드라이버 설치와 보드 확보라는 명확한 선행 조건만 채우면 됩니다.</li>
+<li><strong>불가 항목</strong>: VR은 현재 하드웨어로는 사실상 불가입니다. 대신 Foxglove 관제가 그 역할을 합니다.</li>
+</ul>
+<p>즉 이 환경의 병목은 소프트웨어가 아니라 물리 하드웨어 딱 하나이며, 로봇이 도착하는 날 바로 4단계(텔레옵 확인)부터 시작할 수 있는 상태입니다.</p>
+
+<footer>실제 로봇 실습 가능성 진단 · 2026-12-15</footer>
+</body>
+</html>
