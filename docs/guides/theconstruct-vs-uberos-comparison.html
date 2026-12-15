@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>TheConstruct와 현재 프로그램(UbeROS) 비교 분석</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:6rem 0 5rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .toc { border:1px solid var(--line); border-radius:8px; padding:.7rem 1.2rem; page-break-after:always; }
+  .toc ol { font-size:9.6pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">COMPARISON ANALYSIS</p>
+  <h1>TheConstruct와 현재 프로그램(UbeROS) 비교 분석</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">클라우드 교육 플랫폼 vs 셀프호스팅 연구 환경</p>
+  <p style="margin-top:2rem">www.theconstruct.ai의 플랫폼·코스·요금·원격 실물 로봇 랩을 조사해, 이 PC에서 실측 운영 중인 UbeROS 환경과 비용·컴퓨팅·로봇·커리큘럼·주제 커버리지별로 비교했다.</p>
+  <p style="font-size:9pt">TheConstruct 정보: theconstruct.ai 및 /pricing (2026-12-15 조사)<br>UbeROS 정보: 이 PC 실측 (컨테이너 9종 healthy, MIT 라이선스) · 2026-12-15</p>
+</div>
+<div class="callout ok"><strong>결론</strong> 학습의 구조·인증서·실물 랩은 TheConstruct, 연구 실험의 깊이·자유도·비용은 UbeROS가 앞선다. UbeROS를 주축으로 두고 TheConstruct는 없는 영역(MoveIt·매니퓰레이션·실물 랩)만 단기로 빌리는 조합을 권장한다.</div>
+<h1 id="theconstruct와-현재-프로그램uberos-비교-분석">TheConstruct와 현재 프로그램(UbeROS) 비교 분석</h1>
+<h2 id="요약-같은-일을-하는-두-개의-전혀-다른-방식">1. 요약 — 같은 일을 하는 두 개의 전혀 다른 방식</h2>
+<p>TheConstruct(www.theconstruct.ai)와 UbeROS는 둘 다 “브라우저에서 ROS 로봇을 다루는 환경”을 제공하지만, 성격이 정반대입니다.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>TheConstruct</th>
+<th>현재 프로그램 (UbeROS)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>형태</td>
+<td>클라우드 SaaS 교육 플랫폼</td>
+<td>내 PC에서 직접 돌리는 셀프호스팅 개발 환경 (MIT 라이선스 오픈소스)</td>
+</tr>
+<tr class="even">
+<td>과금</td>
+<td>무료 티어 ~ €2,399/사용자/년</td>
+<td>€0 (이미 가진 PC 위에서 동작)</td>
+</tr>
+<tr class="odd">
+<td>강점</td>
+<td>구조화된 커리큘럼, 인증서, 원격 실물 로봇 랩, 60+ 코스</td>
+<td>완전한 루트 권한, GPU, 실험 재현성(ATE/RPE), 한국어 핸드북 시리즈, 오프라인 동작</td>
+</tr>
+<tr class="even">
+<td>약점</td>
+<td>클라우드 CPU 한계, 상시 과금, 로봇 랩 상위 플랜 제한</td>
+<td>실물 로봇 없음, 유지보수 부담, 인증서·튜터 없음</td>
+</tr>
+</tbody>
+</table>
+<p><strong>한 줄 판정: 학습의 “구조”는 TheConstruct가, 연구·실험의 “깊이”는 UbeROS가 이긴다. 둘을 겹치면 상호 보완이 되며, 단독으로 고른다면 지금 목적(연구 실험+학습)에는 UbeROS를 주축으로 두는 편이 맞다.</strong></p>
+<h2 id="theconstruct란-무엇인가-조사-결과">2. TheConstruct란 무엇인가 (조사 결과)</h2>
+<p>스페인 기반의 ROS/Robotics 이러닝 플랫폼으로, 핵심 제안은 “설치 없이 브라우저에서 바로 로봇 프로그래밍”입니다.</p>
+<ul>
+<li><strong>코스/경로</strong>: 60+ 코스. 경로는 Robotics Software(5단계·18스킬·커리어 수료증), Humanoid Robotics(실물 휴머노이드 제작, 라이브 코호트), Embodied AI(인식·강화학습·파운데이션 모델·NVIDIA Isaac Lab, 원격 로봇 랩 4종) 등.</li>
+<li><strong>워크스페이스</strong>: ROS/ROS 2/Gazebo/Isaac Lab이 미리 구성된 클라우드 환경. 로봇·환경 100+종(TurtleBot부터 산업용 암·휴머노이드까지).</li>
+<li><strong>원격 실물 로봇 랩(24/7)</strong>: 시뮬레이션으로 연습 후 실제 TurtleBot3와 매니퓰레이터를 원격 접속해 실행·검증. 상위 플랜에서는 RB-1(Base)+UR3e 암 창고 랩, 카페테리아 랩, Personal Remote Robot Lab(내 로봇을 클라우드에 붙이기)까지.</li>
+<li><strong>커리큘럼 영역</strong>: 프로그래밍 기초(Linux/Python/C++/Rust), ROS/ROS 2 기초·심화, TF/URDF, 내비게이션·로컬라이제이션(Nav2, TEB, RTAB-Map, Kalman), 조종·제어(ROS 2 Control, 매니퓰레이션, 모바일 매니퓰레이터), 인식(OpenCV, 딥러닝, Jetson), AI(강화학습, 도메인 랜덤화, OpenAI 활용), Behavior Trees, 보안, 플릿 관리 등.</li>
+<li><strong>요금</strong>(2026-12 조사 기준):</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>플랜</th>
+<th>가격</th>
+<th>핵심</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Basic</td>
+<td>무료</td>
+<td>기초 코스 3개 전체 + 타 코스 첫 유닛만, 2GB 저장소, 공개 프로젝트만</td>
+</tr>
+<tr class="even">
+<td>Learner Monthly</td>
+<td>€39.97/월 (2CPU+4GB RAM)</td>
+<td>전 코스, 학습 경로, 수료증, TurtleBot3 실물 랩 포함</td>
+</tr>
+<tr class="odd">
+<td>Learner Yearly</td>
+<td>€439/년</td>
+<td>월간과 동일 + 연 구독 혜택</td>
+</tr>
+<tr class="even">
+<td>Enterprise</td>
+<td>€2,399/사용자/년 (8CPU+15GB RAM)</td>
+<td>엔터프라이즈 코스(Generative AI, Industrial, 플릿 등), 전 원격 랩, 우선 지원</td>
+</tr>
+</tbody>
+</table>
+<h2 id="현재-프로그램uberos이-무엇인가">3. 현재 프로그램(UbeROS)이 무엇인가</h2>
+<p>이 PC에서 실제로 운영 중인 구성입니다(조사 시점 컨테이너 9종 전부 healthy).</p>
+<ul>
+<li><strong>형태</strong>: WSL2+Docker 스택 9개 컨테이너(ROS Jazzy, Gazebo, 웹 에디터, turtlesim, Foxglove 브리지, Discovery Server 등). 브라우저 UI(<code>localhost:8080</code>, 기본 인증 적용 → 미인증 시 401), Tailscale Serve로 외부 접속도 가능.</li>
+<li><strong>컴퓨팅</strong>: 로컬 8 vCPU / 12GB RAM / GTX 1060 3GB GPU. TheConstruct Learner(2CPU/4GB)보다 CPU는 넉넉하고 GPU도 있지만 VRAM이 작습니다.</li>
+<li><strong>로봇/시뮬</strong>: TurtleBot3+Gazebo Harmonic, turtlesim, Unity 디지털 트윈. SLAM Toolbox, Nav2, AMCL, EKF(robot_localization), ros2_control(mock+Gazebo), RL 정책(PPO→NumPy 배포)까지 실측 검증 완료.</li>
+<li><strong>연구 실험 인프라가 차별점</strong>: <code>slam_experiment.sh</code>, SLAM Lab 웹 패널(실험 이력·ATE 막대·bag 재평가), <code>eval_slam.py</code>의 ATE/RPE(evo와 교차검증 CI 통과), <code>noise_injector</code>(조건 A–F 노이즈 주입 실험) 등 <strong>재현 가능한 정량 평가 체계</strong>가 구현되어 있습니다.</li>
+<li><strong>한국어 핸드북 시리즈</strong>: 입문·응용·실전·심화 적응판 PDF/HTML 완비. TheConstruct에 없는 한국어 자료라는 점이 이 환경의 큰 자산입니다.</li>
+<li><strong>접근 권한</strong>: 전부 내 PC라 루트 권한, 파일 직접 수정, 오프라인 동작, 데이터가 PC를 떠나지 않습니다.</li>
+</ul>
+<h2 id="항목별-비교">4. 항목별 비교</h2>
+<h3 id="비용">4.1 비용</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>TheConstruct</th>
+<th>UbeROS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>고정비</td>
+<td>Learner €439/년 또는 €39.97/월; Enterprise €2,399/년</td>
+<td>€0 (스스로 구축한 경우)</td>
+</tr>
+<tr class="even">
+<td>실물 로봇</td>
+<td>랩 이용료가 플랜에 포함</td>
+<td>로봇 자체가 없어 실습은 시뮬 한정</td>
+</tr>
+<tr class="odd">
+<td>숨은 비용</td>
+<td>구독 중단 시 워크스페이스 접근 상실</td>
+<td>PC 전기료와 내 유지보수 시간</td>
+</tr>
+</tbody>
+</table>
+<h3 id="컴퓨팅과-환경-자유도">4.2 컴퓨팅과 환경 자유도</h3>
+<ul>
+<li>TheConstruct Learner는 2CPU+4GB로, 무거운 SLAM/딥러닝 실습에는 금방 한계가 옵니다. Enterprise(8CPU+15GB)는 로컬과 비슷하지만 €2,399/년입니다.</li>
+<li>UbeROS는 8vCPU+12GB+GPU로 로컬이 유리하고, 패키지 설치·커널 모듈·커스텀 월드를 마음대로 바꿀 수 있습니다. 반면 WSL2 NAT(멀티캐스트 불가) 같은 제약과 Docker 이미지 관리 부담이 있습니다.</li>
+<li>TheConstruct는 “브라우저만 열면 됨”이 최대 강점입니다. 환경 세팅에 시간을 쓰지 않습니다.</li>
+</ul>
+<h3 id="로봇과-실물-실습">4.3 로봇과 실물 실습</h3>
+<ul>
+<li>TheConstruct의 원격 실물 랩(TurtleBot3 포함, 상위 플랜은 UR3e/RB-1)은 UbeROS에 없는 것입니다. 앞에서 진단했듯 이 PC에는 실물 로봇이 없고, 네트워크 경로는 준비됐지만 로봇이 도착해야 실습이 열립니다.</li>
+<li>UbeROS의 시뮬은 TurtleBot3 중심으로 좁지만 Harmonic 최신 스택이고, <code>noise_injector</code> 같은 연구용 변조가 가능합니다. TheConstruct 쪽이 로봇 종류(100+)와 매니퓰레이션(암)은 압도적으로 넓습니다.</li>
+</ul>
+<h3 id="커리큘럼학습-지원">4.4 커리큘럼·학습 지원</h3>
+<ul>
+<li>TheConstruct: 단계별 경로, 체크포인트, 튜터/라이브 코호트, 수료증, 취업 연계가 갖춰져 있습니다. “무엇을 배울지” 고민이 없습니다.</li>
+<li>UbeROS: 한국어 핸드북+프로젝트 계획(5주 완성 계획)이 있지만 스스로 진도를 관리해야 하고, 인증서·채점·튜터가 없습니다. 대신 연구 실험(노이즈 조건 A–F×3반복)처럼 TheConstruct 커리큘럼에 없는 주제를 <code>noise_injector</code>와 평가 도구로 직접 만들 수 있습니다.</li>
+</ul>
+<h3 id="주제-커버리지">4.5 주제 커버리지</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>주제</th>
+<th>TheConstruct</th>
+<th>UbeROS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ROS/ROS 2 기초~심화, TF, URDF</td>
+<td>◎ 코스 완비</td>
+<td>◎ 핸드북+실측 검증</td>
+</tr>
+<tr class="even">
+<td>Nav2/SLAM/AMCL</td>
+<td>◎ (Nav2, TEB, RTAB-Map 등)</td>
+<td>○ (SLAM Toolbox/Nav2 실측)</td>
+</tr>
+<tr class="odd">
+<td>ros2_control/EKF</td>
+<td>◎</td>
+<td>○ (mock/Gazebo 검증)</td>
+</tr>
+<tr class="even">
+<td>매니퓰레이션/MoveIt/암</td>
+<td>◎ (UR3e 랩 포함)</td>
+<td>✕ (미구축)</td>
+</tr>
+<tr class="odd">
+<td>Behavior Trees/플릿/보안</td>
+<td>◎</td>
+<td>✕</td>
+</tr>
+<tr class="even">
+<td>인식/OpenCV/딥러닝</td>
+<td>◎ (Jetson 코스 포함)</td>
+<td>△ (영상 실습+RL 배포는 있으나 전용 인식 파이프라인 없음)</td>
+</tr>
+<tr class="odd">
+<td>강화학습</td>
+<td>○ 코스 제공</td>
+<td>◎ PPO 학습~Gazebo 배포 실증</td>
+</tr>
+<tr class="even">
+<td>정량 평가/재현 실험</td>
+<td>△ 배운 내용을 실습으로 확인</td>
+<td>◎ ATE/RPE·evo 교차검증·SLAM Lab</td>
+</tr>
+<tr class="odd">
+<td>휴머노이드/드론/자율주행</td>
+<td>◎ 별도 경로·코스</td>
+<td>✕</td>
+</tr>
+</tbody>
+</table>
+<h3 id="데이터접근성운용">4.6 데이터·접근성·운용</h3>
+<ul>
+<li>UbeROS: 자료가 전부 로컬, 인터넷 없이 동작, Tailscale로 어디서든 내 PC에 접속 가능. 단 PC가 꺼지면 환경도 꺼집니다.</li>
+<li>TheConstruct: 클라우드라 어디서든 동일 환경, 팀 공유와 강의 운영에 강합니다. 단 인터넷 필수, 코드/데이터는 클라우드 사업자 쪽에 있습니다.</li>
+</ul>
+<h2 id="어떤-상황에서-무엇을-선택할-것인가">5. 어떤 상황에서 무엇을 선택할 것인가</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>상황</th>
+<th>권장</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>지금처럼 연구 실험(노이즈×EKF A–F)과 한국어 학습을 이어갈 때</td>
+<td><strong>UbeROS 단독</strong> — 이미 구축 완료, 비용 0, 실험 체계가 오히려 앞선다</td>
+</tr>
+<tr class="even">
+<td>MoveIt·매니퓰레이션·Behavior Trees처럼 UbeROS에 없는 영역을 배울 때</td>
+<td><strong>TheConstruct Learner 1개월</strong>로 단기 집중 (€39.97) 또는 무료 Basic으로 맛보기</td>
+</tr>
+<tr class="odd">
+<td>실물 로봇 감각을 검증하고 싶을 때 (로봇 구매 전)</td>
+<td>TheConstruct TurtleBot3 원격 랩(Learner 포함)이 현실적</td>
+</tr>
+<tr class="even">
+<td>이력서용 인증서가 필요할 때</td>
+<td>TheConstruct 경로 수료</td>
+</tr>
+<tr class="odd">
+<td>팀/강의 운영</td>
+<td>TheConstruct Enterprise 또는 각자 PC의 UbeROS 공유 (전자는 비싸고 후자는 유지보수 각자 부담)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="결론과-제안">6. 결론과 제안</h2>
+<ol type="1">
+<li><strong>UbeROS를 버릴 이유는 없다.</strong> 구축에 이미 들인 자산(검증된 스택, 평가 도구, 한국어 핸드북, noise_injector)이 TheConstruct의 입문 구간보다 연구 실험 쪽에서 오히려 깊습니다.</li>
+<li><strong>TheConstruct는 “없는 부분”을 채우는 외부 도구로 쓰는 것이 경제적이다.</strong> 무료 Basic으로 시작해, 매니퓰레이션·Behavior Trees·실물 랩이 필요할 때만 Learner 월간을 끊는 방식이면 최소 비용으로 약점을 메웁니다. Enterprise(€2,399/년)는 개인 학습 용도로는 과합니다.</li>
+<li><strong>실물 로봇을 사게 되면 격차는 사라진다.</strong> 앞에서 진단했듯 네트워크형 실물은 DDS 프로필+환경변수 수준으로 연결 가능하므로, 그때는 UbeROS 안에서 TheConstruct 랩과 같은 실습을 비용 없이 할 수 있습니다.</li>
+</ol>
+<p>즉 두 플랫폼은 경쟁 관계라기보다, <strong>UbeROS=내 연구실, TheConstruct=필요할 때 빌리는 외부 실습실</strong>로 역할이 나뉩니다. 현재 계획(프로젝트 완성 5주: C++→노이즈 파일럿→A–F 본실험→분석→보고서)은 UbeROS 안에서 완결 가능하며, TheConstruct는 그 이후의 확장 학습용으로 남겨 두는 것을 권장합니다.</p>
+
+<footer>TheConstruct vs UbeROS 비교 분석 · 2026-12-15 · 출처: www.theconstruct.ai</footer>
+</body>
+</html>
