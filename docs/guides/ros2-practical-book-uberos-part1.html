@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 실전 실습·해설서 — UbeROS 적응판 (Part I)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:6rem 0 5rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .toc { border:1px solid var(--line); border-radius:8px; padding:.7rem 1.2rem; page-break-after:always; }
+  .toc ol { font-size:9.6pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 실전 실습 및 해설서 · Part I</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">사용법 · 환경 자동화 <strong>UbeROS 적응판</strong></p>
+  <p style="margin-top:2rem">원본 「ROS 2 실전 실습 및 해설서」(43쪽)를 <strong>현재 이 PC의 UbeROS 환경</strong>(Ubuntu 24.04 WSL2 · ROS 2 Jazzy · TurtleBot3/Gazebo)에 맞게 수정한 판. 원본의 설명·실습·확인 문제·정답은 유지하고, 환경에 종속된 부분(워크스페이스 경로, 도메인 ID, 패키지/도구 유무, Pi·센서 같은 하드웨어 전제)만 UbeROS 절차로 바꾸어 「적응」 표시를 달았다.</p>
+  <p style="font-size:9pt">기준 환경: UbeROS · ROS 2 Jazzy · 컨테이너 `uberos-ros-1` · 워크스페이스 <code>/ros_ws</code> · 실습 도메인 77 (스택 42)<br>실측: cv_bridge·tf2_tools·turtlesim 있음 / usb_cam·rqt_tf_tree·ros2_domain_bridge·image_view 없음</p>
+  <p style="font-size:9pt">원본 기준: Ubuntu 24.04 · Jazzy · USB 카메라 · Raspberry Pi 5 · 도메인 13 예시</p>
+  <p style="font-size:9pt">Part I (사용법 · 0~1장) · 2026-12-15</p>
+</div>
+<div class="toc">
+  <strong>이 적응판에 대하여</strong>
+  <p>원본은 사용법 + 1~7장 + 부록 A~F, 총 43쪽입니다. 이 적응판은 <strong>원본의 모든 장·실습·확인 문제와 정답을 유지</strong>하되 환경 종속 부분만 바꿉니다. 분량이 크므로 Part 단위로 제공합니다.</p>
+  <ol><li>Part I (이 문서) — 이 책의 사용법 · 0장 이 교재 사용 안내 · 1장 환경 자동화</li>
+<li>Part II — 2~3장: 영상(OpenCV/cv_bridge) · TF 좌표계</li>
+<li>Part III — 4~5장: ROS 도메인 ID · PID 제어</li>
+<li>Part IV — 6~7장: 모니터링 GUI와 상태 머신 · Raspberry Pi와 초음파 센서</li>
+<li>부록 A~F</li></ol>
+  <table>
+    <tr><th>구분</th><th>표시</th><th>의미</th></tr>
+    <tr><td>원본 내용 유지</td><td><span class="tag orig">원본</span></td><td>설명·실습 흐름을 그대로 유지</td></tr>
+    <tr><td>UbeROS 적응</td><td><span class="tag adapt">적응</span></td><td>경로·도메인·패키지·하드웨어를 이 PC 기준으로 바꿈</td></tr>
+  </table>
+</div>
+<h1 id="이-책의-사용법">이 책의 사용법</h1>
+<p>이 책은 『ROS 2 실전 학습교재』(환경 자동화 · 영상 처리 · TF · ROS 도메인 · PID/상태 머신 · Raspberry Pi 센서)를 초보자가 직접 손으로 따라 할 수 있는 실습서 + 각 단계의 원리를 쉽게 풀어 쓴 해설서로 다시 구성한 책입니다. 원본 교재의 내용을 바탕으로, “무엇을 왜 하는지”를 모르고 명령어만 따라 치다 멈추는 상황이 생기지 않도록 각 실습 뒤에 해설을 붙였습니다.</p>
+<div class="chapter-head"><span class="no"></span><h2 id="이-책의-대상">이 책의 대상</h2></div>
+
+<ul>
+<li>ROS 2 입문편·응용편을 끝낸 사람 (패키지·launch·파라미터를 다뤄 본 사람)</li>
+<li>turtlesim으로 <code>cmd_vel</code>을 주고받아 본 사람</li>
+<li>영상 처리(OpenCV), 좌표계(TF), 도메인 분리, PID 제어가 처음인 사람</li>
+<li>Raspberry Pi에 ROS 2를 올리고 센서를 붙여 보고 싶은 사람</li>
+</ul>
+<blockquote>
+<p>참고: ROS 2를 한 번도 접해 본 적이 없다면 이 책보다 입문편 교재를 먼저 보세요. 이 책은 “ROS 2의 기본 문법은 아는데, 실전 설정과 기법이 처음”인 분들을 위해 썼습니다.</p>
+</blockquote>
+<div class="chapter-head"><span class="no"></span><h2 id="학습-환경">학습 환경</h2></div>
+
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>기준 (원본)</th>
+<th>이 PC (UbeROS 적응)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>운영체제</td>
+<td>Ubuntu 24.04 (LTS)</td>
+<td>Ubuntu 24.04 WSL2</td>
+</tr>
+<tr class="even">
+<td>ROS 2</td>
+<td>Jazzy (Humble에서도 동작)</td>
+<td>Jazzy (컨테이너 <code>uberos-ros-1</code>)</td>
+</tr>
+<tr class="odd">
+<td>영상</td>
+<td>USB 카메라 + <code>usb_cam</code></td>
+<td>합성 이미지/Gazebo 카메라 (usb_cam 미설치)</td>
+</tr>
+<tr class="even">
+<td>시뮬레이션</td>
+<td>turtlesim</td>
+<td>turtlesim (설치됨) + Gazebo TB3</td>
+</tr>
+<tr class="odd">
+<td>워크스페이스</td>
+<td>강사 저장소 패키지들</td>
+<td><code>/ros_ws</code> (호스트 <code>~/uberos-workspace/src</code>)</td>
+</tr>
+<tr class="even">
+<td>도메인 ID</td>
+<td>13 (예시), 강의실 분리</td>
+<td><strong>77</strong> (스택 42와 분리)</td>
+</tr>
+<tr class="odd">
+<td>실물 보드</td>
+<td>Raspberry Pi 5 + 초음파 센서</td>
+<td>없음 → WSL/컨테이너·합성 센서로 대체</td>
+</tr>
+</tbody>
+</table>
+<div class="chapter-head"><span class="no"></span><h2 id="이-책의-구성">이 책의 구성</h2></div>
+
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>파트</th>
+<th>장</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>준비</td>
+<td>사용법·0~1장</td>
+<td>이 책의 사용법, <code>.bashrc</code> 환경 자동화</td>
+</tr>
+<tr class="even">
+<td>영상·좌표</td>
+<td>2~3장</td>
+<td>USB 카메라·OpenCV·cv_bridge, TF 좌표계</td>
+</tr>
+<tr class="odd">
+<td>분리·제어</td>
+<td>4~6장</td>
+<td>ROS 도메인 ID, PID 제어, 모니터링 GUI와 상태 머신</td>
+</tr>
+<tr class="even">
+<td>실물 연결</td>
+<td>7장</td>
+<td>Raspberry Pi에 ROS 2 올리기 + 초음파 센서</td>
+</tr>
+<tr class="odd">
+<td>정리</td>
+<td>부록</td>
+<td>치트시트·FAQ·정답·용어집·시간 지도</td>
+</tr>
+</tbody>
+</table>
+<p>학습 순서는 그대로 따라가세요. 환경 자동화(1장)가 모든 실습의 전제이고, 영상(2장)과 TF(3장)가 도메인(4장)·PID(5~6장)로 이어집니다.</p>
+<div class="chapter-head"><span class="no"></span><h2 id="표기-규약">표기 규약</h2></div>
+
+<ul>
+<li>명령어 블록: 터미널에 그대로 복사해 붙여넣기 하는 명령입니다. (Ctrl + Shift + V)</li>
+<li>체크리스트: 직접 해 본 뒤 표시해 두면 복습에 좋습니다.</li>
+<li>팁 박스: 짧게 줄이거나 빠르게 하는 방법.</li>
+<li>주의 밴드: 실습이 멈추거나 토픽이 섞일 때 자주 나오는 실수.</li>
+<li>해설: 명령어 뒤에 숨은 원리를 “왜 그런지” 중심으로 풀어 쓴 부분입니다.</li>
+</ul>
+<div class="chapter-head"><span class="no"></span><h2 id="실습용-터미널-규약">실습용 터미널 규약</h2></div>
+
+<table>
+<thead>
+<tr class="header">
+<th>터미널</th>
+<th>역할</th>
+<th>이 PC 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>터미널 1</td>
+<td>환경 활성화 + 기본 노드</td>
+<td><code>source</code> + <code>ROS_DOMAIN_ID=77</code></td>
+</tr>
+<tr class="even">
+<td>터미널 2</td>
+<td>영상/TF 실습 노드</td>
+<td>합성 이미지 발행, TF 브로드캐스터</td>
+</tr>
+<tr class="odd">
+<td>터미널 3</td>
+<td>데이터 확인</td>
+<td><code>ros2 topic echo</code>, Foxglove</td>
+</tr>
+<tr class="even">
+<td>터미널 4</td>
+<td>조작/제어</td>
+<td>turtlesim teleop, PID 스크립트</td>
+</tr>
+</tbody>
+</table>
+<p>매 터미널의 맨 처음에 환경 활성화(source + ROS_DOMAIN_ID=77)를 한 번씩 해 주는 것을 잊지 마세요. 브라우저 Terminal 패널에서는 세션이 유지됩니다.</p>
+<div class="chapter-head"><span class="no"></span><h2 id="실습-전-점검-한-번만">실습 전 점검 (한 번만)</h2></div>
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) ROS 2 Jazzy 설치 확인</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /opt/ros/jazzy/setup.bash</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 2) 워크스페이스 빌드 확인</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /ros_ws/install/local_setup.bash</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 3) 핵심 패키지 확인</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> pkg prefix cv_bridge tf2_tools turtlesim</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 4) OpenCV 확인</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-c</span> <span class="st">&quot;import cv2; print(cv2.__version__)&quot;</span></span></code></pre></div>
+<p>네 항목 모두 경로/버전이 나오면 준비 완료입니다. <code>usb_cam</code>·<code>rqt_tf_tree</code>·<code>ros2_domain_bridge</code>는 이 컨테이너에 없으므로, 해당 절의 적응 상자에 적힌 대체법을 따르세요.</p>
+<table style="width:6%;">
+<colgroup>
+<col style="width: 5%" />
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>## 0. 이 교재 사용 안내</td>
+</tr>
+<tr class="even">
+<td>### 0.1 교재의 위치와 범위</td>
+</tr>
+<tr class="odd">
+<td>이 교재는 「입문」·「응용」 교재 다음에 오는 <strong>실전편</strong>입니다. 강사 계획상 순서는 <strong>입문 → 응용 → 실전 → 심화(URDF·Gazebo·SLAM·Nav2) → 실물 로봇</strong>이며, 실전편은 “현장에서 자주 부딪히는 설정과 기법”을 모은 과정입니다. 앞서 정리한 「심화 학습교재」는 이 실전편 <strong>뒤</strong>에 오는 내용입니다.</td>
+</tr>
+<tr class="even">
+<td>| 구분 | 내용 | |—|—| | 선행 지식 | 입문·응용 교재 전체(패키지 제작, entry point, 파라미터, launch, <code>rqt</code>) | | 기준 환경 | Ubuntu <strong>24.04</strong> + ROS 2 <strong>Jazzy</strong> (강사: “코드는 Humble/Jazzy 모두에서 동작하도록 점검” — 자막에서 <code>jazzy</code> 자리에 <code>humble</code>을 쓰면 됨) | | 실습 대상 | USB 카메라, turtlesim, Raspberry Pi 5 + 초음파 센서 |</td>
+</tr>
+<tr class="odd">
+<td>### 0.2 자막 파일에 대한 중요한 메모</td>
+</tr>
+<tr class="even">
+<td>1. <strong>같은 강의가 두 번 이어 붙은 파일</strong>입니다. 약 8시간 40분 지점부터 처음부터 다시 받아쓴 사본이 반복됩니다. 한 번만 정리했습니다. 2. <strong>자동 받아쓰기(STT) 자막</strong>이라 용어가 많이 깨져 있습니다(0.3 보정표). 3. 강의 코드는 <strong>강사의 GitHub 저장소</strong>(자막에서는 “핑크윙크 기텁 → 랩 레파지토리 → <code>4ROS2STUDY</code>”, OpenCV는 “<code>OpenCV tutorials for ROS2</code>” 계열)에 공개되어 있고 영상 속에서는 일부만 보여 줍니다. 자막에 글자로 남지 않은 코드는 <strong>설명된 구조와 ROS 2 공식 API</strong>에 맞춰 복원한 뼈대이며, <strong>【보충】</strong> 으로 표시했습니다. 표시가 없는 것은 강의에서 직접 설명된 내용입니다. 저장소 구성은 <strong>영상 진행에 맞춰 계속 바뀐다</strong>고 강사가 여러 번 말하므로, <strong>실제 코드는 최신 저장소</strong>를 받으세요. 3. 개인사, 회사 소식, 행사(ROSCon KR 지역 행사 준비), 국가과제 이야기, 카메라 앞에 서는 이야기 등 <strong>기술과 무관한 잡담</strong>은 제외했습니다.</td>
+</tr>
+<tr class="odd">
+<td>### 0.3 자막 용어 보정표</td>
+</tr>
+<tr class="even">
+<td>| 자막 표기 | 올바른 표기 | 비고 | |—|—|—| | 로스트, 루스트, LOSS | ROS 2 / <code>ros2</code> | | | 재지, 제지, 제이 | <strong>Jazzy</strong> | | | 험불, 홈블 | Humble | | | BACRC, 배시RC, 배스엘씨 | <code>.bashrc</code> | | | 얼라이어스 | alias | | | 터뜰심, 터뜨림 | turtlesim | | | 오픈CV, 오픈시브 | OpenCV | | | CV 브릿지 | <code>cv_bridge</code> | | | 이미지로, 이미지 로우 | <code>image_raw</code> | 토픽 이름 | | 사비엔, 칸 | <strong>Canny</strong> (엣지 검출) | “CAN H”=Canny Edge | | 코톤 이어/커턴이언 | <strong>Quaternion</strong>(쿼터니언) | “코톤 스타일러” = <strong>Cartoon</strong> styler | | 짐벌 락/진벌락 | Gimbal lock | | | 옵티클플로우 | Optical flow | | | 마퍼/마커 | RViz2 <strong>Marker</strong> | | | 포즈스탬 | <code>PoseStamped</code> | | | 로스 도메인 아이디 | <code>ROS_DOMAIN_ID</code> | | | 로스 로컬 호스트 올리 | <code>ROS_LOCALHOST_ONLY</code> | | | 도메인 브릿지 | <code>domain_bridge</code> | | | 피아이디/PID | PID 제어 | | | 스테이트머신 | State machine | | | 아루코 마커 | ArUco marker | 이 과정에서는 미진행 | | 산달기/산기정 | 강사의 Raspberry Pi 과정(“산달기 기초 정복”) | | | 핑키 | 강사 회사의 교육용 주행 로봇(Pi 5 탑재) | | | ISO TF / TF 브로드캐스트 | <code>tf2_ros.TransformBroadcaster</code> | |</td>
+</tr>
+<tr class="odd">
+<td>### 0.4 전체 로드맵</td>
+</tr>
+<tr class="even">
+<td><code>[1] 환경 자동화 ─► [2] 영상: usb_cam → OpenCV+cv_bridge → 파라미터/launch alias.sh           │      HSV · Canny · Cartoon · Optical flow PS1 프롬프트        ▼ [3] TF: 브로드캐스트 · 쿼터니언 · 자식 프레임 · 리스너 · 마커/패스 │ [4] ROS 도메인 ID: 터미널별 구분 · 멀티프로세싱 · domain_bridge │ [5] PID 제어 ─► 위치 제어(PID 2개) ─► 모니터링 GUI ─► 상태 머신 │ [6] Raspberry Pi 5 + Jazzy + 초음파 센서 패키지</code></td>
+</tr>
+</tbody>
+</table>
+<div class="chapter-head"><span class="no">1</span><h2 id="환경-자동화-실전편의-시작은-.bashrc">1. 환경 자동화 — 실전편의 시작은 <code>.bashrc</code></h2></div>
+<div class="callout "><strong><span class="tag adapt">적응</span> UbeROS</strong> 이 PC에서는 호스트 WSL 터미널과 ROS 컨테이너를 함께 씁니다. <code>alias_settings.sh</code> 방식은 호스트에 그대로 만들고, 도메인 기본값만 **77**로 둡니다(원본 예시 13 → 치환). 컨테이너 안에서는 <code>source /opt/ros/jazzy/setup.bash; export ROS_DOMAIN_ID=77; source /ros_ws/install/setup.bash</code>가 그에 대응합니다. 실습뿐 아니라 스택(도메인 42)과 실험(77)을 분리하는 이 PC의 규약과도 맞습니다. <code>ROS_LOCALHOST_ONLY</code>는 Jazzy 이후 <code>ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST</code> 권장값으로 바꿔 읽으세요.</div>
+
+<blockquote>
+<p>강사: “또 <code>.bashrc</code>입니다. 이제 앞으로 이 이야기는 안 할 것 같습니다.” 환경 설정이 이해되지 않으면 이후가 모두 힘들어지기 때문에 <strong>우직하게 반복</strong>하는 것이라고 합니다.</p>
+</blockquote>
+<h3 id="jazzy-설치-공식-문서를-그대로">1.1 Jazzy 설치 (공식 문서를 그대로)</h3>
+<ul>
+<li>검색어: <strong><code>ROS 2 Jazzy install</code></strong> → <strong>Installation ▸ Ubuntu (Debian packages, 바이너리)</strong>.</li>
+<li><strong>소스 코드 설치(통으로 내려받아 빌드)는 어려우니 피하세요.</strong> 검색 결과가 엉뚱하게 소스 설치 페이지로 가는 경우가 있으니 <em>Debian packages / Binary</em>인지 확인합니다.</li>
+<li>Jazzy는 <strong>Ubuntu 24.04</strong> 용입니다. 절차는 Humble과 <strong>거의 같습니다</strong>(로캘 UTF-8 → universe 저장소 → ROS apt 저장소 등록 → <code>apt update/upgrade</code> → <code>ros-jazzy-desktop</code> 설치). 용량 약 2 GB.</li>
+<li>터미널에는 <strong>복사/붙여넣기</strong>를 활용하세요. 한 줄 선택은 <strong>트리플 클릭</strong>, 붙여넣기는 <code>Ctrl + Shift + V</code>.</li>
+<li>확인:</li>
+</ul>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> /opt/ros                       <span class="co"># jazzy 만 있어야 함 (Humble 을 지우고 새로 설치한 경우)</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> /opt/ros/jazzy/setup.bash</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run demo_nodes_cpp talker</span></code></pre></div>
+<blockquote>
+<p><strong>【보충】 저장소 등록 방식 변경.</strong> 입문 교재에서 적었듯 현재 공식 문서는 키/소스를 수동으로 등록하는 대신 <code>ros2-apt-source</code> 패키지로 등록하도록 안내합니다. 강의 영상의 수동 방식과 다를 수 있으니 <strong>공식 페이지의 최신 명령</strong>을 따르세요.</p>
+</blockquote>
+<p><strong>강사의 PC 환경(참고).</strong> 주 PC는 Mac, 개발용 Ubuntu 24.04(미니 PC)와 Raspberry Pi에는 <strong>모니터·키보드·마우스를 연결하지 않고 SSH로 접속</strong>합니다. 직접 Ubuntu를 쓰는 사람은 SSH가 필요 없습니다.</p>
+<h3 id="bashrc를-직접-건드리지-않는-방식">1.2 <code>.bashrc</code>를 직접 건드리지 않는 방식</h3>
+<p><code>.bashrc</code>를 직접 고치다가 어디를 건드렸는지 몰라 망가지는 사람이 가끔 있습니다. 강사의 방식:</p>
+<ol type="1">
+<li>홈에 <strong><code>alias_settings.sh</code></strong>(강사 파일명은 “AliasSetting.sh” 계열) 파일을 만들어 <strong>내 alias·함수·환경 변수</strong>를 모두 이 파일에 둡니다.</li>
+<li><code>.bashrc</code>의 <strong>맨 아래에는 한 줄만</strong> 추가합니다.</li>
+</ol>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> ~/alias_settings.sh</span></code></pre></div>
+<ol start="3" type="1">
+<li>반영: <code>source ~/.bashrc</code> (또는 <code>sb</code> alias) 또는 터미널 재시작.</li>
+</ol>
+<blockquote>
+<p><code>.bashrc</code>는 터미널이 <strong>열릴 때</strong> 읽는 설정 파일이라는 점(입문 6장)을 기억하세요. 수정 후 바로 반영되지 않습니다.</p>
+</blockquote>
+<h3 id="alias_settings.sh의-구성-요소-강사-저장소-bashsettings-폴더-기준">1.3 <code>alias_settings.sh</code>의 구성 요소 (강사 저장소 <code>BashSettings</code> 폴더 기준)</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>요소</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sb</code></td>
+<td><code>source ~/.bashrc</code> 를 짧게</td>
+</tr>
+<tr class="even">
+<td><strong>ROS 도메인 ID 변수</strong></td>
+<td><code>ROS_DOMAIN_ID</code>를 <strong>변수 하나(예: <code>13</code>)</strong> 로 두고 alias/함수에서 <code>$변수</code>로 사용 → 번호를 바꿀 때 <strong>한 곳만</strong> 수정</td>
+</tr>
+<tr class="odd">
+<td><code>jazzy</code> (또는 <code>humble</code>)</td>
+<td><code>source /opt/ros/jazzy/setup.bash</code> + 도메인 ID 설정 + 안내 <code>echo</code></td>
+</tr>
+<tr class="even">
+<td>파이썬 <strong>venv 활성화</strong> alias</td>
+<td><code>source ~/venv/jazzy/bin/activate</code></td>
+</tr>
+<tr class="odd">
+<td><code>getStatus</code> 함수</td>
+<td>현재 <code>ROS_DOMAIN_ID</code>와 <code>ROS_LOCALHOST_ONLY</code>를 한눈에 출력</td>
+</tr>
+<tr class="even">
+<td><strong>워크스페이스 함수</strong></td>
+<td>인자(<code>$1</code>)로 워크스페이스 이름을 받아 <code>install/local_setup.bash</code>까지 한 번에 활성화</td>
+</tr>
+<tr class="odd">
+<td>(선택) 자동 완성 보정</td>
+<td><strong>Linux Mint</strong>에서는 <code>ros2</code> 탭 자동 완성이 안 될 때가 있어 강제로 완성하는 코드를 넣음. Ubuntu 사용자는 <strong>이 부분을 지우면 됨</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 【보충】 구조를 보여주는 예시 (실제 파일은 강사 저장소 참고)</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">MY_DOMAIN_ID</span><span class="op">=</span>77</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> sb=<span class="st">&#39;source ~/.bashrc; echo &quot;.bashrc reloaded&quot;&#39;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="bu">alias</span> jazzy=<span class="st">&#39;source /opt/ros/jazzy/setup.bash; export ROS_DOMAIN_ID=$MY_DOMAIN_ID; echo &quot;ROS2 Jazzy is activated (DOMAIN_ID=$ROS_DOMAIN_ID)&quot;&#39;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">getStatus()</span> <span class="kw">{</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">&quot;ROS_DOMAIN_ID     : </span><span class="va">${ROS_DOMAIN_ID</span><span class="op">:-</span>0<span class="va">}</span><span class="st">&quot;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">&quot;ROS_LOCALHOST_ONLY: </span><span class="va">${ROS_LOCALHOST_ONLY</span><span class="op">:-</span>0<span class="va">}</span><span class="st">&quot;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="kw">}</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 워크스페이스를 인자로 활성화 (예: my_opencv_tutorials)</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ws()</span> <span class="kw">{</span> <span class="ex">jazzy</span><span class="kw">;</span> <span class="bu">source</span> ~/<span class="va">$1</span>/install/local_setup.bash<span class="kw">;</span> <span class="bu">echo</span> <span class="st">&quot;</span><span class="va">$1</span><span class="st"> workspace activated&quot;</span><span class="kw">;</span> <span class="kw">}</span></span></code></pre></div>
+<ul>
+<li>함수는 파이썬의 <code>def</code>처럼 입력 인자를 받을 수 있고(<code>$1</code>), alias와 달리 여러 줄을 쓸 수 있습니다.</li>
+<li><code>ROS_DOMAIN_ID</code>가 설정되어 있지 않으면 <strong>기본값은 0</strong>입니다.</li>
+</ul>
+<h3 id="프롬프트에-ros_domain_id-표시하기-prompt.sh">1.4 프롬프트에 <code>ROS_DOMAIN_ID</code> 표시하기 (<code>prompt.sh</code>)</h3>
+<p>여러 디바이스(PC, Raspberry Pi 1·2, …)를 다루면 <strong>터미널 4개를 도메인 13, 14, 15, 16으로 쓰기도</strong> 하는데, 어느 터미널이 몇 번인지 <strong>헷갈리는 일이 반드시 생깁니다.</strong> 해결: 터미널 <strong>프롬프트(<code>PS1</code>)에 <code>ROS_DOMAIN_ID</code>를 항상 표시</strong>합니다.</p>
+<ul>
+<li>강사 저장소 <code>BashSettings/prompt.sh</code>를 <code>.bashrc</code> 또는 alias 파일에서 <code>source</code> 합니다.</li>
+<li>프롬프트의 <strong>색상, 줄 간격, 사용자 이름, <code>ROS_DOMAIN_ID</code></strong> 를 <code>PS1</code> 변수로 꾸미는 것으로, <code>\[ \]</code>로 색 코드를 감싸야 줄 바꿈이 깨지지 않습니다.</li>
+<li>결과(예): <code>[ID:77] pw@pc:~$</code> 처럼 표시. ID를 설정하지 않으면 <strong>0</strong>.</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">ROS_DOMAIN_ID</span><span class="op">=</span>77        <span class="co"># 설정</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$ROS_DOMAIN_ID</span>            <span class="co"># 확인 ($ 를 붙여야 변수 값)</span></span></code></pre></div>
+<h3 id="ros_localhost_only-내-pc-안에서만-통신">1.5 <code>ROS_LOCALHOST_ONLY</code> — 내 PC 안에서만 통신</h3>
+<ul>
+<li><strong><code>ROS_DOMAIN_ID</code></strong>: 같은 번호끼리만 토픽을 주고받음.</li>
+<li><strong><code>ROS_LOCALHOST_ONLY=1</code></strong>: <strong>네트워크 밖으로 토픽을 내보내지 않고 내 PC 안에서만</strong> 통신.</li>
+<li>혼자 공부하면 필요 없지만 <strong>강의실처럼 여러 사람이 한 공유기를 쓰면</strong> 도메인 ID만으로는 부족하고(같은 번호를 쓰면 섞임) 네트워크 부하도 생기므로 <code>1</code>로 걸어 두는 것이 안전합니다. 단 <strong>다른 디바이스와는 통신할 수 없습니다.</strong></li>
+<li><code>getStatus</code>로 두 값을 함께 확인할 수 있습니다.</li>
+</ul>
+<blockquote>
+<p><strong>【보충】</strong> Jazzy 이후 ROS 2 공식 문서는 <code>ROS_LOCALHOST_ONLY</code> 대신 <strong><code>ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST</code></strong> 를 권장합니다(심화 교재 5.7절 참고). 강의 시점의 설정과 현재 권장값이 다를 수 있으니 확인하세요.</p>
+</blockquote>
+<h3 id="왜-네트워크가-느려지나-영상-토픽의-크기-계산">1.5-1 왜 네트워크가 느려지나 — 영상 토픽의 크기 계산</h3>
+<p>강의실에서 한 사람이 카메라를 켰는데 <strong>모두가 느려지는</strong> 현상이 생깁니다. ROS 2는 DDS를 쓰고, 별도 구독자가 없어도 <strong>같은 네트워크에 멀티캐스트로 전달</strong>되기 때문입니다.</p>
+<pre><code>640 × 480 픽셀 × 3(RGB) = 921,600 바이트 (한 프레임, 약 900 KB)
+× 30 fps ≈ 27 MB/s ≈ 220 Mbps 이상</code></pre>
+<ul>
+<li>공유기가 감당하는 <strong>처리 용량</strong>은 인터넷 속도와 다릅니다. 생각보다 낮아서 여러 팀이 카메라를 켜면 공유기가 느려집니다.</li>
+<li>대책: ① <code>ROS_LOCALHOST_ONLY=1</code> ② <strong>팀마다 공유기</strong>(시설 관리 부담이 큼) ③ 해상도·FPS를 낮춤 ④ 압축 토픽(<code>image_raw/compressed</code>) 사용 ⑤ 카메라 영상은 <strong>토픽 대신 별도 방식</strong>으로 전송하는 사람도 많음.</li>
+<li>그래서 영상은 항상 조심스럽게 다룹니다.</li>
+</ul>
+<h3 id="파이썬-venv">1.6 파이썬 venv</h3>
+<ul>
+<li>파이썬은 <strong>프로젝트(딥러닝 등)마다 하위 모듈 버전이 달라질 수 있고</strong>, 이것이 <strong>ROS에 영향</strong>을 주기도 합니다. 그래서 <strong>venv 환경을 따로</strong> 만듭니다.</li>
+<li>venv는 VM 같은 가상 머신이 아니라 <strong>파이썬 버전과 모듈만 관리하는 환경</strong>입니다.</li>
+</ul>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">--version</span>                      <span class="co"># 【보충】 Ubuntu 24.04 는 3.12</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install python3-pip python3-venv</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/venv <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/venv</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv jazzy                  <span class="co"># ~/venv/jazzy 에 환경 생성</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> ~/venv/jazzy/bin/activate       <span class="co"># 활성화 (프롬프트 앞에 (jazzy) 가 붙음)</span></span></code></pre></div>
+<ul>
+<li>활성화는 <strong>터미널마다</strong> 해야 하므로 alias로 만들어 둡니다(<code>jazzy</code> alias가 venv 활성화까지 하도록 확장).</li>
+</ul>
+<blockquote>
+<p><strong>【보충】 ROS와 venv를 함께 쓸 때.</strong> venv 안에서 ROS 패키지(<code>rclpy</code>)가 보이게 하려면 venv를 만들 때 <code>--system-site-packages</code> 옵션이 필요한 경우가 많습니다. 강의 영상에서 이 옵션은 확인되지 않으므로 환경에 맞게 시험하세요.</p>
+</blockquote>
+<h3 id="확인-문제-1장">1.7 확인 문제 (1장)</h3>
+<ol type="1">
+<li><code>.bashrc</code> 대신 별도 <code>alias_settings.sh</code>를 쓰는 이유는?</li>
+<li>프롬프트에 <code>ROS_DOMAIN_ID</code>를 표시하면 무엇이 좋은가?</li>
+<li><code>ROS_DOMAIN_ID</code>와 <code>ROS_LOCALHOST_ONLY</code>의 차이는?</li>
+<li>640×480×3바이트, 30 fps 영상 토픽의 대략적 데이터량은?</li>
+</ol>
+<hr />
+
+<footer>원본 「ROS 2 실전 실습 및 해설서」 기반 UbeROS 적응판 · Part I (사용법 · 0~1장) · 2026-12-15<br>전체 시리즈: Part I (사용법·0~1장) · II (2~3장) · III (4~5장) · IV (6~7장) · 부록 A~F</footer>
+</body>
+</html>

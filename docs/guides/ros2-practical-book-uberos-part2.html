@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 실전 실습·해설서 — UbeROS 적응판 (Part II)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:6rem 0 5rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .toc { border:1px solid var(--line); border-radius:8px; padding:.7rem 1.2rem; page-break-after:always; }
+  .toc ol { font-size:9.6pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 실전 실습 및 해설서 · Part II</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">영상 처리 · TF 좌표계 <strong>UbeROS 적응판</strong></p>
+  <p style="margin-top:2rem">원본 「ROS 2 실전 실습 및 해설서」(43쪽)를 <strong>현재 이 PC의 UbeROS 환경</strong>(Ubuntu 24.04 WSL2 · ROS 2 Jazzy · TurtleBot3/Gazebo)에 맞게 수정한 판. 원본의 설명·실습·확인 문제·정답은 유지하고, 환경에 종속된 부분(워크스페이스 경로, 도메인 ID, 패키지/도구 유무, Pi·센서 같은 하드웨어 전제)만 UbeROS 절차로 바꾸어 「적응」 표시를 달았다.</p>
+  <p style="font-size:9pt">기준 환경: UbeROS · ROS 2 Jazzy · 컨테이너 `uberos-ros-1` · 워크스페이스 <code>/ros_ws</code> · 실습 도메인 77 (스택 42)<br>실측: cv_bridge·tf2_tools·turtlesim 있음 / usb_cam·rqt_tf_tree·ros2_domain_bridge·image_view 없음</p>
+  <p style="font-size:9pt">원본 기준: Ubuntu 24.04 · Jazzy · USB 카메라 · Raspberry Pi 5 · 도메인 13 예시</p>
+  <p style="font-size:9pt">Part II (2~3장) · 2026-12-15</p>
+</div>
+<div class="toc">
+  <strong>이 적응판에 대하여</strong>
+  <p>원본은 사용법 + 1~7장 + 부록 A~F, 총 43쪽입니다. 이 적응판은 <strong>원본의 모든 장·실습·확인 문제와 정답을 유지</strong>하되 환경 종속 부분만 바꿉니다. 분량이 크므로 Part 단위로 제공합니다.</p>
+  <ol><li>Part I — 사용법 · 0~1장</li>
+<li>Part II (이 문서) — 2장 영상 다루기 · 3장 TF 좌표계</li>
+<li>Part III — 4~5장</li>
+<li>Part IV — 6~7장</li>
+<li>부록 A~F</li></ol>
+  <table>
+    <tr><th>구분</th><th>표시</th><th>의미</th></tr>
+    <tr><td>원본 내용 유지</td><td><span class="tag orig">원본</span></td><td>설명·실습 흐름을 그대로 유지</td></tr>
+    <tr><td>UbeROS 적응</td><td><span class="tag adapt">적응</span></td><td>경로·도메인·패키지·하드웨어를 이 PC 기준으로 바꿈</td></tr>
+  </table>
+</div>
+<div class="chapter-head"><span class="no">2</span><h2 id="영상-다루기-usb-카메라-opencv-cv_bridge">2. 영상 다루기 — USB 카메라, OpenCV, <code>cv_bridge</code></h2></div>
+<div class="callout "><strong><span class="tag adapt">적응</span> UbeROS</strong> <strong>실측:</strong> 이 컨테이너에는 <code>cv_bridge</code>(있음, cv2 4.6.0)와 <code>turtlesim</code>이 있지만 <code>usb_cam</code>과 <code>image_view</code>는 <strong>미설치</strong>입니다. WSL2에서 USB 카메라 패스스루가 까다롭기 때문에 이 책의 USB 카메라 실습은 ① 합성 이미지 발행 노드(색상 블록·이동 패턴)로 HSV/Canny/Cartoon/Optical Flow를 먼저 확인하거나 ② Gazebo 카메라 토픽으로 대체합니다. 과거 이 PC에서 합성 이미지로 HSV·Canny·Optical Flow·ArUco를 검증했습니다. 실제 카메라가 꼭 필요하면 <code>apt install ros-jazzy-usb-cam ros-jazzy-image-view</code> 후 USB 장치 연결 상태를 먼저 확인하세요.</div>
+
+<h3 id="usb_cam-패키지로-카메라-켜기">2.1 <code>usb_cam</code> 패키지로 카메라 켜기</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install ros-jazzy-usb-cam          <span class="co"># Humble 이면 ros-humble-usb-cam</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run usb_cam usb_cam_node_exe           <span class="co"># 카메라를 열어 토픽으로 발행만 함 (화면은 안 뜸)</span></span></code></pre></div>
+<ul>
+<li>설치 명령의 패턴: <strong><code>sudo apt install ros-&lt;distro&gt;-&lt;패키지&gt;</code></strong>. 공식 문서에서 <code>ros-&lt;distro&gt;-…</code>로 적혀 있으면 <code>&lt;distro&gt;</code> 자리에 자신의 버전(<code>humble</code>, <code>jazzy</code>)을 넣습니다.</li>
+<li>이 노드는 카메라 영상을 <strong><code>image_raw</code>(<code>sensor_msgs/Image</code>)</strong> 등 토픽으로 <strong>발행만</strong> 합니다. 영상을 보려면 <code>rqt</code>(<strong>Plugins ▸ Visualization ▸ Image View</strong>) 또는 RViz2를 켭니다. SSH 접속 중이면 원격에서는 보이지 않으니 <strong>다른 PC에서 <code>ROS_DOMAIN_ID</code>를 맞추고 <code>rqt</code>를 실행</strong>합니다. (강의에서는 Mac의 conda ROS Humble에서 rqt를 실행해 Ubuntu의 Jazzy 카메라 토픽을 받음 — <strong>데이터 타입이 같고 같은 네트워크, 같은 도메인 ID면 버전이 달라도 토픽 교환 가능</strong>.)</li>
+<li><code>ros2 topic list</code>로 <code>image_raw</code>, <code>image_raw/compressed</code> 등이 보입니다.</li>
+<li><strong>카메라가 지원하는 옵션만</strong> 바꿀 수 있습니다(해상도·FPS를 마음대로 바꿀 수 없음).</li>
+</ul>
+<p><strong>파라미터 확인:</strong> <code>ros2 param list</code> → <code>framerate</code>, <code>image_height</code>, <code>image_width</code>, <code>pixel_format</code>, <code>video_device</code> …</p>
+<h3 id="launch로-파라미터-지정-패키지-my_opencv_tutorials">2.2 launch로 파라미터 지정 (패키지 <code>my_opencv_tutorials</code>)</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/my_opencv_tutorials/src <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/my_opencv_tutorials/src</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> pkg create <span class="at">--build-type</span> ament_python my_opencv_tutorials</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> my_opencv_tutorials <span class="kw">&amp;&amp;</span> <span class="fu">mkdir</span> launch config</span></code></pre></div>
+<p><code>setup.py</code>의 <code>data_files</code>에 launch/config를 추가(응용편 14장과 동일하며 <strong><code>config/*.yaml</code></strong> 도 추가):</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> glob <span class="im">import</span> glob</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>...</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>(os.path.join(<span class="st">&#39;share&#39;</span>, package_name, <span class="st">&#39;launch&#39;</span>), glob(os.path.join(<span class="st">&#39;launch&#39;</span>, <span class="st">&#39;*.launch.xml&#39;</span>))),</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>(os.path.join(<span class="st">&#39;share&#39;</span>, package_name, <span class="st">&#39;config&#39;</span>), glob(os.path.join(<span class="st">&#39;config&#39;</span>, <span class="st">&#39;*.yaml&#39;</span>))),</span></code></pre></div>
+<p><code>launch/bring_up_usb_cam.launch.xml</code> (XML은 <strong>태그를 열면 반드시 닫기</strong>; “mismatch tag” 오류의 원인)</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode xml"><code class="sourceCode xml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">&lt;?xml</span><span class="ot"> version=</span><span class="st">&quot;1.0&quot;</span><span class="fu">?&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">launch</span>&gt;</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">node</span><span class="ot"> pkg=</span><span class="st">&quot;usb_cam&quot;</span><span class="ot"> exec=</span><span class="st">&quot;usb_cam_node_exe&quot;</span>&gt;</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">param</span><span class="ot"> name=</span><span class="st">&quot;framerate&quot;</span><span class="ot"> value=</span><span class="st">&quot;30.0&quot;</span>/&gt;</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">param</span><span class="ot"> name=</span><span class="st">&quot;image_width&quot;</span><span class="ot"> value=</span><span class="st">&quot;640&quot;</span>/&gt;</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">param</span><span class="ot"> name=</span><span class="st">&quot;image_height&quot;</span><span class="ot"> value=</span><span class="st">&quot;480&quot;</span>/&gt;</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">param</span><span class="ot"> name=</span><span class="st">&quot;video_device&quot;</span><span class="ot"> value=</span><span class="st">&quot;/dev/video0&quot;</span>/&gt;</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  &lt;/<span class="kw">node</span>&gt;</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>&lt;/<span class="kw">launch</span>&gt;</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/my_opencv_tutorials <span class="kw">&amp;&amp;</span> <span class="ex">colcon</span> build <span class="kw">&amp;&amp;</span> <span class="bu">source</span> install/local_setup.bash</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> launch my_opencv_tutorials bring_up_usb_cam.launch.xml</span></code></pre></div>
+<blockquote>
+<p><strong>빌드는 워크스페이스에서!</strong> <code>src</code>가 있는 폴더가 워크스페이스입니다(입문·응용편 내용).</p>
+</blockquote>
+<h3 id="opencv로-카메라를-직접-열어-토픽-발행-image_pop.py">2.3 OpenCV로 카메라를 직접 열어 토픽 발행 (<code>image_pop.py</code>)</h3>
+<p><code>usb_cam</code>은 카메라가 지원하는 사양에만 제한되고 토픽 지연도 신경 쓰입니다. 그래서 <strong>OpenCV로 카메라를 직접 열고, <code>cv_bridge</code>로 ROS 이미지로 변환해 발행</strong>하는 방식을 씁니다. (CPU를 조금 더 쓰는 대신 <strong><code>resize</code>로 내 마음대로 크기를 조절</strong>할 수 있음)</p>
+<p><strong><code>cv_bridge</code>란:</strong> OpenCV가 다루는 이미지(NumPy 배열)와 ROS가 다루는 이미지(<code>sensor_msgs/Image</code>)는 <strong>데이터 타입이 달라서 그 사이를 이어주는 다리</strong>입니다.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip3</span> install opencv-python             <span class="co"># venv 가 있으면 활성화 후 (없으면 --break-system-packages 가 필요할 수 있음)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install ros-jazzy-cv-bridge</span></code></pre></div>
+<p><strong>【보충】 구조 복원 (강의 설명 기준)</strong></p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rclpy <span class="im">as</span> rp</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rclpy.node <span class="im">import</span> Node</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sensor_msgs.msg <span class="im">import</span> Image</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> cv_bridge <span class="im">import</span> CvBridge</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cv2</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> ImagePublisher(Node):</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(<span class="st">&#39;image_publisher&#39;</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.publisher <span class="op">=</span> <span class="va">self</span>.create_publisher(Image, <span class="st">&#39;image_raw&#39;</span>, <span class="dv">10</span>)   <span class="co"># 토픽 이름은 usb_cam 과 동일하게</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        time_period <span class="op">=</span> <span class="fl">0.01</span>                                               <span class="co"># 타이머 주기 (0.01 s)</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.timer <span class="op">=</span> <span class="va">self</span>.create_timer(time_period, <span class="va">self</span>.time_callback)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.cap <span class="op">=</span> cv2.VideoCapture(<span class="dv">0</span>)                                    <span class="co"># 0 = 첫 번째 USB 카메라</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.cv_bridge <span class="op">=</span> CvBridge()</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> time_callback(<span class="va">self</span>):</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        ret, frame <span class="op">=</span> <span class="va">self</span>.cap.read()                                      <span class="co"># 여기까지는 OpenCV</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> ret:</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>            img <span class="op">=</span> <span class="va">self</span>.cv_bridge.cv2_to_imgmsg(frame, encoding<span class="op">=</span><span class="st">&#39;bgr8&#39;</span>)    <span class="co"># OpenCV → ROS</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.publisher.publish(img)</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>        cv2.waitKey(<span class="dv">1</span>)                                                    <span class="co"># 화면 깜빡임 방지용 짧은 대기</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main(args<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    rp.init(args<span class="op">=</span>args)</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    node <span class="op">=</span> ImagePublisher()</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    rp.spin(node)</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    node.destroy_node()</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    rp.shutdown()</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&#39;__main__&#39;</span>:</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    main()</span></code></pre></div>
+<ul>
+<li><code>setup.py</code>의 entry point(<code>'image_pop = my_opencv_tutorials.image_pop:main'</code>)에 <strong>콤마 포함해서</strong> 등록.</li>
+<li><strong>FPS를 바꾸는 법:</strong> 타이머 주기를 바꾸면 초당 발행 횟수를 조절할 수 있습니다(10 fps = 0.1초).</li>
+<li>실행하면 화면에는 아무것도 안 뜨고 <code>ros2 topic list</code>에 <code>image_raw</code>가 나타납니다. <code>rqt</code>로 확인.</li>
+<li>이 단계에서 <code>ROS_LOCALHOST_ONLY=1</code>을 걸어 두면 <strong>공유 네트워크의 부담이 없습니다.</strong></li>
+<li>강사의 조언: 에러가 났을 때 <strong>오타를 빨리 찾는 습관</strong>이 중요합니다. Copilot/ChatGPT가 코드를 잘 만들어 주지만 디테일이 빠지는 경우가 많으므로 직접 읽을 수 있어야 합니다.</li>
+</ul>
+<h3 id="파라미터를-yaml로-관리하고-launch로-적용">2.4 파라미터를 yaml로 관리하고 launch로 적용</h3>
+<p><strong><code>config/cv_parameters.yaml</code></strong> (강의에서 <code>size.yaml</code> → <code>cv_parameters.yaml</code>로 이름을 바꿈)</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">image_publisher</span><span class="kw">:</span><span class="co">                 # 노드 이름</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">ros__parameters</span><span class="kw">:</span><span class="co">               # 밑줄 두 개(__) — 폰트에 따라 한 줄로 보일 수 있으니 주의</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">width</span><span class="kw">:</span><span class="at"> </span><span class="dv">320</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">height</span><span class="kw">:</span><span class="at"> </span><span class="dv">240</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">camera_device</span><span class="kw">:</span><span class="at"> </span><span class="dv">0</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">frame_rate</span><span class="kw">:</span><span class="at"> </span><span class="dv">30</span></span></code></pre></div>
+<ul>
+<li>첫 줄은 <strong>노드 이름</strong>, 그 아래 <strong><code>ros__parameters:</code></strong>(언더바 <strong>2개</strong>씩) 가 필수입니다.</li>
+<li>yaml만으로는 적용되지 않습니다. <strong>launch에서 불러와야</strong> 합니다.</li>
+</ul>
+<p><strong><code>launch/bring_up_cv.launch.xml</code></strong></p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode xml"><code class="sourceCode xml"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">&lt;?xml</span><span class="ot"> version=</span><span class="st">&quot;1.0&quot;</span><span class="fu">?&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>&lt;<span class="kw">launch</span>&gt;</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">arg</span><span class="ot"> name=</span><span class="st">&quot;params_file&quot;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ot">       default=</span><span class="st">&quot;$(find-pkg-share my_opencv_tutorials)/config/cv_parameters.yaml&quot;</span>/&gt;</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  &lt;<span class="kw">node</span><span class="ot"> pkg=</span><span class="st">&quot;my_opencv_tutorials&quot;</span><span class="ot"> exec=</span><span class="st">&quot;image_pop&quot;</span>&gt;</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    &lt;<span class="kw">param</span><span class="ot"> from=</span><span class="st">&quot;$(var params_file)&quot;</span>/&gt;</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  &lt;/<span class="kw">node</span>&gt;</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>&lt;/<span class="kw">launch</span>&gt;</span></code></pre></div>
+<p><strong>코드(<code>image_pop.py</code>) 쪽 변경</strong></p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.declare_parameter(<span class="st">&#39;width&#39;</span>, <span class="dv">640</span>)       <span class="co"># 기본값</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.declare_parameter(<span class="st">&#39;height&#39;</span>, <span class="dv">480</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.width <span class="op">=</span> <span class="va">self</span>.get_parameter(<span class="st">&#39;width&#39;</span>).value</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.height <span class="op">=</span> <span class="va">self</span>.get_parameter(<span class="st">&#39;height&#39;</span>).value</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.get_logger().info(<span class="ss">f&#39;Video width: </span><span class="sc">{</span><span class="va">self</span><span class="sc">.</span>width<span class="sc">}</span><span class="ss">, height: </span><span class="sc">{</span><span class="va">self</span><span class="sc">.</span>height<span class="sc">}</span><span class="ss">&#39;</span>)   <span class="co"># 적용 여부 로그로 확인</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>...</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>frame <span class="op">=</span> cv2.resize(frame, (<span class="va">self</span>.width, <span class="va">self</span>.height))    <span class="co"># 리사이즈 (카메라가 지원하지 않는 크기도 OK)</span></span></code></pre></div>
+<ul>
+<li>로그에 <strong>320, 240</strong>이 나오면 yaml이 적용된 것, <strong>640, 480(기본값)</strong> 이 나오면 적용되지 않은 것입니다.</li>
+<li>추가한 파라미터: <strong>카메라 디바이스 번호</strong>(기본 0), <strong>프레임 레이트</strong>(타이머 주기로 반영). 시험: 프레임 레이트를 <strong>1 fps</strong>로 낮추면 영상이 “뚝뚝 끊김”.</li>
+<li>자주 하는 실수: <code>setup.py</code>에 config 폴더 등록 누락, launch의 find-pkg-share 경로 오타, yaml 키 이름 불일치, <strong>파일 저장 누락</strong>(Ctrl+S).</li>
+</ul>
+<h3 id="hsv-컨버터-색-보정-노드">2.5 HSV 컨버터 — 색 보정 노드</h3>
+<p><strong>HSV 색 공간</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>채널</th>
+<th>의미</th>
+<th>범위(OpenCV)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>H</strong>(Hue, 색상)</td>
+<td><strong>각도</strong>(색 원판). 0°=빨강 등</td>
+<td>0~179 (8비트로 압축)</td>
+</tr>
+<tr class="even">
+<td><strong>S</strong>(Saturation, 채도)</td>
+<td>진한 정도(100%=가장 진함)</td>
+<td>0~255</td>
+</tr>
+<tr class="odd">
+<td><strong>V</strong>(Value, 명도)</td>
+<td>밝은 정도(0=검정, 최대=가장 밝음)</td>
+<td>0~255</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>BGR/RGB는 “색을 더 진하게/밝게”를 하려면 세 채널을 모두 고민해야 하지만 <strong>HSV는 S나 V만 올리면 됩니다</strong>(원기둥 좌표계를 쓰면 편해지는 것과 같은 원리).</li>
+</ul>
+<p><strong>노드의 흐름 (<code>hsv_converter.py</code>)</strong></p>
+<pre><code>/image_raw 구독 ──(cv_bridge)──► OpenCV(BGR) ─► cvtColor(BGR2HSV) ─► split
+   ─► S에 saturation_scale 곱, V에 value_scale 곱 (uint8 으로 클리핑) ─► merge
+   ─► cvtColor(HSV2BGR) ─(cv_bridge)─► /image_hsv 발행</code></pre>
+<ul>
+<li>파라미터: <strong><code>saturation_scale</code></strong>, <strong><code>value_scale</code></strong>(기본 1.0), 둘 다 <strong><code>ParameterDescriptor</code>로 범위(0~2 정도)와 step을 줘서 <code>rqt Dynamic Reconfigure</code>에서 슬라이드 바로 조작</strong>(응용편 10장 내용 활용).</li>
+<li>1보다 작은 값 → 채도/명도 ↓, 1보다 큰 값 → ↑. 곱한 뒤 <strong>0~255 범위로 제한하고 부호 없는 정수(<code>uint8</code>)로 변환</strong>해야 합니다(소수점은 불가).</li>
+<li>파라미터 콜백은 <strong>로그만 남기는 용도</strong>로 두고, 실제 적용은 <strong>이미지 콜백에서 매번 <code>get_parameter</code></strong> 로 읽어 쓰면 코드가 단순해집니다.</li>
+<li>강사 메모: 곱하기 방식은 최대 한계(255)가 있어 <strong>더하기 방식</strong>이 나을 수도 있다며 구현 취향이라고 합니다.</li>
+</ul>
+<p><strong>실습</strong></p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="op">&lt;</span>강사 OpenCV 튜토리얼 저장소<span class="op">&gt;</span>      # src 폴더에서</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/my_opencv_tutorials <span class="kw">&amp;&amp;</span> <span class="ex">colcon</span> build</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> launch my_opencv_tutorials hsv_converter_cv.launch.xml    <span class="co"># 카메라 노드 + HSV 노드</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="ex">rqt</span>          <span class="co"># Image View 2개(image_raw, image_hsv) + Configuration ▸ Dynamic Reconfigure</span></span></code></pre></div>
+<h3 id="canny-엣지-검출-canny_detector.py">2.6 Canny 엣지 검출 (<code>canny_detector.py</code>)</h3>
+<ul>
+<li><strong>엣지 검출</strong> = 외곽선 따기. 픽셀 값이 갑자기 변하는 부분이 경계라는 개념. 그중 <strong>Canny</strong>가 가장 널리 쓰임.</li>
+<li>순서: <strong>그레이스케일 → 블러(가우시안) → <code>cv2.Canny(img, threshold1, threshold2)</code></strong>. Canny의 특징은 <strong>임계값(threshold)이 2개</strong>라는 점.</li>
+<li>임계값 2개를 <strong>정수 파라미터</strong>로 선언하고 Dynamic Reconfigure 슬라이드 바로 조정합니다(<code>IntegerRange</code> 사용).</li>
+<li>노드: <code>/image_raw</code> 구독 → 처리 → <code>/image_edge</code> 발행. launch는 카메라 노드와 함께 실행.</li>
+<li>이후 ROI 설정, <strong>허프 변환(HoughLines)</strong> 으로 직선을 찾는 응용도 가능(차선 검출 등).</li>
+</ul>
+<h3 id="cartoon-스타일러-cartoon_styler.py">2.7 Cartoon 스타일러 (<code>cartoon_styler.py</code>)</h3>
+<ol type="1">
+<li><strong>양방향 필터(bilateral filter)</strong> : 엣지는 보존하며 블러 → 색이 단순해지고 잔주름이 사라짐. 필터 파라미터를 슬라이드 바로 조정.</li>
+<li><strong>엣지 검출</strong> → 결과는 <strong>검은 배경에 흰 선</strong>이므로 <strong><code>255 - edge</code>로 반전</strong>(흰 바탕에 검은 선).</li>
+<li>엣지 영상(1채널)을 <strong>BGR 3채널로 변환</strong>(<code>cvtColor(GRAY2BGR)</code>), 양방향 필터 결과(BGR)와 합침(<code>bitwise_and</code> — “개념적으로 더하기”).</li>
+<li><code>cv_bridge</code>로 ROS 이미지로 바꿔 <code>/image_cartoon</code> 발행.</li>
+</ol>
+<h3 id="optical-flow-optical_flow.py">2.8 Optical Flow (<code>optical_flow.py</code>)</h3>
+<ul>
+<li><strong>광학 흐름</strong> = 연속된 두 프레임에서 <strong>픽셀의 이동(변화율)</strong> 을 추정. 수식은 어렵지만 <strong>OpenCV 함수 하나</strong>(<code>cv2.calcOpticalFlowFarneback</code>)로 사용.</li>
+<li>흐름: 첫 콜백에서는 <code>previous_gray</code>가 <code>None</code>이므로 <strong>현재 프레임을 저장만</strong> 하고, 이후에는 <strong>이전 그레이와 현재 그레이</strong>를 함수에 넣어 flow를 얻음(나머지 인자는 기본값) → 화살표를 영상 위에 그림(변화가 크면 화살표가 길어짐) → ROS 이미지로 발행 → 현재 그레이를 <code>previous_gray</code>에 저장.</li>
+<li>활용: 움직임이 있는 영역 찾기. 선(경계선)이 있는 곳처럼 변화가 큰 곳에서 화살표가 크게 나타남(카메라가 미세하게 흔들려도).</li>
+</ul>
+<h3 id="저장소와-사용-방식">2.9 저장소와 사용 방식</h3>
+<ul>
+<li>강사 GitHub의 <strong>OpenCV 튜토리얼 저장소</strong>(영상마다 업데이트됨). <strong>이전 영상 때 받은 코드와 어긋날 수 있으므로</strong>, 안전한 방법은 <strong>빌드 결과와 <code>src</code>를 모두 지우고 다시 <code>git clone</code> → 빌드 → 활성화</strong> 입니다.</li>
+</ul>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/my_opencv_tutorials</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> rm <span class="at">-r</span> build install log src</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> src <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> src <span class="kw">&amp;&amp;</span> <span class="fu">git</span> clone <span class="op">&lt;</span>저장소 주소<span class="op">&gt;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> .. <span class="kw">&amp;&amp;</span> <span class="ex">colcon</span> build</span></code></pre></div>
+<ul>
+<li>파일 하나만 필요할 때는 GitHub에서 <strong>Raw</strong> 버튼의 주소로 <code>wget</code>.</li>
+<li>launch 파일은 <strong>카메라 노드(<code>image_pop</code>)와 처리 노드를 함께</strong> 실행합니다. 카메라는 따로 켜고 싶으면 launch에서 해당 <code>node</code>만 빼서 새 launch 파일을 만듭니다(launch 파일은 수정해도 됨).</li>
+</ul>
+<h3 id="확인-문제-2장">2.10 확인 문제 (2장)</h3>
+<ol type="1">
+<li><code>usb_cam</code> 노드를 실행했는데 화면이 안 뜨는 이유는?</li>
+<li><code>cv_bridge</code>는 무엇을 연결하는가?</li>
+<li>yaml 파라미터 파일에서 <code>ros__parameters</code> 앞뒤 밑줄과 노드 이름 규칙은?</li>
+<li>영상 토픽의 FPS를 코드에서 조절하는 방법은?</li>
+<li>HSV에서 “더 선명하게/더 밝게”를 위해 건드리는 채널은?</li>
+<li>Canny 함수의 특징적인 인자와 엣지 영상을 cartoon에 쓰기 전에 필요한 두 가지 처리는?</li>
+<li>Optical flow에서 첫 콜백에서 <code>previous_gray</code>가 <code>None</code>인 이유는?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">3</span><h2 id="tf-좌표계transformation">3. TF — 좌표계(Transformation)</h2></div>
+<div class="callout "><strong><span class="tag adapt">적응</span> UbeROS</strong> <strong>실측:</strong> <code>rqt_tf_tree</code>는 미설치입니다. TF 트리는 <code>ros2 run tf2_tools view_frames</code>(frames.gv 생성)나 Foxglove의 TF 패널, WSLg RViz2의 TF 디스플레이로 확인합니다. 이 PC에서 TF 브로드캐스트와 프레임 간 거리 계산을 실측 검증했습니다(원점 기준 거리). RViz2 설정 저장 방식은 그대로 적용됩니다.</div>
+
+<h3 id="왜-tf인가">3.1 왜 TF인가</h3>
+<ul>
+<li>로봇 시스템에는 <strong>좌표계가 여럿</strong>입니다. 예: 배 중심 좌표계, 크레인 끝 좌표계, 지면(world) 좌표계. 문제에 따라 <strong>어떤 좌표계에서 보느냐</strong>가 달라야 해석이 편합니다. 강사의 대학원 시절 파도 위의 배·크레인 모델링 그림이 예시입니다.</li>
+<li>ROS의 <strong>TF(Transform)</strong> 패키지는 이런 <strong>좌표계 사이의 관계를 해석</strong>해 줍니다.</li>
+<li>예(카메라·팔): 카메라가 사과를 보고 “카메라 기준으로 이 위치”라고 하면, <strong>손(팔 끝) 기준으로는 어디인가?</strong> → TF가 두 좌표계 사이 변환을 계산해 줍니다. (이후 ArUco 마커 이야기로 이어질 예정이었음)</li>
+<li>시작은 매우 기초적인 예제로, 뒤에서 여러 예제를 더 하고 나면 “아, 이것 때문이었구나” 하게 됩니다.</li>
+</ul>
+<h3 id="준비">3.2 준비</h3>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/my_tf_tutorials/src <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/my_tf_tutorials/src</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> /opt/ros/jazzy/setup.bash                 <span class="co"># 또는 jazzy alias</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> pkg create <span class="at">--build-type</span> ament_python my_tf</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install ros-jazzy-tf-transformations    <span class="co"># 오일러 ↔ 쿼터니언 변환 함수 (이름 확인: ros-&lt;distro&gt;-tf-transformations)</span></span></code></pre></div>
+<p>코드는 강사 저장소의 <code>TF tutorial 연습코드</code>(<code>my_tf1.py</code>, <code>my_tf2.py</code> …)에서 받아 <code>setup.py</code>의 entry point에 등록합니다.</p>
+<h3 id="tf-브로드캐스트-world-moving_frame">3.3 TF 브로드캐스트 — <code>world</code> → <code>moving_frame</code></h3>
+<p><strong>목표:</strong> 고정 좌표계 <code>world</code> 주변을 <strong>반지름 2 m</strong>로 <strong>빙글빙글 도는 <code>moving_frame</code></strong>.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rclpy <span class="im">as</span> rp</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rclpy.node <span class="im">import</span> Node</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> geometry_msgs.msg <span class="im">import</span> TransformStamped</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> tf2_ros <span class="im">import</span> TransformBroadcaster</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> MyTfBroadcaster(Node):</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(<span class="st">&#39;my_tf_broadcaster&#39;</span>)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.broadcaster <span class="op">=</span> TransformBroadcaster(<span class="va">self</span>)</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.t <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.timer <span class="op">=</span> <span class="va">self</span>.create_timer(<span class="fl">0.1</span>, <span class="va">self</span>.timer_callback)      <span class="co"># 0.1 s 마다 발행 (10 Hz)</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> timer_callback(<span class="va">self</span>):</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.t <span class="op">+=</span> <span class="fl">0.1</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> math.cos(<span class="va">self</span>.t)                      <span class="co"># 원을 그리려면 cos / sin</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>        y <span class="op">=</span> <span class="fl">2.0</span> <span class="op">*</span> math.sin(<span class="va">self</span>.t)</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>        t <span class="op">=</span> TransformStamped()</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>        t.header.stamp <span class="op">=</span> <span class="va">self</span>.get_clock().now().to_msg()  <span class="co"># 시간 정보 (이 예제에서는 쓰지 않지만 넣어 둠)</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>        t.header.frame_id <span class="op">=</span> <span class="st">&#39;world&#39;</span>                     <span class="co"># 부모 프레임</span></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>        t.child_frame_id <span class="op">=</span> <span class="st">&#39;moving_frame&#39;</span>               <span class="co"># 자식 프레임</span></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>        t.transform.translation.x <span class="op">=</span> x</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>        t.transform.translation.y <span class="op">=</span> y</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>        t.transform.translation.z <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.broadcaster.sendTransform(t)</span></code></pre></div>
+<ul>
+<li><strong><code>header.frame_id</code> = 부모, <code>child_frame_id</code> = 자식.</strong> 이 한 줄이 TF의 핵심입니다.</li>
+<li>실행해도 화면에 아무것도 안 나옵니다(발행만 함). <strong>RViz2</strong>에서 확인합니다.</li>
+</ul>
+<div class="sourceCode" id="cb16"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">rviz2</span>     <span class="co"># Fixed Frame = world → Add ▸ TF → Show Names ✔, Marker Scale 키우기</span></span></code></pre></div>
+<ul>
+<li><code>world</code>와 <code>moving_frame</code> 두 프레임이 나타나고 <code>moving_frame</code>이 원을 그립니다.</li>
+</ul>
+<h3 id="tf-트리-보기-rqt_tf_tree">3.3-1 TF 트리 보기 (<code>rqt_tf_tree</code>)</h3>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install ros-jazzy-tf2-tools ros-jazzy-rqt-tf-tree</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">rqt</span> <span class="at">--clear-config</span>               <span class="co"># 처음에는 기존 설정을 지우고 시작</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Plugins ▸ Visualization ▸ TF Tree</span></span></code></pre></div>
+<ul>
+<li><code>world → moving_frame</code> 트리와 <strong>갱신 속도(Average rate ≈ 10 Hz)</strong> 가 보입니다. 플러그인이 안 보이면 <code>--clear-config</code>.</li>
+</ul>
+<h3 id="위치와-자세-6자유도-오일러-쿼터니언">3.4 위치와 자세 — 6자유도, 오일러, 쿼터니언</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>개념</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>위치(position)</strong></td>
+<td>x, y, z</td>
+</tr>
+<tr class="even">
+<td><strong>자세(orientation)</strong></td>
+<td>축 중심의 회전: <strong>roll(x축), pitch(y축), yaw(z축)</strong> — 오일러 각</td>
+</tr>
+<tr class="odd">
+<td><strong>6자유도(6-DoF)</strong></td>
+<td>위치 3 + 자세 3</td>
+</tr>
+<tr class="even">
+<td>turtlesim의 <code>Pose</code></td>
+<td>x, y, theta(=yaw) 만 가짐</td>
+</tr>
+</tbody>
+</table>
+<p><strong>오일러 각의 문제</strong></p>
+<ol type="1">
+<li><strong>회전 순서가 결과를 바꿉니다.</strong> 같은 각도라도 x→y→z와 y→x→z는 결과가 다릅니다. 그래서 논문이나 자료에서는 <strong>회전축의 순서를 명시</strong>해야 합니다.</li>
+<li><strong>짐벌 락(gimbal lock)</strong>: 두 회전축이 겹쳐 한 자유도를 잃는 현상. 풀려면 접근 순서를 기억해야 합니다. (로봇 관절 장치 “gimbal”에서 유래한 이름; 강사의 “짐벌” 철자 에피소드 포함)</li>
+</ol>
+<p><strong>쿼터니언(Quaternion)</strong></p>
+<ul>
+<li><strong>4개의 원소(x, y, z, w)</strong> 로 자세를 표현하고 <strong>제곱합이 1(정규화 조건)</strong> 이어야 합니다.</li>
+<li>장점: <strong>어떤 축으로의 회전이든</strong> 표현 가능, <strong>회전 순서와 무관</strong>, <strong>짐벌 락이 없음</strong>.</li>
+<li><strong>ROS의 기본 자세 표현은 쿼터니언</strong>입니다. 사람이 이해하기는 오일러가 쉬우므로 <strong>오일러로 계산하고 쿼터니언으로 변환해서 발행</strong>하는 것이 일반적입니다.</li>
+</ul>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> tf_transformations <span class="im">import</span> quaternion_from_euler</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> quaternion_from_euler(roll, pitch, yaw)       <span class="co"># → (x, y, z, w)</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>t.transform.rotation.x <span class="op">=</span> q[<span class="dv">0</span>]</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>t.transform.rotation.y <span class="op">=</span> q[<span class="dv">1</span>]</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>t.transform.rotation.z <span class="op">=</span> q[<span class="dv">2</span>]</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>t.transform.rotation.w <span class="op">=</span> q[<span class="dv">3</span>]</span></code></pre></div>
+<h3 id="moving_frame이-항상-원점world을-바라보게-하기-my_tf2.py">3.5 <code>moving_frame</code>이 항상 원점(<code>world</code>)을 바라보게 하기 (<code>my_tf2.py</code>)</h3>
+<ul>
+<li>앞 예제는 <code>moving_frame</code>의 x축이 <strong>항상 같은 방향</strong>입니다. 이번에는 위치 (x, y)에 따라 <strong>x축이 <code>world</code> 원점을 향하게</strong> 자세를 만듭니다.</li>
+<li>원점을 향하려면 방향이 반대가 되므로 <code>(-x, -y)</code> 방향의 각도를 구합니다.</li>
+</ul>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>yaw <span class="op">=</span> math.atan2(<span class="op">-</span>y, <span class="op">-</span>x)                           <span class="co"># 원점을 바라보는 각도</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> quaternion_from_euler(<span class="fl">0.0</span>, <span class="fl">0.0</span>, yaw)</span></code></pre></div>
+<ul>
+<li><strong><code>atan2</code></strong> 를 쓰는 이유: 사분면을 구분해 <strong>−π~π</strong> 범위를 주기 때문(뒤의 PID 장에서도 중요).</li>
+<li>RViz2에서 <code>moving_frame</code>의 x축 화살표가 계속 <code>world</code>를 향합니다.</li>
+</ul>
+<h3 id="자식-프레임-추가-my_tf_childframe.py-tf의-핵심-개념">3.6 자식 프레임 추가 (<code>my_tf_childframe.py</code>) — TF의 핵심 개념</h3>
+<p><code>moving_frame</code> 밑에 <strong><code>child_frame</code></strong> 하나를 더 붙입니다(지구 주위를 도는 달처럼).</p>
+<ul>
+<li><strong>부모(<code>moving_frame</code>)와 자식(<code>child_frame</code>) 이름만 지정</strong>하면 TF가 알아서 이어 붙입니다. 프레임이 아무리 많아도(예: 사람의 관절) <strong>“이 프레임이 부모에 대해 어디에 있는가”만 계산</strong>하면 됩니다.</li>
+<li><strong>좌표는 부모 프레임 기준으로 정의합니다.</strong> 월드에서 본 좌표를 계산하지 않습니다. 자식은 “부모를 (0, 0)이라 치고 반지름 1 m로 도는 원”으로 만들면 끝입니다.</li>
+</ul>
+<blockquote>
+<p><strong>강사의 강조(소름 포인트):</strong> “이 좌표는 월드에서 바라본 좌표를 계산한 것이 <strong>아닙니다</strong>. 부모 기준 좌표만 간단히 잡고 프레임만 연결해 주면 되는 것, 이게 TF가 하는 일입니다.”</p>
+</blockquote>
+<p><strong>확인:</strong> RViz2에서 Fixed Frame을 <strong><code>moving_frame</code></strong> 으로 바꾸면 <code>moving_frame</code> 입장에서 <code>child_frame</code>은 <strong>단순한 원운동</strong>만 보이고 <code>world</code>가 오히려 회전하는 것처럼 보입니다. (프레임 입장에서 바라본 모습)</p>
+<h3 id="여러-프레임을-한-노드에서-combined_frame.py">3.7 여러 프레임을 한 노드에서 (<code>combined_frame.py</code>)</h3>
+<p>프레임마다 노드를 만들 필요 없이, <strong>발행 함수를 하나 만들어</strong> 부모·자식 이름과 x, y, 각도를 받아 호출합니다.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> send_tf(<span class="va">self</span>, parent, child, x, y, yaw):</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> TransformStamped()</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    t.header.stamp <span class="op">=</span> <span class="va">self</span>.get_clock().now().to_msg()</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    t.header.frame_id <span class="op">=</span> parent</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    t.child_frame_id <span class="op">=</span> child</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    t.transform.translation.x, t.transform.translation.y <span class="op">=</span> x, y</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    q <span class="op">=</span> quaternion_from_euler(<span class="fl">0.0</span>, <span class="fl">0.0</span>, yaw)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    t.transform.rotation.x, t.transform.rotation.y, t.transform.rotation.z, t.transform.rotation.w <span class="op">=</span> q</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="va">self</span>.broadcaster.sendTransform(t)</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="co"># timer_callback 안에서</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.send_tf(<span class="st">&#39;world&#39;</span>, <span class="st">&#39;moving_frame&#39;</span>, x1, y1, yaw1)</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a><span class="va">self</span>.send_tf(<span class="st">&#39;moving_frame&#39;</span>, <span class="st">&#39;child_frame&#39;</span>, x2, y2, yaw2)    <span class="co"># 자식은 두 배 빠르게 돌도록 angle 사용</span></span></code></pre></div>
+<h3 id="tf-구독-프레임-사이의-거리-distance_world_child_publisher.py">3.8 TF 구독 — 프레임 사이의 거리 (<code>distance_world_child_publisher.py</code>)</h3>
+<p><strong>목표:</strong> <code>world</code>에서 본 <code>child_frame</code>까지의 <strong>거리</strong>를 구해 토픽으로 발행. (카메라-손처럼 <strong>상대 위치·거리</strong>가 필요한 경우)</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> tf2_ros <span class="im">import</span> Buffer, TransformListener</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> std_msgs.msg <span class="im">import</span> Float32</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math, rclpy</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rclpy.time <span class="im">import</span> Time</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> DistanceWorldChild(Node):</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>(<span class="st">&#39;distance_world_child&#39;</span>)</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.tf_buffer <span class="op">=</span> Buffer()</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.tf_listener <span class="op">=</span> TransformListener(<span class="va">self</span>.tf_buffer, <span class="va">self</span>)      <span class="co"># 버퍼에 TF 구독 시작</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.pub <span class="op">=</span> <span class="va">self</span>.create_publisher(Float32, <span class="st">&#39;distance_world_child&#39;</span>, <span class="dv">10</span>)</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.timer <span class="op">=</span> <span class="va">self</span>.create_timer(<span class="fl">0.1</span>, <span class="va">self</span>.timer_callback)</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> timer_callback(<span class="va">self</span>):</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>            t <span class="op">=</span> <span class="va">self</span>.tf_buffer.lookup_transform(<span class="st">&#39;world&#39;</span>, <span class="st">&#39;child_frame&#39;</span>, Time())   <span class="co"># 가장 최근 변환</span></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> <span class="pp">Exception</span> <span class="im">as</span> e:</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.get_logger().warn(<span class="ss">f&#39;lookup failed: </span><span class="sc">{</span>e<span class="sc">}</span><span class="ss">&#39;</span>)</span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>        d <span class="op">=</span> math.hypot(t.transform.translation.x, t.transform.translation.y)</span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.pub.publish(Float32(data<span class="op">=</span>d))</span></code></pre></div>
+<ul>
+<li><strong><code>lookup_transform(target, source, time)</code></strong> : <code>world</code> 기준으로 <code>child_frame</code>을 본 변환. 중간에 <code>moving_frame</code>이 있어도 <strong>TF가 연결해서 계산</strong>합니다.</li>
+<li>결과를 <code>ros2 topic echo</code>나 <strong>rqt Plot</strong>(<code>/distance_world_child/data</code>)으로 그래프로 확인(가까울 때와 멀 때 사인파 형태). Plot의 X축은 상대값(예: 15 s), Y축은 절대 범위로 지정.</li>
+</ul>
+<h3 id="rviz2에서-궤적-시각화-marker와-path">3.9 RViz2에서 궤적 시각화 — Marker와 Path</h3>
+<p><strong>목표:</strong> <code>child_frame</code>이 지나간 <strong>경로를 남기고</strong>, 거리 값을 <strong>글자</strong>로 표시.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>데이터 타입</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong><code>visualization_msgs/Marker</code></strong></td>
+<td>RViz2에 점·선·글자 등을 그리는 메시지. <code>type</code>(LINE_STRIP, TEXT_VIEW_FACING, CUBE …), <code>action</code>(ADD…), <code>ns</code>, <code>id</code>, <code>scale</code>, <code>color</code>(RGBA), <code>points</code></td>
+</tr>
+<tr class="even">
+<td><strong><code>nav_msgs/Path</code></strong></td>
+<td><code>PoseStamped</code>의 모음(주행 경로 표시용). 네비게이션 패키지에서 녹색 선으로 보이는 그것</td>
+</tr>
+</tbody>
+</table>
+<p><strong>점 리스트 + 마커 (<code>frame_trail_..._marker</code>)</strong></p>
+<ul>
+<li>빈 리스트를 두고 <code>lookup_transform</code>으로 얻은 좌표를 <strong>append</strong> → Marker의 <code>points</code>에 넣고 발행.</li>
+<li><strong>길이 제한:</strong> <code>max_points</code>를 정해 두고 초과하면 <code>pop(0)</code> (가장 오래된 것 제거) 해서 꼬리가 무한히 길어지지 않게 함.</li>
+<li><code>action = ADD</code>로 누적하여 그림.</li>
+</ul>
+<p><strong>Path 버전 (<code>_path</code>)</strong></p>
+<ul>
+<li><code>PoseStamped</code>를 <code>Path.poses</code>에 append → <code>Path</code>를 발행. 길이 제한 방식은 동일. RViz2: <strong>Add ▸ By topic ▸ Path</strong>.</li>
+</ul>
+<p><strong>텍스트 마커 (<code>_marker_3</code>)</strong></p>
+<ul>
+<li><strong><code>TEXT_VIEW_FACING</code></strong> 타입 한 줄 추가(타입 변경). 텍스트 필드에 <strong>거리 값 문자열</strong>을 넣으면 RViz2에서 <strong>항상 화면을 향하는 글자</strong>로 표시됩니다.</li>
+</ul>
+<p><strong>RViz2 사용:</strong> <code>Fixed Frame = world</code> → Add ▸ TF → Add ▸ <strong>By topic</strong> ▸ 마커/패스. 노드를 끄더라도 RViz2에는 <strong>잔상</strong>이 남을 수 있으니 항목을 끄고 새로 추가합니다.</p>
+<blockquote>
+<p>강사 팁: 5개 예제 코드는 <strong>몇 줄 차이</strong>뿐이므로, <strong>마지막 파일만 읽어도 앞의 내용이 모두 들어 있습니다.</strong> 각 파일에서 <strong>무엇이 바뀌었는지</strong>를 파악하며 공부하세요.</p>
+</blockquote>
+<h3 id="확인-문제-3장">3.10 확인 문제 (3장)</h3>
+<ol type="1">
+<li>TF 브로드캐스트에서 <code>frame_id</code>와 <code>child_frame_id</code>는 각각 무엇인가?</li>
+<li>오일러 각의 두 가지 문제는?</li>
+<li>쿼터니언의 정규화 조건과 장점은?</li>
+<li>자식 프레임의 좌표는 어느 기준으로 계산하는가?</li>
+<li><code>lookup_transform('world', 'child_frame', Time())</code>는 무엇을 반환하는가?</li>
+<li>Marker로 궤적을 그릴 때 리스트가 무한히 늘어나지 않게 하는 방법은?</li>
+<li>Path와 Marker의 차이는?</li>
+</ol>
+<hr />
+
+<footer>원본 「ROS 2 실전 실습 및 해설서」 기반 UbeROS 적응판 · Part II (2~3장) · 2026-12-15<br>전체 시리즈: Part I (사용법·0~1장) · II (2~3장) · III (4~5장) · IV (6~7장) · 부록 A~F</footer>
+</body>
+</html>
