@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 심화 실습·해설서 — UbeROS 적응판 (부록)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:6rem 0 5rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .toc { border:1px solid var(--line); border-radius:8px; padding:.7rem 1.2rem; page-break-after:always; }
+  .toc ol { font-size:9.6pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 심화 실습 및 해설서 · 부록</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">치트시트 · FAQ · 정답 · 용어집 · 시간 지도 <strong>UbeROS 적응판</strong></p>
+  <p style="margin-top:2rem">원본 「ROS 2 심화 실습 및 해설서」(46쪽)를 <strong>현재 이 PC의 UbeROS 환경</strong>(Ubuntu 24.04 WSL2 · ROS 2 Jazzy · Gazebo Harmonic · TurtleBot3)에 맞게 수정한 판. 원본의 설명·실습·확인 문제·정답은 유지하고, 환경에 종속된 부분(워크스페이스 경로, 도메인 ID, 패키지/launch 이름, 도구)만 UbeROS 절차로 바꾸어 「적응」 표시를 달았다.</p>
+  <p style="font-size:9pt">기준 환경: UbeROS · ROS 2 Jazzy · Gazebo Harmonic 8.15.0 · TurtleBot3 Waffle · 워크스페이스 <code>/ros_ws</code> · 실습 도메인 77</p>
+  <p style="font-size:9pt">원본 기준: Ubuntu 24.04 · Jazzy · Harmonic · Pinky 패키지 · <code>~/pinky_ws</code> · 도메인 13</p>
+  <p style="font-size:9pt">부록 A~F · 2026-12-15</p>
+</div>
+<div class="toc">
+  <strong>이 적응판에 대하여</strong>
+  <p>원본은 사용법 + 1~11장 + 부록 A~D, 총 46쪽입니다. 이 적응판은 <strong>원본의 모든 장·실습·확인 문제와 정답을 유지</strong>하되 환경 종속 부분만 바꿉니다. 분량이 크므로 Part 단위로 제공합니다.</p>
+  <ol><li>Part I — 사용법 · 0~2장</li>
+<li>Part II — 3~4장</li>
+<li>Part III — 5~6장</li>
+<li>Part IV — 7~8장</li>
+<li>Part V — 9~11장</li>
+<li>부록 (이 문서) — A 명령어 치트시트 · B 문제 해결(FAQ) · C 확인 문제 정답 · D 용어집 · E 원본 영상 시간 지도 · F 다음 단계 + 적응 기록</li></ol>
+  <table>
+    <tr><th>구분</th><th>표시</th><th>의미</th></tr>
+    <tr><td>원본 내용 유지</td><td><span class="tag orig">원본</span></td><td>설명·실습 흐름을 그대로 유지</td></tr>
+    <tr><td>UbeROS 적응</td><td><span class="tag adapt">적응</span></td><td>경로·도메인·패키지 이름을 이 PC 기준으로 바꿈</td></tr>
+  </table>
+</div>
+<h1 id="부록">부록</h1>
+<div class="chapter-head"><span class="no">부록 A</span><h2 id="부록-a.-명령어-치트시트">부록 A. 명령어 치트시트</h2></div>
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Gazebo (ROS 없이)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gz</span> sim <span class="op">&lt;</span>world.sdf<span class="op">&gt;</span>                       # 시뮬레이터 실행</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">gz</span> topic <span class="at">-l</span>                              <span class="co"># Gazebo 토픽 목록</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">gz</span> topic <span class="at">-t</span> /cmd_vel <span class="at">-m</span> gz.msgs.Twist <span class="at">-p</span> <span class="st">&quot;linear: {x: 0.5}, angular: {z: 0.5}&quot;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># ROS 2 + 로봇</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> launch <span class="op">&lt;</span>패키지<span class="op">&gt;</span> <span class="op">&lt;</span>파일<span class="op">&gt;</span>.launch.xml [인자:=값 ...]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run teleop_twist_keyboard teleop_twist_keyboard       <span class="co"># i j l , k</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> topic echo /odom <span class="at">--once</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> topic echo /amcl_pose <span class="at">--once</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run tf2_ros tf2_echo odom base_link</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ex">rqt</span> <span class="at">--clear-config</span>                                          <span class="co"># rqt 창 구성 초기화</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> lifecycle get /amcl                                    <span class="co"># 노드 상태 확인 (active [3])</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># 지도</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> run nav2_map_server map_saver_cli <span class="at">-f</span> <span class="op">&lt;</span>이름<span class="op">&gt;</span>             # .pgm + .yaml</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Nav2 Python</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install ros-jazzy-nav2-simple-commander</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> goal.py <span class="op">&lt;</span>x<span class="op">&gt;</span> <span class="op">&lt;</span>y<span class="op">&gt;</span> <span class="op">&lt;</span>yaw_deg<span class="op">&gt;</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="co"># 빌드/환경</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="ex">colcon</span> build [--packages-select <span class="op">&lt;</span>패키지<span class="op">&gt;</span>] <span class="pp">[--</span><span class="ss">symlink</span><span class="pp">-</span><span class="ss">install</span><span class="pp">]</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="ex">rosdep</span> install <span class="at">--from-paths</span> src <span class="at">--ignore-src</span> <span class="at">-r</span> <span class="at">-y</span></span></code></pre></div>
+<div class="chapter-head"><span class="no">부록 B</span><h2 id="부록-b.-문제-해결faq">부록 B. 문제 해결(FAQ)</h2></div>
+
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>증상</th>
+<th>원인 / 해결</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>gz sim</code>이 안 뜸/느림</td>
+<td>프로세스가 남아 있을 수 있음 → <code>killall</code>로 종료 후 재실행. 렌더링 문제면 GPU/CPU 설정 시도, 재부팅</td>
+</tr>
+<tr class="even">
+<td>RViz2에 에러가 많음</td>
+<td><strong>Fixed Frame</strong>을 <code>base_footprint</code>/<code>base_link</code>로 변경</td>
+</tr>
+<tr class="odd">
+<td>RViz2에서 로봇 모델이 안 보임</td>
+<td>RobotModel의 <strong>Description Topic = <code>/robot_description</code></strong> 확인. <code>robot_state_publisher</code>가 실행 중인지 확인</td>
+</tr>
+<tr class="even">
+<td>관절 슬라이더 창이 안 뜸</td>
+<td><code>ros-jazzy-joint-state-publisher-gui</code> 설치</td>
+</tr>
+<tr class="odd">
+<td>rqt에서 TF Tree 플러그인이 안 보임</td>
+<td><code>ros-jazzy-rqt-tf-tree</code> 설치, <code>rqt --clear-config</code></td>
+</tr>
+<tr class="even">
+<td><code>robot_state_publisher</code> 충돌</td>
+<td>Gazebo launch와 <code>display.launch.xml</code>을 <strong>같이 실행하지 말 것</strong></td>
+</tr>
+<tr class="odd">
+<td><code>ros2: command not found</code> / 패키지를 못 찾음</td>
+<td><code>jazzy</code>/<code>pinky</code> alias(환경 활성화)와 워크스페이스 <code>local_setup.bash</code> source</td>
+</tr>
+<tr class="even">
+<td>PC에서 빌드가 하드웨어 패키지 때문에 실패</td>
+<td>ARM 전용 패키지(램프/IMU 등) 제외(실물 로봇에서는 금지)</td>
+</tr>
+<tr class="odd">
+<td>센서가 Gazebo에서 값을 안 줌</td>
+<td>센서 프레임이 <strong>도면에 가려졌는지</strong>(도면 밖 1 cm), 프레임 ID, 브릿지 yaml 확인</td>
+</tr>
+<tr class="even">
+<td>LiDAR가 너무 가까운 벽을 못 봄</td>
+<td>최소 측정 거리(예: 12 cm)</td>
+</tr>
+<tr class="odd">
+<td>지도가 어긋남</td>
+<td>벽에 부딪힘/급회전 → 천천히 주행, 루프 클로저</td>
+</tr>
+<tr class="even">
+<td>Localization 후 파티클이 안 모임</td>
+<td><code>2D Pose Estimate</code>로 초기 위치 지정, 로봇을 조금 움직여 줌</td>
+</tr>
+<tr class="odd">
+<td><code>/amcl_pose</code>가 갱신 안 됨</td>
+<td>로봇이 정지. <code>update_min_d/a</code> 이상 움직여야 함</td>
+</tr>
+<tr class="even">
+<td>Nav2 시작이 안 됨</td>
+<td>로그 끝에 <code>Creating bond timer</code>가 있는지, <code>use_sim_time</code> 설정, 지도 yaml 경로 확인</td>
+</tr>
+<tr class="odd">
+<td><code>BasicNavigator</code> 목표가 무시됨</td>
+<td><code>waitUntilNav2Active()</code>, <code>header.stamp</code>/<code>frame_id: map</code> 확인</td>
+</tr>
+<tr class="even">
+<td>목표 근처에서 오래 헤맴</td>
+<td>tolerance/로컬라이제이션 성능 문제 → 코드에서 <code>cancelTask()</code>로 시간 제한</td>
+</tr>
+</tbody>
+</table>
+<div class="chapter-head"><span class="no">부록 C</span><h2 id="부록-c.-확인-문제-정답">부록 C. 확인 문제 정답</h2></div>
+
+<p><strong>1장</strong> 1) Gazebo Classic 미지원 → Gazebo(Harmonic) 사용 2) <code>humble</code>을 <code>jazzy</code>로 3) 바이너리 설치</p>
+<p><strong>2장</strong> 1) Physics, UserCommands, SceneBroadcaster 2) 평면에 수직인 단위 벡터(바닥은 <code>0 0 1</code>) 3) visual, collision, inertial 4) <code>revolute</code>에 매우 큰 lower/upper 제한(±1.79e308) 5) <code>cmd_vel</code>(직선·회전 속도)을 좌우 바퀴 각속도로 변환하고 오돔 등을 발행</p>
+<p><strong>3장</strong> 1) TurtleBot3 2) 하드웨어용(ARM 전용) 패키지가 PC에서 빌드되는지, 빌드 폴더 정리 후 재빌드</p>
+<p><strong>4장</strong> 1) <code>robot_description</code> 토픽 발행, TF 발행 2) Fixed Frame을 <code>base_footprint</code>/<code>base_link</code>로 3) SSH로 접속하는 로봇에서는 GUI를 띄울 수 없어 PC에서만 RViz2를 실행하기 위해 4) 변수 하나만 바꿔 전체 반영 5) 도면(충돌 형상)에 센서가 가려지지 않게 6) ROS 1의 파라미터 서버 업로드 방식에서 이름이 유래</p>
+<p><strong>5장</strong> 1) URDF 업로드(robot_state_publisher), Gazebo 서버, Gazebo 클라이언트(GUI), 브릿지(+로봇 스폰) 2) ROS/Gazebo 토픽 이름, 데이터 타입, 방향(Gazebo→ROS, ROS→Gazebo, 양방향) 3) <code>odom</code> 토픽, <code>joint_states</code>, odom TF 4) 기어 백래시, 바퀴 눌림에 의한 반지름 변화, 미끄러짐/회전 중심 불확실 5) 같은 노드가 겹쳐 혼선 6) <code>base_link</code>: 로봇 고정·주변이 움직임 / <code>odom</code>: 세상 고정·로봇이 움직임</p>
+<p><strong>6장</strong> 1) LiDAR 스캔과 오도메트리 → 지도와 위치 2) 처음/끝을 합쳐 누적 오차를 보정하기 위해 3) <code>.pgm</code>(지도 이미지), <code>.yaml</code>(해상도, 원점, 임계값 등 메타 정보) 4) 오돔과 LiDAR가 어긋나 지도가 망가짐 5) 시뮬레이션 시계를 쓸 때(Gazebo)</p>
+<p><strong>7장</strong> 1) 후보 뿌리기→이동→LiDAR 비교로 가중치→제거/리샘플링→반복해 수렴 2) 틀릴 수 있으므로 별도 검증·복구 대책 필요 3) 로봇이 정지, 최소 이동 조건 미달 4) Unconfigured, Inactive, Active, Finalized 5) RViz2 <code>2D Pose Estimate</code>, yaml의 initial_pose</p>
+<p><strong>8장</strong> 1) TF로 <code>map→base_link</code> 변환을 조회(AMCL 결과를 TF로 활용) 2) 각도 점프(±π)를 막기 위해 <code>atan2(sin, cos)</code> 3) ROTATE_TO_GOAL(각도 오차&lt;tol) → MOVE_TO_GOAL(거리 오차&lt;tol) → ROTATE_TO_FINAL(각도 오차&lt;tol) 4) 장애물 회피/경로 계획 없음, 복구 동작 없음</p>
+<p><strong>9장</strong> 1) <code>2D Pose Estimate</code>로 초기 위치 지정, <code>Nav2 Goal</code>로 목표 지정 2) <code>navigate_to_pose</code> 3) Nav2 스택이 활성화되기 전에는 명령이 전달되지 않음 4) <code>cancelTask()</code>; 코드의 wall time과 시뮬레이션 시간이 다를 수 있음 5) 단방향이라 구독자가 없으면 놓침 → <code>get_subscription_count()</code> 확인·재발행 6) (0, 0, sin45°, cos45°) ≈ (0, 0, 0.707, 0.707)</p>
+<p><strong>10장</strong> 1) Planner: 전체 경로 생성 / Controller: 지금의 움직임 결정·로컬 코스트맵 2) 예측 가능성(안전), 좁은 통로 정렬 진입 3) 목표 근처에서 왔다 갔다 하며 지체 4) Dijkstra 5) 오버헤드 감소(단일 프로세스), 성능·안정성 6) 너무 작은 속도 값을 0으로 처리하는 범위</p>
+<div class="chapter-head"><span class="no">부록 D</span><h2 id="부록-d.-용어집">부록 D. 용어집</h2></div>
+
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>용어</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Gazebo (Harmonic)</td>
+<td>물리 기반 로봇 시뮬레이터</td>
+</tr>
+<tr class="even">
+<td>SDF</td>
+<td>Gazebo의 월드/모델 기술 형식(XML)</td>
+</tr>
+<tr class="odd">
+<td>URDF / xacro</td>
+<td>ROS의 로봇 기술 형식 / 변수·매크로를 지원하는 확장</td>
+</tr>
+<tr class="even">
+<td>link / joint</td>
+<td>로봇의 부품 / 부품 사이의 연결(움직임의 정의)</td>
+</tr>
+<tr class="odd">
+<td><code>robot_state_publisher</code></td>
+<td>URDF를 읽어 <code>robot_description</code>과 TF를 발행</td>
+</tr>
+<tr class="even">
+<td><code>joint_states</code></td>
+<td>조인트 각도 등의 상태 토픽</td>
+</tr>
+<tr class="odd">
+<td>TF</td>
+<td>좌표계 사이의 변환 트리</td>
+</tr>
+<tr class="even">
+<td><code>ros_gz_bridge</code></td>
+<td>ROS ↔︎ Gazebo 토픽/메시지 변환기</td>
+</tr>
+<tr class="odd">
+<td>DiffDrive</td>
+<td>차동 구동 플러그인(<code>cmd_vel</code> → 바퀴 속도, <code>odom</code> 발행)</td>
+</tr>
+<tr class="even">
+<td>Odometry</td>
+<td>바퀴 회전량으로 추정한 위치/자세</td>
+</tr>
+<tr class="odd">
+<td>SLAM</td>
+<td>지도 작성과 위치 추정을 동시에</td>
+</tr>
+<tr class="even">
+<td>Pose graph / Loop closure</td>
+<td>위치 노드·엣지 그래프 / 되돌아온 지점을 합쳐 보정</td>
+</tr>
+<tr class="odd">
+<td>AMCL</td>
+<td>지도 위의 위치를 파티클 필터로 추정</td>
+</tr>
+<tr class="even">
+<td>Particle filter</td>
+<td>후보(파티클)를 뿌려 가중치·리샘플링으로 수렴</td>
+</tr>
+<tr class="odd">
+<td>Lifecycle node</td>
+<td>상태(Unconfigured/Inactive/Active/Finalized)를 가진 노드</td>
+</tr>
+<tr class="even">
+<td>Costmap</td>
+<td>장애물 근접도를 비용으로 표현한 지도(글로벌/로컬)</td>
+</tr>
+<tr class="odd">
+<td>Inflation layer</td>
+<td>장애물 주변을 부풀려 안전 거리를 확보하는 레이어</td>
+</tr>
+<tr class="even">
+<td>Nav2</td>
+<td>ROS 2 내비게이션 스택</td>
+</tr>
+<tr class="odd">
+<td>Behavior Tree</td>
+<td>행동의 순서·조건을 트리로 정의하는 제어 구조</td>
+</tr>
+<tr class="even">
+<td>RPP</td>
+<td>Regulated Pure Pursuit, 경로 추종 컨트롤러</td>
+</tr>
+<tr class="odd">
+<td>Tolerance</td>
+<td>목표 도달로 인정하는 허용 오차</td>
+</tr>
+<tr class="even">
+<td>Composable node</td>
+<td>컨테이너(단일 프로세스)에 올려 실행하는 노드</td>
+</tr>
+</tbody>
+</table>
+<div class="chapter-head"><span class="no">부록 E</span><h2 id="부록-e.-원본-영상-시간-지도-복습용">부록 E. 원본 영상 시간 지도 (복습용)</h2></div>
+
+<blockquote>
+<p>자막 시간 기준이며 대략적인 위치입니다.</p>
+</blockquote>
+<table>
+<thead>
+<tr class="header">
+<th>시간</th>
+<th>주제</th>
+<th>본 교재</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0:00</td>
+<td>오프닝, Jazzy/24.04/Gazebo Harmonic로의 전환</td>
+<td>0·1장</td>
+</tr>
+<tr class="even">
+<td>0:10</td>
+<td>Gazebo Harmonic 설치와 <code>gz sim</code></td>
+<td>1장</td>
+</tr>
+<tr class="odd">
+<td>0:15</td>
+<td><code>building_robot.sdf</code>: physics, 월드, 링크, 조인트</td>
+<td>2장</td>
+</tr>
+<tr class="even">
+<td>0:40</td>
+<td>DiffDrive, 키보드 제어, <code>gz topic</code></td>
+<td>2장</td>
+</tr>
+<tr class="odd">
+<td>0:48</td>
+<td>Description 패키지 실행(RViz2, TF)</td>
+<td>3·4장</td>
+</tr>
+<tr class="even">
+<td>1:05</td>
+<td><code>display.launch.xml</code>, robot_state_publisher</td>
+<td>4장</td>
+</tr>
+<tr class="odd">
+<td>1:20</td>
+<td>RViz2 설정 저장/불러오기</td>
+<td>4장</td>
+</tr>
+<tr class="even">
+<td>1:30</td>
+<td>URDF/xacro, <code>robot_core.xacro</code>, 관성 매크로</td>
+<td>4장</td>
+</tr>
+<tr class="odd">
+<td>1:45</td>
+<td>Gazebo 패키지 실행(LiDAR, teleop)</td>
+<td>5장</td>
+</tr>
+<tr class="even">
+<td>2:00</td>
+<td><code>launch_sim_mt.launch.xml</code>, <code>ros_gz_bridge</code></td>
+<td>5장</td>
+</tr>
+<tr class="odd">
+<td>2:10</td>
+<td>LiDAR / 구동(DiffDrive) xacro, 오돔</td>
+<td>5장</td>
+</tr>
+<tr class="even">
+<td>2:25</td>
+<td>카메라 설정, 공식 문서/레퍼런스 활용</td>
+<td>5장</td>
+</tr>
+<tr class="odd">
+<td>2:45</td>
+<td>IMU</td>
+<td>5장</td>
+</tr>
+<tr class="even">
+<td>2:55</td>
+<td>SLAM 실행, 지도 저장</td>
+<td>6장</td>
+</tr>
+<tr class="odd">
+<td>3:10</td>
+<td>slam_toolbox 구조, 포즈 그래프</td>
+<td>6장</td>
+</tr>
+<tr class="even">
+<td>3:25</td>
+<td>Localization 실행</td>
+<td>7장</td>
+</tr>
+<tr class="odd">
+<td>3:40</td>
+<td>AMCL 설정, Lifecycle</td>
+<td>7장</td>
+</tr>
+<tr class="even">
+<td>3:50</td>
+<td>Simple Navigator(PID)</td>
+<td>8장</td>
+</tr>
+<tr class="odd">
+<td>4:15</td>
+<td>핑키 프로 패키지 설치, Nav2 실행, Dynamic Reconfigure</td>
+<td>3·9장</td>
+</tr>
+<tr class="even">
+<td>4:40</td>
+<td>Python으로 Nav2 (BasicNavigator)</td>
+<td>9장</td>
+</tr>
+<tr class="odd">
+<td>5:10</td>
+<td>시간 제한과 <code>cancelTask</code>, <code>/goal_pose</code></td>
+<td>9장</td>
+</tr>
+<tr class="even">
+<td>5:30</td>
+<td>bringup launch, Lifecycle, Composable</td>
+<td>10장</td>
+</tr>
+<tr class="odd">
+<td>5:40</td>
+<td>AMCL 파티클 필터</td>
+<td>7장</td>
+</tr>
+<tr class="even">
+<td>5:55</td>
+<td>Nav2 구성 요소, Controller Server</td>
+<td>10장</td>
+</tr>
+<tr class="odd">
+<td>6:10</td>
+<td>Planner Server, 코스트맵, Waypoint/Behavior/BT</td>
+<td>10장</td>
+</tr>
+</tbody>
+</table>
+<div class="chapter-head"><span class="no">부록 F</span><h2 id="부록-f.-다음-단계">부록 F. 다음 단계</h2></div>
+
+<p>강의에서 언급된 이후 주제입니다(영상 범위 밖).</p>
+<ol type="1">
+<li><strong>실물 로봇</strong>(핑키 프로, Raspberry Pi): 하드웨어 패키지, 원격 PC 연결, SSH 환경</li>
+<li><strong>아르코(ArUco) 마커</strong>, <strong>OpenCV</strong> 연동, LiDAR 다루기</li>
+<li><strong>로봇 팔과 MoveIt</strong>(번외편 가능성)</li>
+<li><strong>오픈 RMF</strong>, 관제 시스템, 모방 학습, LLM/VLA와 로봇 (강사 팀이 진행 중인 주제로 소개)</li>
+</ol>
+<blockquote>
+<p><strong>복습 점검:</strong> (1) <code>xacro</code>가 <code>robot_state_publisher</code>로 이어져 TF가 만들어지는 과정을 말로 설명할 수 있는가? (2) Gazebo 센서/구동 설정이 ROS 토픽으로 나오는 경로(브릿지)를 그릴 수 있는가? (3) SLAM → 지도 저장 → AMCL → Nav2의 의존 관계를 설명할 수 있는가? (4) Nav2의 각 서버가 담당하는 일과 설정 파일의 위치를 말할 수 있는가?</p>
+</blockquote>
+
+<div class="summary"><strong>부록 E.6 UbeROS 적응판 작업 기록</strong>
+<table>
+<tr><th>항목</th><th>내용</th></tr>
+<tr><td>입력</td><td>ROS2_심화_실습및해설서.pdf (46쪽) + 원본 학습교재 마크다운 (1,394행)</td></tr>
+<tr><td>적응 방식</td><td>원본의 모든 장·실습·확인 문제·정답을 유지하고, 워크스페이스(<code>~/pinky_ws</code> → <code>/ros_ws</code>), 도메인 ID(13 → 77), 핑키 패키지/launch 이름(TurtleBot3·nav2_bringup 실행법 병기), rqt 도구(미설치 → CLI 대체)만 교체. 「원본」/「적응」 배지와 장별 적응 상자로 구분</td></tr>
+<tr><td>Part 분할</td><td>I(사용법·0~2장) · II(3~4장) · III(5~6장) · IV(7~8장) · V(9~11장) · 부록 A~F</td></tr>
+<tr><td>실제 검증 반영</td><td>gz sim 8.15.0 확인, TB3 SLAM/Nav2 launch 동작 확인, AMCL/Nav2 실측(STEP 6/7), TB3 waffle.yaml 실측 파라미터(DWB·tolerance 0.5·inflation 0.5)를 10장 적응 상자에 반영</td></tr>
+<tr><td>출력</td><td>각 Part HTML + PDF (Edge 인쇄, 한글 폰트 임베드) + 전권통합본</td></tr>
+</table></div>
+
+<footer>원본 「ROS 2 심화 실습 및 해설서」 기반 UbeROS 적응판 · 부록 A~F · 2026-12-15<br>전체 시리즈: Part I (사용법·0~2장) · II (3~4장) · III (5~6장) · IV (7~8장) · V (9~11장) · 부록 A~F</footer>
+</body>
+</html>

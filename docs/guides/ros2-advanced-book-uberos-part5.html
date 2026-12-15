@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ROS 2 심화 실습·해설서 — UbeROS 적응판 (Part V)</title>
+<style>
+  :root { --fg:#1f2430; --muted:#5b6472; --accent:#0f8a7a; --line:#d5dbe3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--fg); line-height:1.75; font-size:10.4pt; }
+  h1 { font-size:23pt; margin:0 0 .3rem; }
+  h2 { font-size:15.5pt; margin:1.8rem 0 .6rem; padding-left:.55rem; border-left:4px solid var(--accent); page-break-after:avoid; }
+  h3 { font-size:12.4pt; margin:1.2rem 0 .35rem; color:#1d3a36; page-break-after:avoid; }
+  h4 { font-size:10.8pt; margin:.9rem 0 .25rem; color:#2c4a46; page-break-after:avoid; }
+  p { margin:.35rem 0 .7rem; }
+  ul, ol { margin:.3rem 0 .8rem; padding-left:1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0 1rem; font-size:9pt; page-break-inside:avoid; }
+  th, td { border:1px solid var(--line); padding:.32rem .5rem; text-align:left; vertical-align:top; }
+  th { background:#eaf5f3; }
+  code { font-family:"Cascadia Code",Consolas,monospace; font-size:8.8pt; background:#f1f4f8; border:1px solid #e2e7ee; border-radius:3px; padding:0 .2rem; }
+  pre { background:#f6f8fb; border:1px solid var(--line); border-radius:6px; padding:.6rem .8rem; font-size:8.7pt; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; page-break-inside:avoid; }
+  pre code { background:none; border:none; padding:0; }
+  .cover { text-align:center; padding:6rem 0 5rem; border-bottom:1px solid var(--line); page-break-after:always; }
+  .cover p { color:var(--muted); }
+  .tag { display:inline-block; font-size:7.6pt; padding:0 .45rem; border-radius:999px; border:1px solid var(--line); color:var(--muted); vertical-align:middle; }
+  .tag.orig { color:#8a5a00; border-color:#e5c98e; background:#fdf6e8; }
+  .tag.adapt { color:#0a6e5e; border-color:#9fd6c9; background:#eef8f5; }
+  .callout { border-left:4px solid var(--accent); background:#eff8f6; padding:.55rem .85rem; margin:.8rem 0; border-radius:0 6px 6px 0; page-break-inside:avoid; }
+  .callout.warn { border-color:#c98a00; background:#fdf6e8; }
+  .callout.danger { border-color:#c0392b; background:#fdefed; }
+  .callout.ok { border-color:#0a7d3f; background:#eef8f2; }
+  .success { border:1px solid #9fd6b5; background:#f3fbf6; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .success strong { color:#0a7d3f; }
+  .warnbox { border:1px solid #e5c98e; background:#fdf8ec; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .qa { border:1px dashed #b9c4d4; border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.4pt; color:#33415c; }
+  .summary { background:#f4f7fa; border:1px solid var(--line); border-radius:6px; padding:.5rem .8rem; margin:.6rem 0; font-size:9.5pt; }
+  .chapter-head { border-bottom:2px solid var(--accent); padding-bottom:.4rem; margin:1.6rem 0 1rem; }
+  .chapter-head .no { font-size:26pt; font-weight:700; color:var(--accent); float:right; margin-top:-.4rem; }
+  .meta { color:var(--muted); font-size:9pt; }
+  .toc { border:1px solid var(--line); border-radius:8px; padding:.7rem 1.2rem; page-break-after:always; }
+  .toc ol { font-size:9.6pt; }
+  footer { margin-top:2rem; border-top:1px solid var(--line); padding-top:.6rem; color:var(--muted); font-size:8.6pt; }
+  @page { size:A4; margin:15mm 13mm; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <p style="letter-spacing:.2em;font-size:8.5pt">UbeROS ADAPTED STUDY SERIES</p>
+  <h1>ROS 2 심화 실습 및 해설서 · Part V</h1>
+  <p style="font-size:14pt;margin-top:-.2rem">Nav2 사용 · 구성 요소 · 총정리 <strong>UbeROS 적응판</strong></p>
+  <p style="margin-top:2rem">원본 「ROS 2 심화 실습 및 해설서」(46쪽)를 <strong>현재 이 PC의 UbeROS 환경</strong>(Ubuntu 24.04 WSL2 · ROS 2 Jazzy · Gazebo Harmonic · TurtleBot3)에 맞게 수정한 판. 원본의 설명·실습·확인 문제·정답은 유지하고, 환경에 종속된 부분(워크스페이스 경로, 도메인 ID, 패키지/launch 이름, 도구)만 UbeROS 절차로 바꾸어 「적응」 표시를 달았다.</p>
+  <p style="font-size:9pt">기준 환경: UbeROS · ROS 2 Jazzy · Gazebo Harmonic 8.15.0 · TurtleBot3 Waffle · 워크스페이스 <code>/ros_ws</code> · 실습 도메인 77</p>
+  <p style="font-size:9pt">원본 기준: Ubuntu 24.04 · Jazzy · Harmonic · Pinky 패키지 · <code>~/pinky_ws</code> · 도메인 13</p>
+  <p style="font-size:9pt">Part V (9~11장) · 2026-12-15</p>
+</div>
+<div class="toc">
+  <strong>이 적응판에 대하여</strong>
+  <p>원본은 사용법 + 1~11장 + 부록 A~D, 총 46쪽입니다. 이 적응판은 <strong>원본의 모든 장·실습·확인 문제와 정답을 유지</strong>하되 환경 종속 부분만 바꿉니다. 분량이 크므로 Part 단위로 제공합니다.</p>
+  <ol><li>Part I — 사용법 · 0~2장</li>
+<li>Part II — 3~4장</li>
+<li>Part III — 5~6장</li>
+<li>Part IV — 7~8장</li>
+<li>Part V (이 문서) — 9장 Nav2 사용하기 · 10장 Nav2 구성 요소와 설정 · 11장 심화편 총정리</li>
+<li>부록 A~F</li></ol>
+  <table>
+    <tr><th>구분</th><th>표시</th><th>의미</th></tr>
+    <tr><td>원본 내용 유지</td><td><span class="tag orig">원본</span></td><td>설명·실습 흐름을 그대로 유지</td></tr>
+    <tr><td>UbeROS 적응</td><td><span class="tag adapt">적응</span></td><td>경로·도메인·패키지 이름을 이 PC 기준으로 바꿈</td></tr>
+  </table>
+</div>
+<div class="chapter-head"><span class="no">9</span><h2 id="nav2-사용하기">9. Nav2 사용하기</h2></div>
+<div class="callout "><strong><span class="tag adapt">적응</span> UbeROS</strong> <code>nav2_simple_commander</code>는 이미 설치되어 있습니다(BasicNavigator import 확인). Dynamic Reconfigure용 rqt가 없으므로 <code>ros2 param set /global_costmap/global_costmap inflation_layer.inflation_radius 0.3</code>으로 같은 효과를 냅니다. 바꿀 때는 노드 이름을 먼저 <code>ros2 node list</code>로 확인하세요.</div>
+
+<h3 id="nav2-실행-구경">9.1 Nav2 실행 (구경)</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 터미널 1: 로봇 + 월드</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> launch pinky_gazebo launch_sim.launch.xml</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 터미널 2: Nav2 전체 실행 (맵, 파라미터 yaml 포함)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="op">&lt;</span>맵이 있는 폴더<span class="op">&gt;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> launch pinky_navigation bringup_launch.xml map:=my_map.yaml use_sim_time:=true</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">#   → 마지막에 &quot;Creating bond timer&quot; 가 보이면 Nav2 정상 동작</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 터미널 3: RViz2 (Nav2 용)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">ros2</span> launch pinky_navigation nav2_view.launch.xml</span></code></pre></div>
+<p><strong>사용법 (RViz2)</strong></p>
+<ol type="1">
+<li><strong>초기 위치 맞추기:</strong> 처음 켰을 때 로봇 위치가 애매하면 <strong><code>2D Pose Estimate</code></strong> 로 “여기서 이 방향”을 지정. (실물 로봇도 전원을 막 켰을 때는 자기 위치를 모름)</li>
+<li><strong>목표 지정:</strong> <strong><code>Nav2 Goal</code></strong>(2D Goal Pose) 버튼으로 가고 싶은 위치/방향을 지정 → 경로가 생기고 주행 시작.</li>
+<li>장애물이 많거나 코너가 좁으면 <strong>경로 주변의 코스트맵(비용 지도)</strong> 이 보입니다.</li>
+</ol>
+<ul>
+<li><strong>Nav2 사용 시 정상이어도 로봇이 “힘겹게” 움직이거나 일부러 돌아가는 것처럼 보일 수 있습니다.</strong> 이는 경로 계획기(planner)와 <strong>로컬 코스트맵</strong>의 상호작용 등 설정 때문이며, 설정 변경으로 개선합니다(10장). 강사는 “방금 만든 Simple Navigator와 비교해 보라”고 합니다.</li>
+</ul>
+<h3 id="파라미터를-바꾸며-튜닝하기-dynamic-reconfigure">9.2 파라미터를 바꾸며 튜닝하기 — Dynamic Reconfigure</h3>
+<p>Nav2의 <strong>하이퍼파라미터는 yaml 파일</strong> 안에 있습니다(대부분 <strong>TurtleBot3 설정</strong>에서 가져옴). yaml을 바꾸면 <strong>빌드 후 재실행</strong>해야 해서 귀찮습니다. (참고: <code>colcon build --symlink-install</code> 옵션도 있음)</p>
+<p><strong>실시간 튜닝: <code>rqt</code> → Plugins → Configuration → Dynamic Reconfigure</strong></p>
+<ul>
+<li>예: <strong><code>global_costmap</code></strong> → <strong><code>inflation_layer</code></strong> 의 <code>inflation_radius</code>를 <strong>0.15 → 0.3</strong>으로 바꾸고 Enter → RViz2에서 <strong>핑크색 장애물 팽창 영역이 두꺼워지는 것</strong>이 보임 → 목표를 찍으면 <strong>경로가 장애물에서 더 멀리 떨어져서</strong> 잡힘.</li>
+<li>다시 0.1로 줄이면 경로가 장애물에 더 붙음.</li>
+<li><strong><code>cost_scaling_factor</code></strong> 도 같은 계열의 중요한 설정.</li>
+<li>Dynamic Reconfigure는 <strong>파라미터 변경이 바로 어떻게 반영되는지</strong> 보게 해 주므로, <strong>“값 바꾸고 → 빌드 → 재실행”</strong> 의 번거로움을 줄여 줍니다. (응용편 10장 내용의 실전 활용)</li>
+<li>값이 정해지면 <strong>yaml 파일에 반영</strong>해서 보존해야 합니다. (실시간 변경은 노드를 종료하면 사라짐)</li>
+</ul>
+<h3 id="python으로-nav2-제어-①-액션-방식-basicnavigator">9.3 Python으로 Nav2 제어 ① — 액션 방식 (<code>BasicNavigator</code>)</h3>
+<p><strong>방식:</strong> <code>nav2_simple_commander</code>의 <strong><code>BasicNavigator</code></strong> 가 Nav2의 <strong><code>navigate_to_pose</code> 액션 서버</strong>에 <strong>액션 클라이언트</strong>로 붙어 목표를 전달합니다. (<code>ros2 action list</code>에서 <code>/navigate_to_pose</code> 확인)</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install ros-jazzy-nav2-simple-commander          <span class="co"># 설치되어 있지 않다면</span></span></code></pre></div>
+<p><strong>준비:</strong> 로봇+월드, Nav2(bringup), RViz2 실행 → RViz2에서 코스트맵과 맵이 일치하는지 확인.</p>
+<p><strong>좌표 이해:</strong> 이 강의 환경에서 로봇은 대체로 (0, 0)에서 시작하지만 <strong>맵 좌표의 (0,0)과 같지 않을 수 있습니다</strong>(원점 정의에 따라). 맵의 x축/y축 방향을 RViz2에서 확인하세요.</p>
+<p><strong>코드의 흐름 (<code>nav2_send_goal_basic.py</code>, 강의 저장소 제공)</strong></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys, math, rclpy</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> geometry_msgs.msg <span class="im">import</span> PoseStamped</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> nav2_simple_commander.robot_navigator <span class="im">import</span> BasicNavigator, TaskResult</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> yaw_to_quaternion(yaw):                       <span class="co"># 롤/피치가 없으면 간단히 계산 가능</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (<span class="fl">0.0</span>, <span class="fl">0.0</span>, math.sin(yaw <span class="op">/</span> <span class="fl">2.0</span>), math.cos(yaw <span class="op">/</span> <span class="fl">2.0</span>))   <span class="co"># (x, y, z, w)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> main():</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    x, y, yaw_deg <span class="op">=</span> <span class="bu">float</span>(sys.argv[<span class="dv">1</span>]), <span class="bu">float</span>(sys.argv[<span class="dv">2</span>]), <span class="bu">float</span>(sys.argv[<span class="dv">3</span>])   <span class="co"># 인자는 argv[1] 부터</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    rclpy.init()</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    nav <span class="op">=</span> BasicNavigator()</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    nav.waitUntilNav2Active()                     <span class="co"># Nav2 가 활성화될 때까지 대기 (중요)</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    goal <span class="op">=</span> PoseStamped()</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    goal.header.frame_id <span class="op">=</span> <span class="st">&#39;map&#39;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    goal.header.stamp <span class="op">=</span> nav.get_clock().now().to_msg()      <span class="co"># 현재 시간 (잊기 쉬움)</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    goal.pose.position.x, goal.pose.position.y <span class="op">=</span> x, y</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    qx, qy, qz, qw <span class="op">=</span> yaw_to_quaternion(math.radians(yaw_deg))</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    goal.pose.orientation.z, goal.pose.orientation.w <span class="op">=</span> qz, qw</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    nav.goToPose(goal)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="kw">not</span> nav.isTaskComplete():</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>        fb <span class="op">=</span> nav.getFeedback()</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> fb:</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f&#39;remaining: </span><span class="sc">{</span>fb<span class="sc">.</span>distance_remaining<span class="sc">:.2f}</span><span class="ss"> m&#39;</span>)</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> nav.getResult()                      <span class="co"># SUCCEEDED / CANCELED / FAILED</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    ...</span></code></pre></div>
+<ul>
+<li><code>sys.argv</code>: <code>python3 파일.py 0 1 100</code>처럼 <strong>입력 인자를 외부에서 받습니다.</strong> <code>argv[0]</code>은 파일 이름이라 인자는 <strong>1번부터</strong>입니다.</li>
+<li><strong>오일러각 → 쿼터니언:</strong> 주행 로봇은 바닥 위에 있으므로 <strong>x, y만 필요하고 z=0</strong>, 자세는 <strong>yaw(z축 회전)</strong> 하나뿐입니다. 사용자는 <strong>도(degree)</strong> 로 입력하고 코드에서 <strong>라디안으로 변환</strong>합니다. 쿼터니언은 짐벌락을 피해 안정적으로 표현하기 위한 방식입니다(앞 영상에서 설명).</li>
+<li><strong><code>waitUntilNav2Active()</code></strong>: Nav2 스택에 연결될 때까지 기다립니다. 매우 중요합니다.</li>
+<li><strong>피드백:</strong> 액션이므로 진행 중 <strong><code>distance_remaining</code>(남은 거리)</strong> 등을 받아 “몇 m 남았는지” 모니터링할 수 있습니다. RViz2를 띄울 수 없는 환경에서 <strong>최소한의 정보</strong>를 보기 좋습니다.</li>
+<li><strong>결과:</strong> <code>TaskResult</code>로 <strong>성공 / 취소 / 실패</strong>를 확인합니다.</li>
+<li><strong><code>header.stamp</code>(현재 시각)</strong> 를 꼭 넣어야 합니다. (강사가 “그냥 지나치기 쉬운 부분”으로 강조)</li>
+<li>실행: 가제보+Nav2가 도는 상태에서 <code>python3 nav2_send_goal_basic.py 0 1 90</code> → 로봇이 이동. 실제 동작에서는 <strong>액션 서버 연결 시간</strong>이 걸려서 <strong>지령 직후 바로 움직이지는 않는</strong> 경우가 많습니다.</li>
+<li>Nav2가 도중에 <strong>혼자 도는 것처럼</strong> 보일 수 있는데, 위치/경로가 애매할 때 <strong>Nav2 내부의 복구(recovery) 동작</strong>이 일어난 것입니다.</li>
+</ul>
+<p><strong>Nav2의 내부 동작 흐름</strong></p>
+<pre><code>BasicNavigator.goToPose()
+     │  (navigate_to_pose 액션 goal)
+     ▼
+ bt_navigator (Behavior Tree)  ──► 경로 생성(planner) ─► 경로 추종(controller)
+     │                                                   │
+     └─ 문제 발생(장애물, 위치 상실 등) ─► recovery(후진, 회전, 대기 …)
+     └─ 시간이 계속 흐르면 실패로 종료</code></pre>
+<h3 id="python으로-nav2-제어-②-시간-제한과-취소-canceltask">9.4 Python으로 Nav2 제어 ② — 시간 제한과 취소 (<code>cancelTask</code>)</h3>
+<p><strong>문제:</strong> 목적지 근처에서 <strong>허용 오차(tolerance)나 위치 추정 성능 때문에 미세하게 못 닿고 왔다 갔다</strong> 하며 오래 걸리는 경우가 있습니다. 무조건 타임아웃 설정을 줄 수도 없을 때, <strong>코드에서 직접 시간 제한을 걸고 취소</strong>합니다.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>start <span class="op">=</span> time.time()</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>nav.goToPose(goal)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="kw">not</span> nav.isTaskComplete():</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> time.time() <span class="op">-</span> start <span class="op">&gt;</span> timeout_sec:        <span class="co"># 제한 시간 초과</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        nav.cancelTask()                         <span class="co"># 가던 경로를 멈춘다</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span></code></pre></div>
+<ul>
+<li>실행 예: <code>python3 nav2_cancel.py 0 1 90 5</code> → 5초 후에 취소.</li>
+<li>강사 주의: 이 시간 계산은 <strong>실제 시간(wall time)</strong> 입니다. Gazebo가 느리면 시뮬레이션 시간은 덜 흘렀는데 실제 시간만 흘러서 <strong>시뮬레이터 시간과 안 맞을 수 있습니다.</strong> 시뮬 시간에 맞추려면 <strong>ROS 시계(노드의 <code>get_clock()</code>)</strong> 에서 시간을 읽어야 하며, 그러면 <code>use_sim_time</code> 설정이 반영됩니다. 실물 로봇에서는 이 차이가 중요하지 않습니다.</li>
+</ul>
+<h3 id="python으로-nav2-제어-③-토픽-방식-goal_pose">9.5 Python으로 Nav2 제어 ③ — 토픽 방식 (<code>/goal_pose</code>)</h3>
+<p>액션이 불편하다면 <strong>토픽 방식</strong>이 있습니다. Nav2는 <strong><code>/goal_pose</code>(PoseStamped)</strong> 를 구독합니다. (RViz2의 2D Goal Pose 도구가 발행하는 바로 그 토픽)</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> geometry_msgs.msg <span class="im">import</span> PoseStamped</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>pub <span class="op">=</span> node.create_publisher(PoseStamped, <span class="st">&#39;/goal_pose&#39;</span>, <span class="dv">10</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>msg <span class="op">=</span> PoseStamped()</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>msg.header.frame_id <span class="op">=</span> <span class="st">&#39;map&#39;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>msg.header.stamp <span class="op">=</span> node.get_clock().now().to_msg()</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>msg.pose.position.x, msg.pose.position.y <span class="op">=</span> x, y</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>msg.pose.orientation.z, msg.pose.orientation.w <span class="op">=</span> qz, qw</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>pub.publish(msg)</span></code></pre></div>
+<ul>
+<li><strong>단방향 통신</strong>이라 응답/피드백이 없고, <strong>발행 시점에 구독자가 준비되지 않으면 놓칠 수 있습니다.</strong></li>
+<li><strong><code>pub.get_subscription_count()</code></strong> : 해당 토픽을 <strong>구독하는 노드 수</strong>를 반환합니다. 0이면 구독자가 없다는 뜻이므로 <strong>잠깐(예: 2초) 기다렸다가 발행</strong>해 <strong>토픽을 놓치는 상황을 일부 막을 수 있습니다.</strong> (필수는 아니며, 놓칠 때는 <strong>여러 번 발행</strong>하는 방법도 사용)</li>
+<li>확인: <code>ros2 topic echo /goal_pose</code></li>
+</ul>
+<h3 id="확인-문제-9장">9.6 확인 문제 (9장)</h3>
+<ol type="1">
+<li>RViz2에서 Nav2 주행을 시작하기 전에 해야 할 두 단계는?</li>
+<li><code>BasicNavigator</code>는 Nav2의 어떤 액션 서버와 연결되는가?</li>
+<li><code>goToPose</code> 호출 전에 <code>waitUntilNav2Active()</code>가 필요한 이유는?</li>
+<li>코드에서 시간 제한을 걸어 주행을 중단시키는 함수는? 이때 시간 기준에서 주의할 점은?</li>
+<li><code>/goal_pose</code> 토픽 방식의 단점과 보완법은?</li>
+<li>다음 값을 쿼터니언으로 바꿔라: roll=0, pitch=0, yaw=90°.</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">10</span><h2 id="nav2-구성-요소와-설정-이해">10. Nav2 구성 요소와 설정 이해</h2></div>
+<div class="callout "><strong><span class="tag adapt">적응</span> UbeROS</strong> <strong>TB3 waffle.yaml 실측값(원본 핑키 설정과 다른 부분):</strong> 컨트롤러는 DWBLocalPlanner(핑키는 RPP), <code>controller_frequency: 10.0</code>, progress_checker 반경 0.1m/10초, goal tolerance xy/yaw 0.25, Planner <code>tolerance: 0.5</code>·<code>use_astar: false</code>, inflation_radius 0.5·cost_scaling_factor 5.0, waypoint_pause_duration 200. 파라미터 파일: <code>/opt/ros/jazzy/share/turtlebot3_navigation2/param/waffle.yaml</code>.</div>
+
+<blockquote>
+<p>강사: “Nav2의 설정은 방대해서 다 설명할 수 없지만, <strong>어디를 만지면 어떤 동작이 바뀌는지 감을 잡도록</strong> 주요 항목만 설명한다.” TurtleBot3 같은 레퍼런스 로봇을 쓰면 설정이 잘 되어 있으므로 <strong>그 yaml에서 해당 항목을 찾아 수정</strong>하면 됩니다.</p>
+</blockquote>
+<h3 id="구성-요소-지도">10.1 구성 요소 지도</h3>
+<pre><code>                       ┌───────────────────────────────┐
+                       │  BT Navigator (Behavior Tree)  │  ← 전체를 지휘 (오케스트레이션)
+                       └───────┬─────────┬─────────┬────┘
+                               │         │         │
+                 경로 생성 ◄───┘         │         └──► 복구 동작
+              Planner Server      Controller Server      Behavior Server
+              (글로벌 경로)        (지역 제어, 로컬 코스트맵)  (후진/회전/대기…)
+                                          │
+                                          ▼
+                                 Velocity Smoother ──► /cmd_vel ──► 로봇
+
+     Waypoint Follower: 웨이포인트(경유점) 순서대로 목표를 BT Navigator 에게 전달
+     Lifecycle Manager: 위의 노드들의 상태(수명주기) 관리</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>요소</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Planner Server</strong></td>
+<td><strong>전체 경로(글로벌 경로)</strong> 를 생성 (글로벌 코스트맵 사용)</td>
+</tr>
+<tr class="even">
+<td><strong>Controller Server</strong></td>
+<td>지금 당장 <strong>어떻게 움직일지</strong>(회전? 직진? 대기?)를 정하고 <strong>로컬 코스트맵</strong>을 만들어 속도 명령 생성</td>
+</tr>
+<tr class="odd">
+<td><strong>Smoother / Velocity Smoother</strong></td>
+<td>컨트롤러가 만든 속도 명령을 <strong>부드럽게 다듬음</strong></td>
+</tr>
+<tr class="even">
+<td><strong>Behavior Server</strong></td>
+<td><strong>문제 상황의 복구 동작</strong>: 제자리 회전, 후진, 직진, 대기 등</td>
+</tr>
+<tr class="odd">
+<td><strong>Waypoint Follower</strong></td>
+<td>RViz2에서 여러 점을 찍는 <strong>경유점 주행</strong> 관리</td>
+</tr>
+<tr class="even">
+<td><strong>BT Navigator</strong></td>
+<td><strong>Behavior Tree</strong>로 위 서버들을 순서대로 지휘(경로 생성 → 추종 → 문제 시 복구 → 실패/성공)</td>
+</tr>
+<tr class="odd">
+<td><strong>Lifecycle Manager</strong></td>
+<td>노드들의 상태를 자동 전환</td>
+</tr>
+</tbody>
+</table>
+<p><strong>로봇 쪽:</strong> 로봇에는 <code>cmd_vel</code>만 들어가고, <strong>양쪽 바퀴 모터 RPM 계산은 로봇(드라이버)이 합니다</strong>. <code>velocity smoother</code>는 컨트롤러가 만든 지령을 다듬어 <code>cmd_vel</code>을 내보내는 아이입니다.</p>
+<h3 id="bringup-launch-읽기-bringup_launch.xml-navigation_launch.xml">10.2 bringup launch 읽기 (<code>bringup_launch.xml</code>, <code>navigation_launch.xml</code>)</h3>
+<ul>
+<li>인자: <strong>맵 yaml</strong>, <strong>Nav2 파라미터 yaml</strong>(<code>nav2_params.yaml</code>, 핑키 내비게이션 패키지의 <code>params</code> 폴더), <code>use_sim_time</code>, <code>autostart</code>, Lifecycle 관련 인자(<code>lifecycle_nodes</code> 목록).</li>
+<li><strong><code>&lt;group&gt;</code> 태그</strong>: 실행을 관리한다기보다 <strong>설정의 범위</strong>(네임스페이스, 접두어 등)를 한 번에 관리.</li>
+<li><strong>Composable Node 컨테이너 (<code>ComponentContainerIsolated</code>)</strong>: ROS 2에서 노드를 <strong>컴포넌트</strong>로 만들어 <strong>하나의 프로세스(컨테이너) 안에서 실행</strong>하면 <strong>오버헤드가 크게 줄어듭니다.</strong> <strong>Isolated 모드</strong>는 노드마다 <strong>전용 Executor</strong>를 두어 부하를 분산합니다.</li>
+<li>각 서버는 <code>nav2_planner</code> / <code>nav2_controller</code> / <code>nav2_bt_navigator</code> … 패키지의 <strong>플러그인(컴포넌트)</strong> 을 로딩하며 파라미터는 <code>nav2_params.yaml</code>에서 불러옵니다.</li>
+<li>강사 경험: 컴포저블 방식은 <strong>성능이 좋고 안정적</strong>이어서 Raspberry Pi에서도 잘 동작합니다. (파라미터를 하나씩 바꾸며 매번 빌드하는 개발자는 불편할 수 있음)</li>
+</ul>
+<h3 id="controller-server-설정">10.3 Controller Server 설정</h3>
+<p><code>nav2_params.yaml</code> → <code>controller_server:</code></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>controller_frequency</code></td>
+<td><strong>속도 명령 생성 주기</strong>(예: 20 Hz)</td>
+</tr>
+<tr class="even">
+<td><code>failure_tolerance</code></td>
+<td>컨트롤러 지령을 받은 로봇이 <strong>알 수 없는 이유로 경로를 못 따라갈 때 기다려 주는 허용 시간</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>progress_checker</strong> (<code>SimpleProgressChecker</code>)</td>
+<td><code>required_movement_radius</code>(예: 0.5 m), <code>movement_time_allowance</code>: <strong>일정 시간 내에 반경만큼 못 벗어나면 이상으로 판단</strong>해 BT에 <strong>실패 보고</strong></td>
+</tr>
+<tr class="even">
+<td><strong>goal_checker</strong> (<code>SimpleGoalChecker</code> 등)</td>
+<td><strong>목표 지점 허용 오차</strong>(위치·자세) 안에 들어오면 <strong>성공 판정</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>FollowPath: Regulated Pure Pursuit (RPP)</strong></p>
+<p>RPP = <em>Regulated Pure Pursuit</em> 컨트롤러. 주행 특성에 관한 핵심 설정이 모여 있습니다.</p>
+<ul>
+<li><strong>속도 설정</strong>: 기본 선속도(<code>desired_linear_vel</code>) 등 한계치</li>
+<li><strong>Look-ahead (선행 주시 거리)</strong>: 경로상 <strong>앞쪽 점</strong>을 보고 원호를 그리며 따라감</li>
+<li><strong>속도 규제(regulation)</strong>: 곡률/장애물 근접 시 속도를 줄이는 항목들</li>
+<li><strong>회전 우선(Rotate to Heading)</strong>: <code>use_rotate_to_heading: true</code>, <strong><code>rotate_to_heading_min_angle</code></strong>, 회전 시의 각속도 등
+<ul>
+<li>로봇이 목표와 <strong>각도 차이가 크면 먼저 제자리에서 돌고</strong>, 허용 각도 안에 들어오면 <strong>원호로 진행</strong>합니다.</li>
+<li><strong>왜?</strong> 사람이 있는 공간에서 로봇이 갑자기 큰 원호로 휙 돌며 가면 <strong>무섭고 위험</strong>합니다. 제자리 회전을 먼저 하면 사람이 <strong>“저 방향으로 가겠구나”를 예측</strong>할 수 있어 <strong>안전</strong>합니다. 또 <strong>좁은 통로</strong>에 진입할 때 비스듬히 들어가지 않고 정렬한 뒤 진입하게 할 수 있습니다.</li>
+</ul></li>
+<li>후진 허용 여부(<code>allow_reversing</code>), 원호 반경, 목표 근처 자세 보정, <strong>장애물이 너무 가까우면 속도를 줄이거나 정지</strong>하는 관련 옵션</li>
+<li><strong>로컬 코스트맵</strong>은 별도 노드가 아니라 <strong>컨트롤러 서버의 플러그인</strong>으로 동작하므로, 설정은 <code>local_costmap:</code>에 있고 <strong>갱신 주기</strong>, <strong>프레임</strong>(<code>global_frame: odom</code>, <code>robot_base_frame: base_link</code>), <strong>footprint</strong>(로봇 외곽 좌표. URDF보다 <strong>넓게 잡을수록 안전 여유가 커짐</strong>), <strong>플러그인 레이어</strong>(<code>voxel_layer</code>, <code>inflation_layer</code>)가 있음.</li>
+<li><strong>인플레이션 레이어:</strong> 장애물에서 <strong>얼마나 멀리 띄워 이동할지</strong> 결정. 벽에 너무 붙어서 간다면 <code>inflation_radius</code>(및 <code>cost_scaling_factor</code>)를 키움.</li>
+</ul>
+<h3 id="planner-server-설정">10.4 Planner Server 설정</h3>
+<p><code>nav2_params.yaml</code> → <code>planner_server:</code></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>항목</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>expected_planner_frequency</code> 등</td>
+<td>경로 갱신 주기</td>
+</tr>
+<tr class="even">
+<td>플러그인 <code>GridBased</code> (Navfn 등)</td>
+<td><strong>글로벌 경로</strong>를 만드는 알고리즘</td>
+</tr>
+<tr class="odd">
+<td><strong><code>tolerance</code></strong></td>
+<td><strong>목표 허용 오차</strong>(강의 예: 0.5 m). <strong>핑키가 라즈베리 파이 보드보다 조금 크고(폭 약 13 cm)</strong> 그 크기에 비해 <strong>50 cm는 큰 허용치</strong>이므로 줄이면 더 잘 간 것처럼 느껴질 수 있음. <strong>단, 무조건 낮추는 게 능사는 아님</strong> — Tolerance는 LiDAR 기반 위치 오차와 경로 알고리즘 한계를 고려해 <strong>제자리에서 계속 발을 구르는 상황을 막기 위한 장치</strong>이므로 너무 낮으면 목표 주변에서 <strong>왔다 갔다</strong> 할 수 있음</td>
+</tr>
+<tr class="even">
+<td><strong><code>use_astar</code></strong></td>
+<td><code>false</code> → <strong>Dijkstra</strong>, <code>true</code> → <strong>A*</strong> (경로 알고리즘 선택). 인터넷 비교(최단 경로 보장, 미로형 소형 맵 vs 대형 개방 공간 등)를 너무 믿지 말고 <strong>내 로봇·맵·LiDAR로 시험</strong></td>
+</tr>
+<tr class="odd">
+<td><code>allow_unknown</code></td>
+<td>미탐색 영역 통과 허용 여부</td>
+</tr>
+</tbody>
+</table>
+<p><strong>글로벌 코스트맵 (<code>global_costmap:</code>)</strong></p>
+<ul>
+<li>레이어(플러그인): <strong><code>static_layer</code></strong>(맵 서버의 지도), <strong><code>obstacle_layer</code></strong>(동적 장애물), <strong><code>inflation_layer</code></strong>(코스트맵에 가장 직관적으로 영향)</li>
+<li>프레임: <code>global_frame: map</code>, <code>robot_base_frame: base_link</code></li>
+<li><code>footprint</code>와 <strong><code>footprint_padding</code></strong>: 로봇 외곽 폭 + <strong>안전 여유</strong>. 좁은 코너 진입 때 모서리에 걸리지 않도록 영역을 잡아 줌.</li>
+<li>갱신 주기/퍼블리시 주기: <strong>PC 성능</strong>(코스트맵을 만드는 곳이 로봇인지 노트북인지)에 맞춰 조정.</li>
+</ul>
+<h3 id="waypoint-follower-behavior-server-bt-navigator">10.5 Waypoint Follower / Behavior Server / BT Navigator</h3>
+<ul>
+<li><strong>Waypoint Follower</strong>: 1·2·3번 경유점 주행 중 한 곳이 <strong>실패</strong>하면 <strong>전체 미션을 중단할지(<code>stop_on_failure</code>) 다음으로 넘어갈지</strong> 결정, 경유점 도착 후 <strong>대기 시간</strong>(<code>waypoint_pause_duration</code>, 예: 200 ms) 등.</li>
+<li><strong>Behavior Server</strong>: 플러그인으로 <strong>spin(제자리 회전), backup(후진), drive_on_heading(경로 없이 직진), wait(일시 정지)</strong> 를 선언해 두고 BT가 상황에 맞게 호출. 예) 경로를 잘 가다가 <strong>위치를 잃으면 잠깐 후진</strong>, <strong>자세를 잃으면 제자리 회전</strong>.</li>
+<li><strong>BT Navigator</strong>: 경로 생성, 추종, 복구를 <strong>순차적으로 지휘</strong>하는 <strong>오케스트레이터</strong>. 설정은 <code>bt_navigator:</code> (사용할 Behavior Tree 파일, 플러그인 목록 등).</li>
+<li><strong>주의:</strong> BT Navigator와 Behavior Server를 혼동하지 마세요. BT Navigator는 지휘자, Behavior Server는 복구 동작 제공자입니다.</li>
+</ul>
+<h3 id="velocity-smoother">10.6 Velocity Smoother</h3>
+<ul>
+<li>컨트롤러 서버가 만든 속도 명령이 들쭉날쭉하면 <strong>부드럽게 다듬어</strong> <code>cmd_vel</code>로 보냄.</li>
+<li>주요 설정: <strong>최대 속도, 최대 가속도, 타임아웃, <code>deadband_velocity</code></strong>
+<ul>
+<li><strong>데드밴드</strong>: 속도 값이 너무 작으면 모터가 <strong>소리만 나고 실제로는 못 움직이는</strong> 구간이 있음(로봇의 질량·마찰 때문). <strong>그 범위의 값은 0으로 처리</strong>하는 설정. (강의 로봇에서는 사용하지 않음)</li>
+</ul></li>
+<li><code>nav2_params.yaml</code>에서 <code>velocity_smoother:</code> 항목.</li>
+</ul>
+<h3 id="nav2-설정-변경-워크플로">10.7 Nav2 설정 변경 워크플로</h3>
+<ol type="1">
+<li>주행 중 <strong>어떤 동작이 마음에 안 드는지</strong> 관찰 → 위 구성 요소 중 <strong>어느 서버의 설정인지 판단</strong></li>
+<li><strong>Dynamic Reconfigure</strong>로 실시간 변경해 <strong>효과를 확인</strong> (9.2절)</li>
+<li>좋은 값을 찾으면 <code>nav2_params.yaml</code>에 반영 → <code>colcon build</code> → 재실행(필요 시 <code>--symlink-install</code>)</li>
+<li>레퍼런스(<strong>TurtleBot3</strong>) 설정을 참조하면 처음 공부하기 좋음</li>
+</ol>
+<h3 id="확인-문제-10장">10.8 확인 문제 (10장)</h3>
+<ol type="1">
+<li>Planner Server와 Controller Server의 역할 차이는?</li>
+<li>RPP의 “Rotate to Heading”이 필요한 이유 두 가지는?</li>
+<li><code>tolerance</code>를 너무 작게 하면 생길 수 있는 문제는?</li>
+<li><code>use_astar</code>가 <code>false</code>일 때 쓰이는 알고리즘은?</li>
+<li>Composable Node 컨테이너의 장점은?</li>
+<li>데드밴드(deadband)란?</li>
+</ol>
+<hr />
+<div class="chapter-head"><span class="no">11</span><h2 id="심화편-총정리">11. 심화편 총정리</h2></div>
+<div class="callout ok"><strong><span class="tag adapt">적응</span> UbeROS</strong> 자동화 버전: <code>slam_experiment.sh</code>가 SLAM+기록+평가를 한 번에 돌리고 <code>metrics.md</code>(ATE/RPE)를 남깁니다. 종합 실습 과제는 이 스크립트 결과와 SLAM Lab 패널에서도 확인할 수 있습니다.</div>
+
+<h3 id="전체-데이터-흐름">11.1 전체 데이터 흐름</h3>
+<pre><code> [xacro] ─► robot_state_publisher ─► /robot_description, TF
+ [Gazebo] ─► /scan, /imu, /camera, /odom, /joint_states  ◄─(ros_gz_bridge)
+        ▲ /cmd_vel
+ [SLAM]  slam_toolbox : /scan + odom(TF) ─► /map, map→odom TF  ─► map_saver ─► my_map.pgm/yaml
+ [Loc.]  map_server + amcl + lifecycle_manager : 지도 + /scan + odom ─► /amcl_pose, map→odom TF
+ [Nav2]  bt_navigator → planner / controller / behavior / smoother ─► /cmd_vel
+ [User]  RViz2(2D Pose Estimate, Nav2 Goal) / Python(BasicNavigator, /goal_pose)</code></pre>
+<h3 id="단계별-실행-요약">11.2 단계별 실행 요약</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>목적</th>
+<th>실행할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>로봇 모델만 보기</td>
+<td><code>description</code>의 <code>display.launch.xml</code></td>
+</tr>
+<tr class="even">
+<td>시뮬레이션</td>
+<td><code>gazebo</code>의 <code>launch_sim*.launch.xml</code></td>
+</tr>
+<tr class="odd">
+<td>지도 만들기</td>
+<td>시뮬 + <code>map_building.launch.xml</code> + <code>map_view.launch.xml</code> + 키보드 → <code>map_saver_cli</code></td>
+</tr>
+<tr class="even">
+<td>위치 추정만</td>
+<td>시뮬 + <code>localization_only.launch.xml (map:=…)</code> + <code>nav2_view.launch.xml</code></td>
+</tr>
+<tr class="odd">
+<td>직접 만든 주행</td>
+<td>위 + <code>simple_drive.launch.xml</code></td>
+</tr>
+<tr class="even">
+<td>Nav2 주행</td>
+<td>시뮬 + <code>bringup_launch.xml (map:=…)</code> + <code>nav2_view.launch.xml</code></td>
+</tr>
+<tr class="odd">
+<td>Python 제어</td>
+<td><code>BasicNavigator</code> / <code>/goal_pose</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="종합-실습-과제">11.3 종합 실습 과제</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>번호</th>
+<th>과제</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>display.launch.xml</code>을 실행해 RViz2 설정(Fixed Frame, RobotModel, TF Marker Scale, Alpha)을 직접 해 보고 <strong>Save Config</strong>로 저장한 뒤 <code>Open Config</code>로 불러오기</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>rqt_tf_tree</code>로 TF 트리를 확인하고 모든 링크 이름을 <code>base_footprint</code>부터 적어 보기</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Gazebo 월드에서 키보드로 로봇을 움직이며 <strong>벽에 부딪히지 않고 한 바퀴</strong> 돌아 <strong>지도를 만들고 저장</strong></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>저장한 지도로 Localization만 실행하고 <strong>일부러 반대 방향으로 초기 위치를 지정</strong>해 파티클이 다시 모이는 과정을 관찰</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Nav2를 실행하고 <code>inflation_radius</code>를 0.1/0.2/0.3으로 바꿔 가며 경로가 어떻게 달라지는지 비교</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><code>BasicNavigator</code>로 <code>python3 goal.py 0 1 90</code>처럼 <strong>입력 인자를 받아 이동</strong>하는 스크립트를 작성하고, <strong>5초 제한 후 취소</strong>하는 버전도 작성</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Simple Navigator와 Nav2의 주행을 같은 목표에서 비교해 <strong>장단점 표</strong> 작성</td>
+</tr>
+</tbody>
+</table>
+<hr />
+
+<footer>원본 「ROS 2 심화 실습 및 해설서」 기반 UbeROS 적응판 · Part V (9~11장) · 2026-12-15<br>전체 시리즈: Part I (사용법·0~2장) · II (3~4장) · III (5~6장) · IV (7~8장) · V (9~11장) · 부록 A~F</footer>
+</body>
+</html>
